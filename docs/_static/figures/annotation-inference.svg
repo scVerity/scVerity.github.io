@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="530" viewBox="0 0 1340 530" role="img" aria-labelledby="title desc">
+  <title id="title">scVerity 的三阶段细胞身份推断</title>
+  <desc id="desc">常规路径先在初始分群测量差异，初判给出簇主名和成员判断。复核先查技术解释与争议成员。虚线表示局部试拆或试合时，重做相应测量与初判并复验。逐细胞判断与状态、技术疑点和未决原因分层报告。</desc>
+  <defs>
+    <style>
+      text {font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Droid Sans Fallback",sans-serif;fill:#14374b}
+      .heading {font-size:36px;font-weight:700}
+      .number {font-size:23px;fill:white;font-weight:600;text-anchor:middle}
+      .stage {font-size:25px;fill:#19597e;font-weight:600}
+      .question {font-size:29px;font-weight:700}
+      .body {font-size:24px;fill:#284d61}
+      .option {font-size:23px;fill:#006858;font-weight:600}
+      .arrow {fill:none;stroke:#225e80;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+      .out {font-size:26px;fill:#fff}
+    </style>
+  </defs>
+  <rect width="1340" height="530" fill="#fff"/>
+  <text x="40" y="58" class="heading">先判断细胞身份，再决定是否需要改变分群</text>
+  <text x="1300" y="55" class="body" text-anchor="end">scVerity</text>
+  <path d="M40 84H1300" fill="none" stroke="#cddbe3" stroke-width="2"/>
+
+  <rect x="40" y="113" width="380" height="204" rx="15" fill="#edf4fa"/>
+  <circle cx="81" cy="156" r="21" fill="#1f6489"/>
+  <text x="81" y="164" class="number" style="fill:#fff">1</text>
+  <text x="118" y="164" class="stage">测量</text>
+  <text x="65" y="211" class="question">哪些信号可比？</text>
+  <text x="65" y="254" class="body">建初始分群，选可比对照</text>
+  <text x="65" y="291" class="body">QC 说明哪些信号容易漏测</text>
+  <path class="arrow" d="M434 215H465M456 206L465 215L456 224"/>
+
+  <rect x="480" y="113" width="380" height="204" rx="15" fill="#edf4fa"/>
+  <circle cx="521" cy="156" r="21" fill="#1f6489"/>
+  <text x="521" y="164" class="number" style="fill:#fff">2</text>
+  <text x="558" y="164" class="stage">初判</text>
+  <text x="505" y="211" class="question">身份能判到哪一级？</text>
+  <text x="505" y="254" class="body">比较近缘类型，区分身份与状态</text>
+  <text x="505" y="291" class="body">分开判定簇名和成员身份</text>
+  <path class="arrow" d="M874 215H905M896 206L905 215L896 224"/>
+
+  <rect x="920" y="113" width="380" height="204" rx="15" fill="#e7f6f1"/>
+  <circle cx="961" cy="156" r="21" fill="#087365"/>
+  <text x="961" y="164" class="number" style="fill:#fff">3</text>
+  <text x="998" y="164" class="stage" style="fill:#006858">复核 · 按需补测和重判</text>
+  <text x="945" y="211" class="question">什么能推翻初判？</text>
+  <text x="945" y="254" class="body">QC 检验偏差能否解释差异</text>
+  <text x="945" y="291" class="body">先在原分群核对争议成员</text>
+
+  <path d="M1005 321V383H230V324" fill="none" stroke="#087365" stroke-width="3" stroke-dasharray="9 7" stroke-linejoin="round"/>
+  <path d="M221 334L230 324L239 334" fill="none" stroke="#087365" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+  <text x="617" y="366" text-anchor="middle" class="option">局部试拆或试合，重测并试判，复验后决定是否采纳</text>
+  <path class="arrow" d="M1210 322V420M1201 410L1210 420L1219 410"/>
+  <text x="1188" y="378" class="body" text-anchor="end">完成末次复核</text>
+
+  <rect x="40" y="432" width="1260" height="70" rx="13" fill="#14374b"/>
+  <text x="69" y="477" class="out" style="fill:#fff;font-weight:600">分层报告</text>
+  <path d="M230 447V487" stroke="#9cbacc" stroke-width="1.5"/>
+  <text x="264" y="477" class="out" style="fill:#fff">逐细胞给出身份和分群，按证据覆盖范围附状态、技术疑点和未决原因</text>
+</svg>

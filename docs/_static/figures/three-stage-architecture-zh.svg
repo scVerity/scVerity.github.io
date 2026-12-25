@@ -1,60 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="560" viewBox="0 0 1340 560" role="img">
-  <defs>
-    <style>
-      text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
-    </style>
-  </defs>
-  <rect width="1340" height="560" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="36" y="44" font-size="21.5" font-weight="700" fill="#0f172a">scVerity 现行三阶段闭环系统架构（Stage 0 盲态准入 → Stage 1–3 回环推理 → 无损交付）</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="550" viewBox="0 0 1340 550" role="img">
+  <style>
+    text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+  </style>
+  <rect width="1340" height="550" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="36" y="44" font-size="20.5" font-weight="700" fill="#0f172a">scVerity 三阶段带回环系统架构（Stage 0 盲态准入 → Stage 1–3 闭环 → 无损导出）</text>
   <line x1="36" y1="62" x2="1304" y2="62" stroke="#cbd5e1" stroke-width="1.5"/>
 
-  <!-- Top Row: Stage 0 -> Dual Prior -> Stage 1 -> Stage 2 -->
-  <rect x="36" y="84" width="285" height="146" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
-  <text x="52" y="114" font-size="16.5" font-weight="700" fill="#334155">Stage 0 · 盲态准入与转标</text>
-  <text x="52" y="148" font-size="13.8" fill="#475569">• 原始整数 UMI 定位 + Ensembl 归一</text>
-  <text x="52" y="178" font-size="13.8" fill="#475569">• 实质转录本推断器官 + 剥离作者标签</text>
-  <text x="52" y="208" font-size="12.8" font-weight="600" fill="#0f766e">32-hex blind barcode axis</text>
+  <rect x="36" y="84" width="285" height="142" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="52" y="113" font-size="16" font-weight="700" fill="#334155">Stage 0 · 盲态准入与转标</text>
+  <text x="52" y="146" font-size="13.5" fill="#475569">• 原始整数 UMI 定位 + Ensembl 归一</text>
+  <text x="52" y="175" font-size="13.5" fill="#475569">• 实质基因识器官 + 剥离作者标签</text>
+  <text x="52" y="205" font-size="12.5" font-weight="600" fill="#0f766e">32-hex blind barcode axis</text>
 
-  <path d="M325 157 H353 M346 150 L353 157 L346 164" fill="none" stroke="#334155" stroke-width="2.5"/>
+  <path d="M325 155 H353 M346 148 L353 155 L346 162" fill="none" stroke="#334155" stroke-width="2.4"/>
 
-  <rect x="358" y="84" width="285" height="146" rx="11" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="374" y="114" font-size="16.5" font-weight="700" fill="#1d4ed8">双通道高召回提名先验</text>
-  <text x="374" y="148" font-size="13.8" fill="#1e3a8a">• 连续流形：P0 Provider V3 (201 CL)</text>
-  <text x="374" y="178" font-size="13.8" fill="#1e3a8a">• 离散知识：无泄露 KG407 + cl.obo</text>
-  <text x="374" y="208" font-size="12.8" font-weight="600" fill="#1d4ed8">author_labels_read = false</text>
+  <rect x="358" y="84" width="285" height="142" rx="11" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
+  <text x="374" y="113" font-size="16" font-weight="700" fill="#1d4ed8">双通道提名先验</text>
+  <text x="374" y="146" font-size="13.5" fill="#1e3a8a">• 流形：P0 Provider V3 (201 CL)</text>
+  <text x="374" y="175" font-size="13.5" fill="#1e3a8a">• 知识：防泄露 KG407 + cl.obo</text>
+  <text x="374" y="205" font-size="12.5" font-weight="600" fill="#1d4ed8">author_labels_read = false</text>
 
-  <path d="M647 157 H675 M668 150 L675 157 L668 164" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+  <path d="M647 155 H675 M668 148 L675 155 L668 162" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
 
-  <rect x="680" y="84" width="315" height="146" rx="11" fill="#ecfeff" stroke="#22d3ee" stroke-width="1.5"/>
-  <text x="696" y="114" font-size="16.5" font-weight="700" fill="#0e7490">Stage 1 · 受控整合与定量表征</text>
-  <text x="696" y="144" font-size="13.6" fill="#155e75">• scIB 守卫自适应 Harmony 去批次</text>
-  <text x="696" y="172" font-size="13.6" fill="#155e75">• SCTransform v2 + 多尺度稳定 Leiden</text>
-  <text x="696" y="200" font-size="13.6" fill="#155e75">• 原始计数 COSG + 供者配对 edgeR-QLF</text>
+  <rect x="680" y="84" width="315" height="142" rx="11" fill="#ecfeff" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="696" y="113" font-size="16" font-weight="700" fill="#0e7490">Stage 1 · 受控建图与定量统计</text>
+  <text x="696" y="143" font-size="13.3" fill="#155e75">• scIB 守卫自适应 Harmony</text>
+  <text x="696" y="171" font-size="13.3" fill="#155e75">• SCTransform v2 + 多尺度 Leiden</text>
+  <text x="696" y="199" font-size="13.3" fill="#155e75">• 原始计数 COSG + 配对 edgeR-QLF</text>
 
-  <path d="M999 157 H1027 M1020 150 L1027 157 L1020 164" fill="none" stroke="#0e7490" stroke-width="2.5"/>
+  <path d="M999 155 H1027 M1020 148 L1027 155 L1020 162" fill="none" stroke="#0e7490" stroke-width="2.4"/>
 
-  <rect x="1032" y="84" width="272" height="146" rx="11" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
-  <text x="1048" y="114" font-size="16.5" font-weight="700" fill="#15803d">Stage 2 · 双尺度暂定初判</text>
-  <text x="1048" y="148" font-size="13.6" fill="#166534">• 簇级跨供者主身份 + 逐细胞后验对齐</text>
-  <text x="1048" y="178" font-size="13.6" fill="#166534">• 显式暴露竞争近缘簇与潜在稀有亚群</text>
-  <text x="1048" y="208" font-size="12.8" font-weight="600" fill="#15803d">Tentative cluster &amp; cell CL</text>
+  <rect x="1032" y="84" width="272" height="142" rx="11" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="1048" y="113" font-size="16" font-weight="700" fill="#15803d">Stage 2 · 双尺度初判</text>
+  <text x="1048" y="146" font-size="13.3" fill="#166534">• 簇级主身份 + 逐细胞后验对齐</text>
+  <text x="1048" y="175" font-size="13.3" fill="#166534">• 标记近缘争议簇与簇内稀有亚群</text>
+  <text x="1048" y="205" font-size="12.5" font-weight="600" fill="#15803d">Tentative cluster &amp; cell CL</text>
 
-  <!-- Arrow from Stage 2 down to Stage 3 -->
-  <path d="M1168 232 V266 M1161 259 L1168 266 L1175 259" fill="none" stroke="#0f766e" stroke-width="3"/>
+  <path d="M1168 228 V262 M1161 255 L1168 262 L1175 255" fill="none" stroke="#0f766e" stroke-width="2.8"/>
 
-  <!-- Stage 3 Wide Closed-Loop Box -->
-  <rect x="36" y="272" width="1268" height="148" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-  <text x="58" y="304" font-size="18" font-weight="700" fill="#0f766e">Stage 3 · 假设驱动质控、近缘对比与事务性拆合复核 (Reviewer)</text>
-  <text x="58" y="336" font-size="14.5" fill="#134e4a">① 四维非破坏性质控：分层 3-MAD 低 RNA 保护 + DecontX 背景剥离 + scDblFinder + UCell 酶解应激解耦</text>
-  <text x="58" y="366" font-size="14.5" fill="#134e4a">② 同超谱系近缘选簇对比 (Sibling Contrast) 与单细胞级稀有亚群精确细化 (如 13 个施万细胞、14 个 ε 细胞)</text>
-  <text x="58" y="396" font-size="14.5" fill="#134e4a">③ 定量门控局部试拆 (AUC≥0.70, ≥10 pp) 与跨供者等效试合 (≥3 供者 ±10 pp TOST, AUC<0.64)</text>
+  <rect x="36" y="268" width="1268" height="144" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+  <text x="58" y="300" font-size="17.5" font-weight="700" fill="#0f766e">Stage 3 · 非破坏性质控、近缘选簇对比与局部拆合复核 (Reviewer)</text>
+  <text x="58" y="331" font-size="14" fill="#134e4a">1. 四维非破坏性质控：分层 3-MAD 低 RNA 保留 + DecontX 环境背景 + scDblFinder + UCell 应激解耦</text>
+  <text x="58" y="360" font-size="14" fill="#134e4a">2. 同超谱系近缘选簇对比 (Sibling Contrast) 与单细胞级稀有成员重判 (如施万细胞、胰岛 ε 细胞)</text>
+  <text x="58" y="389" font-size="14" fill="#134e4a">3. 定量门控局部试拆 (AUC ≥ 0.70, 差值 ≥ 10 pp) 与跨供者等效试合 (≥ 3 供者 ±10 pp TOST, AUC &lt; 0.64)</text>
 
-  <!-- Feedback Loop Arrow back to Stage 1 -->
-  <path d="M838 272 V248 H838" fill="none" stroke="#d97706" stroke-width="2.5"/>
-  <rect x="130" y="432" width="1080" height="34" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="6 4"/>
-  <text x="670" y="454" font-size="13.8" font-weight="700" fill="#b45309" text-anchor="middle">↺ 闭环回退契约：局部试拆/试合回到原始整数计数重算配对统计；未达跨供者定量门控则事务性自动回滚</text>
+  <rect x="130" y="426" width="1080" height="34" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="6 4"/>
+  <text x="670" y="448" font-size="13.5" font-weight="700" fill="#b45309" text-anchor="middle">↺ 回环契约：局部试拆 / 试合在原始整数计数上重算跨供者统计；未达门控则自动回滚</text>
 
-  <!-- Bottom Delivery Bar -->
-  <rect x="36" y="482" width="1268" height="54" rx="10" fill="#0f172a"/>
-  <text x="670" y="515" font-size="15.5" font-weight="700" fill="#f8fafc" text-anchor="middle">离线双路径零丢细胞对账 (Discrepancy = 0)  |  16 列无损 annotated.h5ad  |  交互式证据链 decision-tree.html</text>
+  <rect x="36" y="476" width="1268" height="52" rx="10" fill="#0f172a"/>
+  <text x="670" y="508" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="middle">双路径零丢细胞对账 (Discrepancy = 0)  |  16 列 annotated.h5ad  |  交互式 decision-tree.html</text>
 </svg>

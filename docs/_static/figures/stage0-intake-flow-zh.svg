@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1268" height="218" viewBox="0 0 1268 218" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1268" height="214" viewBox="0 0 1268 214" role="img">
   <style>text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
-  <rect width="1268" height="218" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="28" y="42" font-size="19.5" font-weight="700" fill="#0f172a">Stage 0 异构 .h5ad 非标转标与下游伪批量衔接流程</text>
-  <rect x="28" y="72" width="282" height="122" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/><text x="44" y="102" font-size="15.5" font-weight="700" fill="#64748b">异构输入 .h5ad</text><text x="44" y="134" font-size="13.2" fill="#1e293b">• layers/raw_umi 或 ENSG 基因号</text><text x="44" y="162" font-size="13.2" fill="#1e293b">• 非标列 individual_tag / channel_no</text>
-  <path d="M314 133 H336 M329 127 L336 133 L329 139" fill="none" stroke="#334155" stroke-width="2.4"/>
-  <rect x="338" y="72" width="282" height="122" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/><text x="354" y="102" font-size="15.5" font-weight="700" fill="#2563eb">parse-h5ad (+ 可选人工审阅)</text><text x="354" y="134" font-size="13.2" fill="#1e293b">• 定位非负整数 UMI + 实质锚点识器官</text><text x="354" y="162" font-size="13.2" fill="#1e293b">• 自动推断 donor / sample / batch 嵌套</text>
-  <path d="M624 133 H646 M639 127 L646 133 L639 139" fill="none" stroke="#334155" stroke-width="2.4"/>
-  <rect x="648" y="72" width="282" height="122" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.6"/><text x="664" y="102" font-size="15.5" font-weight="700" fill="#0891b2">normalize-h5ad & 盲态投影</text><text x="664" y="134" font-size="13.2" fill="#1e293b">• ENSG → HGNC 消歧 + study.json</text><text x="664" y="162" font-size="13.2" fill="#1e293b">• 剥离作者标签 + 32-hex 盲态条码</text>
-  <path d="M934 133 H956 M949 127 L956 133 L949 139" fill="none" stroke="#334155" stroke-width="2.4"/>
-  <rect x="958" y="72" width="282" height="122" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/><text x="974" y="102" font-size="15.5" font-weight="700" fill="#16a34a">Stage 1–3 & 下游 Pseudobulk</text><text x="974" y="134" font-size="13.2" fill="#1e293b">• 导出 16 列无损 annotated.h5ad</text><text x="974" y="162" font-size="13.2" fill="#1e293b">• 供者 × 细胞身份整数 UMI 伪批量聚合</text>
+  <rect width="1268" height="214" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="28" y="40" font-size="19" font-weight="700" fill="#0f172a">异构 .h5ad 分步元信息解析、人工修订与标准准入流程</text>
+  <rect x="28" y="70" width="282" height="120" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/><text x="44" y="100" font-size="15" font-weight="700" fill="#64748b">异构输入 .h5ad</text><text x="44" y="132" font-size="13" fill="#1e293b">• layers/raw_umi 或 ENSG 基因号</text><text x="44" y="160" font-size="13" fill="#1e293b">• 自定义列 individual_tag / seq_run</text>
+  <path d="M314 130 H336 M329 124 L336 130 L329 136" fill="none" stroke="#334155" stroke-width="2.4"/>
+  <rect x="338" y="70" width="282" height="120" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/><text x="354" y="100" font-size="15" font-weight="700" fill="#2563eb">parse-h5ad (+ 人工审阅)</text><text x="354" y="132" font-size="13" fill="#1e293b">• 定位非负整数 UMI + 实质基因识器官</text><text x="354" y="160" font-size="13" fill="#1e293b">• 输出供者 / 样本 / 批次嵌套草案</text>
+  <path d="M624 130 H646 M639 124 L646 130 L639 136" fill="none" stroke="#334155" stroke-width="2.4"/>
+  <rect x="648" y="70" width="282" height="120" rx="10" fill="#ecfeff" stroke="#0891b2" stroke-width="1.6"/><text x="664" y="100" font-size="15" font-weight="700" fill="#0891b2">normalize-h5ad 与盲态轴</text><text x="664" y="132" font-size="13" fill="#1e293b">• ENSG → HGNC 消歧 + study.json</text><text x="664" y="160" font-size="13" fill="#1e293b">• 剥离作者标签 + 32-hex 盲态条码</text>
+  <path d="M934 130 H956 M949 124 L956 130 L949 136" fill="none" stroke="#334155" stroke-width="2.4"/>
+  <rect x="958" y="70" width="282" height="120" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.6"/><text x="974" y="100" font-size="15" font-weight="700" fill="#16a34a">scverity h5ad 三阶段注释</text><text x="974" y="132" font-size="13" fill="#1e293b">• 传入确认后的 study.json 运行</text><text x="974" y="160" font-size="13" fill="#1e293b">• 导出 16 列无损 annotated.h5ad</text>
 </svg>

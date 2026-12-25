@@ -1,65 +1,61 @@
-# scVerity：面向开放世界的单细胞三阶段闭环注释框架
+# scVerity 使用教程
 
-> **语言版本 / Language Edition**：当前为 **中文版** · [🌐 Click here for the English Edition (`/en/`)](https://scverity.github.io/en/)（任意页面右上角均可一键切换对应中英章节）
-
-`scVerity` 是一套面向人类单细胞与单核转录组（scRNA-seq / snRNA-seq）的**开放世界三阶段闭环细胞身份注释系统**。系统以**连续分化流形局部几何关系**与**离散生物学属性组合约束**为双核动机，从原始整数 UMI 计数矩阵出发，打通**盲态元信息标准化（Stage 0）→ 受控去批次与跨供者定量表征（Stage 1）→ 簇与单细胞双尺度暂定初判（Stage 2）→ 非破坏性多维质控、近缘选簇对比与事务性拆合复核（Stage 3）**的完整闭环，无损输出 16 列标准注释 `.h5ad` 与交互式证据溯源决策树。
+`scVerity` 用于人类单细胞与单核转录组（scRNA-seq / snRNA-seq）的细胞身份注释。系统基于原始整数 UMI 计数矩阵，结合预训练连续流形先验、`Cell Ontology` 知识约束与跨供者统计检验，分三阶段输出带多层注释与技术质控标签的 `.h5ad` 及决策树报告（`decision-tree.html`）。
 
 ```{figure} _static/figures/annotation-inference.svg
 :name: fig-zh-overview
-:width: 98%
+:width: 96%
 :align: center
 
-**图 0.1 · scVerity 三阶段闭环推理总览**：先在初始稳定分群上执行跨供者可比定量测量（Stage 1）与簇/单细胞双尺度初判（Stage 2）；进入复核阶段（Stage 3）后优先剥离环境游离 RNA、解离应激等技术混杂并核查近缘/稀有争议成员，仅在满足跨供者定量门控时采纳局部试拆或试合（未达标自动回滚），最终实现零丢细胞的分层交付。
+**三阶段细胞身份推断流程**：Stage 1 在初始分群上统计跨供者可复现的表达信号；Stage 2 给出簇主身份与逐细胞初判；Stage 3 检验环境 RNA、解离应激与近缘亚型差异，按需执行局部试拆或试合（未达跨供者统计门控则回退），最终按证据覆盖范围分层输出。
 ```
 
-## 三行命令快速上手
-
-安装并挂载外部资产后，无需手工编写 `study.json` 或预设特定数据集规则，一条命令即可对任意含原始整数 UMI 计数的 `.h5ad` 完成端到端盲态注释：
+## 快速运行
 
 ```bash
-# 1. 全栈 Python / R 生信环境与模型资产自检
+# 1. 检查 Python / R 环境与模型资产
 scverity doctor --strict
 
-# 2. 单命令零干预全链路注释（Stage 0 盲态转标 -> Stage 1-3 闭环 -> 离线审计与 H5AD 导出）
+# 2. 输入任意含原始整数计数的 .h5ad，完整运行全流程
 scverity annotate ./cohort.h5ad --cluster-workers 8 --output ./runs/cohort
 
-# 3. 零网络调用只读查询逐簇证据链与双路径细胞守恒对账
+# 3. 只读查看逐簇证据与细胞计数对账
 scverity inspect --analysis ./runs/cohort/analysis --review ./runs/cohort/analysis/review
 ```
 
-## 教程篇章导航
+## 教程目录
 
-本站点采用 `scverse` / `Scanpy Tutorials` 官方同款 **Sphinx Book Theme + MyST-NB** 文档模板构建，全部实战教程均由真实人类单细胞队列预执行的 Jupyter Notebook 原生渲染：
+建议先阅读前两章了解方法设计，再按第 3–4 章**先完整跑通一次标准流程**，随后在第 5–6 章按需开展非标元信息修订、专项质控诊断与下游伪批量分析：
 
 ::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card} 第一部分 · 开放世界动机与三阶段架构
+:::{grid-item-card} 一、研究背景与三阶段框架
 :link: chapters/01_motivation
 :link-type: doc
 
-围绕“细胞身份应建模为连续流形还是离散属性组合”展开，对比四类主流单细胞注释范式，详解 `scVerity` 三阶段闭环架构与六大生物信息学组件。
+连续流形与离散生物学属性建模动机，主流注释方法对比，以及 Stage 0–3 各阶段统计设计。
 :::
 
-:::{grid-item-card} 第二部分 · 环境部署与模型资产配置
+:::{grid-item-card} 二、环境安装与数据准备
 :link: chapters/03_installation
 :link-type: doc
 
-一键构建隔离的 Python 3.11 与 R 4.3（`SCTransform v2`、`edgeR`、`DecontX`、`scDblFinder`、`UCell`）环境，并挂载 Hugging Face 预训练流形模型与参考知识库。
+配置隔离的 Python / R 生信环境，拉取或软链预训练流形权重、`Cell Ontology` 与示例队列。
 :::
 
-:::{grid-item-card} 第三部分 · 图文实战教程（Jupyter Notebooks）
+:::{grid-item-card} 三、完整流程运行（先跑通全系统）
 :link: tutorials/04_pancreas_quickstart
 :link-type: doc
 
-基于真实成人胰岛多供者图谱（8,569 细胞，12 文库）演练零干预注释、Stage 3 非破坏性质控与 `UCell` 应激解耦、十细胞级稀有谱系挽回及异构 `.h5ad` 伪批量分析。
+以成人胰岛多供者队列（8,569 细胞）为例，一条命令从 `.h5ad` 跑到最终 `annotated.h5ad` 并查看全套结果图。
 :::
 
-:::{grid-item-card} 第四部分 · CLI 命令参考与 86 万细胞基准
-:link: chapters/07_cli_and_benchmarks
+:::{grid-item-card} 四、个性化分析与下游衔接
+:link: tutorials/05_stage3_qc_and_boundaries
 :link-type: doc
 
-查阅全套 CLI 子命令、导出 `.h5ad` 16 列标准规范，以及在 8 个人类队列（862,119 细胞）上的零预设冻结 `Cell Ontology` 评测结果。
+在跑通标准流程后，按需定制异构 `.h5ad` 元信息、运行解离应激等专项 QC，并构建下游伪批量矩阵。
 :::
 
 ::::
@@ -67,7 +63,7 @@ scverity inspect --analysis ./runs/cohort/analysis --review ./runs/cohort/analys
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 一、科学动机与框架设计
+:caption: 背景与框架
 
 chapters/01_motivation
 chapters/02_components
@@ -76,17 +72,17 @@ chapters/02_components
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 二、安装部署与资产配置
+:caption: 安装与完整运行
 
 chapters/03_installation
+tutorials/04_pancreas_quickstart
 ```
 
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 三、实战教程 (Notebooks)
+:caption: 个性化与下游分析
 
-tutorials/04_pancreas_quickstart
 tutorials/05_stage3_qc_and_boundaries
 tutorials/06_custom_h5ad_and_scanpy
 ```
@@ -94,7 +90,7 @@ tutorials/06_custom_h5ad_and_scanpy
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 四、命令参考与基准评测
+:caption: 命令与评测参考
 
 chapters/07_cli_and_benchmarks
 ```

@@ -1,69 +1,45 @@
-# scVerity 使用教程
+# scVerity 文档与教程
 
-`scVerity` 用于人类单细胞与单核转录组（scRNA-seq / snRNA-seq）的细胞身份注释。系统基于原始整数 UMI 计数矩阵，结合预训练连续流形先验、`Cell Ontology` 知识约束与跨供者统计检验，分三阶段输出带多层注释与技术质控标签的 `.h5ad` 及决策树报告（`decision-tree.html`）。
+`scVerity` 是面向人类单细胞与单核转录组（scRNA-seq / snRNA-seq）的细胞类型注释工具。它以原始整数 UMI 计数矩阵为输入，结合预训练流形参考先验、`Cell Ontology` 细胞本体与跨供者差异表达统计，通过三阶段迭代分析输出标准化的 `.h5ad` 注释结果与决策树报告。
 
 ```{figure} _static/figures/annotation-inference.svg
 :name: fig-zh-overview
-:width: 96%
+:width: 94%
 :align: center
 
-**三阶段细胞身份推断流程**：Stage 1 在初始分群上统计跨供者可复现的表达信号；Stage 2 给出簇主身份与逐细胞初判；Stage 3 检验环境 RNA、解离应激与近缘亚型差异，按需执行局部试拆或试合（未达跨供者统计门控则回退），最终按证据覆盖范围分层输出。
+`scVerity` 注释流程概览：先在初始聚类上统计跨供者一致的差异表达（第一阶段）并给出初始细胞身份（第二阶段），再评估环境游离 RNA、解离应激与近缘亚型差异，按需调整局部分簇边界（第三阶段）。
 ```
 
-## 快速运行
+## 基本用法
 
 ```bash
-# 1. 检查 Python / R 环境与模型资产
+# 检查运行环境与参考数据
 scverity doctor --strict
 
-# 2. 输入任意含原始整数计数的 .h5ad，完整运行全流程
+# 对输入 .h5ad 运行完整注释流程
 scverity annotate ./cohort.h5ad --cluster-workers 8 --output ./runs/cohort
-
-# 3. 只读查看逐簇证据与细胞计数对账
-scverity inspect --analysis ./runs/cohort/analysis --review ./runs/cohort/analysis/review
 ```
 
-## 教程目录
+输出目录中的 `annotated.h5ad` 可直接用 `Scanpy` 读取；`analysis/review/decision-tree.html` 记录了各细胞群的标志基因证据与质控过程。
 
-建议先阅读前两章了解方法设计，再按第 3–4 章**先完整跑通一次标准流程**，随后在第 5–6 章按需开展非标元信息修订、专项质控诊断与下游伪批量分析：
+## 章节导航
 
-::::{grid} 1 1 2 2
-:gutter: 3
-
-:::{grid-item-card} 一、研究背景与三阶段框架
-:link: chapters/01_motivation
-:link-type: doc
-
-连续流形与离散生物学属性建模动机，主流注释方法对比，以及 Stage 0–3 各阶段统计设计。
-:::
-
-:::{grid-item-card} 二、环境安装与数据准备
-:link: chapters/03_installation
-:link-type: doc
-
-配置隔离的 Python / R 生信环境，拉取或软链预训练流形权重、`Cell Ontology` 与示例队列。
-:::
-
-:::{grid-item-card} 三、完整流程运行（先跑通全系统）
-:link: tutorials/04_pancreas_quickstart
-:link-type: doc
-
-以成人胰岛多供者队列（8,569 细胞）为例，一条命令从 `.h5ad` 跑到最终 `annotated.h5ad` 并查看全套结果图。
-:::
-
-:::{grid-item-card} 四、个性化分析与下游衔接
-:link: tutorials/05_stage3_qc_and_boundaries
-:link-type: doc
-
-在跑通标准流程后，按需定制异构 `.h5ad` 元信息、运行解离应激等专项 QC，并构建下游伪批量矩阵。
-:::
-
-::::
+- **方法概述**
+  - [研究背景](chapters/01_motivation.md) — 连续流形分布与离散生物学属性建模，以及与常用注释方法的比较。
+  - [三阶段注释流程](chapters/02_components.md) — 数据标准化、跨供者差异统计、初始注释与第三阶段迭代质控和分簇微调。
+- **安装与基础教程**
+  - [安装与参考数据准备](chapters/03_installation.md) — 配置 Python / R 环境并下载预训练流形权重与细胞本体数据。
+  - [成人胰岛单细胞注释教程](tutorials/04_pancreas_quickstart.ipynb) — 从 `.h5ad` 输入开始完整运行一次注释流程，查看聚类、标志基因气泡图与评估结果。
+- **进阶与下游分析**
+  - [自定义元数据与质控分析](tutorials/05_stage3_qc_and_boundaries.ipynb) — 处理非标准格式 `.h5ad`、检查环境 RNA 与解离应激、对比近缘亚型与稀有细胞。
+  - [Scanpy 下游筛选与伪批量构建](tutorials/06_custom_h5ad_and_scanpy.ipynb) — 基于质控指标筛选细胞并聚合供者级伪批量计数矩阵。
+- **参考**
+  - [命令行参考与多数据集评测](chapters/07_cli_and_benchmarks.md) — 子命令参数、`.obs` 输出列说明及 8 个人类单细胞数据集评测结果。
 
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 背景与框架
+:caption: 方法概述
 
 chapters/01_motivation
 chapters/02_components
@@ -72,7 +48,7 @@ chapters/02_components
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 安装与完整运行
+:caption: 安装与基础教程
 
 chapters/03_installation
 tutorials/04_pancreas_quickstart
@@ -81,7 +57,7 @@ tutorials/04_pancreas_quickstart
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 个性化与下游分析
+:caption: 进阶与下游分析
 
 tutorials/05_stage3_qc_and_boundaries
 tutorials/06_custom_h5ad_and_scanpy
@@ -90,7 +66,7 @@ tutorials/06_custom_h5ad_and_scanpy
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 命令与评测参考
+:caption: 参考
 
 chapters/07_cli_and_benchmarks
 ```

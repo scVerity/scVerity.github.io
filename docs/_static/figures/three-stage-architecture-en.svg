@@ -1,52 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="550" viewBox="0 0 1340 550" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1292" height="404" viewBox="0 0 1292 404" role="img">
   <style>
-    text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+    text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}
   </style>
-  <rect width="1340" height="550" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-  <text x="36" y="44" font-size="20.5" font-weight="700" fill="#0f172a">scVerity Three-Stage Closed-Loop Architecture (Stage 0 Intake → Stage 1–3 Loops → Export)</text>
-  <line x1="36" y1="62" x2="1304" y2="62" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect width="1292" height="404" fill="#ffffff"/>
+  <rect x="24" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="44" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Input &amp; Reference Priors</text><text x="44" y="86" font-size="13.5" fill="#334155">• Raw integer UMI counts &amp; gene symbols</text><text x="44" y="114" font-size="13.5" fill="#334155">• Pretrained manifold prior + Cell Ontology markers</text>
+  <path d="M420 83 H444 M437 77 L444 83 L437 89" fill="none" stroke="#335c81" stroke-width="2.2"/>
+  <rect x="452" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="472" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Stage 1 · Graph &amp; Paired DE</text><text x="472" y="86" font-size="13.5" fill="#334155">• SCTransform v2 &amp; adaptive batch check</text><text x="472" y="114" font-size="13.5" fill="#334155">• Multi-resolution Leiden + donor-paired edgeR-QLF</text>
+  <path d="M848 83 H872 M865 77 L872 83 L865 89" fill="none" stroke="#335c81" stroke-width="2.2"/>
+  <rect x="880" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="900" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Stage 2 · Initial Annotation</text><text x="900" y="86" font-size="13.5" fill="#334155">• Integrate cross-donor DE with manifold prior</text><text x="900" y="114" font-size="13.5" fill="#334155">• Assign initial Cell Ontology terms &amp; flag ties</text>
 
-  <rect x="36" y="84" width="285" height="142" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
-  <text x="52" y="113" font-size="16" font-weight="700" fill="#334155">Stage 0 · Blind Intake</text>
-  <text x="52" y="146" font-size="13.5" fill="#475569">• Locate integer UMI + HGNC map</text>
-  <text x="52" y="175" font-size="13.5" fill="#475569">• Organ anchor + strip author labels</text>
-  <text x="52" y="205" font-size="12.5" font-weight="600" fill="#0f766e">32-hex blind barcode axis</text>
+  <path d="M1074 146 V174 M1068 167 L1074 174 L1080 167" fill="none" stroke="#0f766e" stroke-width="2.4"/>
 
-  <path d="M325 155 H353 M346 148 L353 155 L346 162" fill="none" stroke="#334155" stroke-width="2.4"/>
+  <rect x="24" y="180" width="1244" height="132" rx="9" fill="#f4fbf9" stroke="#86efac" stroke-opacity="0.0"/>
+  <rect x="24" y="180" width="1244" height="132" rx="9" fill="#f4fbf9" stroke="#99d5c9" stroke-width="1.4"/>
+  <text x="46" y="210" font-size="16.2" font-weight="700" fill="#0f766e">Stage 3 · Iterative QC &amp; Boundary Refinement</text>
+  <text x="46" y="239" font-size="13.5" fill="#1e293b">• Technical assessment: within-batch 3-MAD screen, DecontX ambient RNA, scDblFinder doublets, and UCell dissociation stress</text>
+  <text x="46" y="266" font-size="13.5" fill="#1e293b">• Lineage resolution: pairwise contrasts between sibling subtypes and single-cell identification of rare populations (e.g., Schwann, epsilon)</text>
+  <text x="46" y="293" font-size="13.5" fill="#1e293b">• Cluster boundary check (feedback loop): re-test local split or merge candidates on raw counts; retain only donor-replicated revisions</text>
 
-  <rect x="358" y="84" width="285" height="142" rx="11" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.5"/>
-  <text x="374" y="113" font-size="16" font-weight="700" fill="#1d4ed8">Dual-Channel Nomination</text>
-  <text x="374" y="146" font-size="13.5" fill="#1e3a8a">• Manifold: P0 Provider V3 (201 CL)</text>
-  <text x="374" y="175" font-size="13.5" fill="#1e3a8a">• Knowledge: Holdout KG407 + cl.obo</text>
-  <text x="374" y="205" font-size="12.5" font-weight="600" fill="#1d4ed8">author_labels_read = false</text>
+  <path d="M646 180 V148 M640 155 L646 147 L652 155" fill="none" stroke="#0f766e" stroke-width="2.0" stroke-dasharray="5 4"/>
 
-  <path d="M647 155 H675 M668 148 L675 155 L668 162" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
-
-  <rect x="680" y="84" width="315" height="142" rx="11" fill="#ecfeff" stroke="#22d3ee" stroke-width="1.5"/>
-  <text x="696" y="113" font-size="16" font-weight="700" fill="#0e7490">Stage 1 · Manifold &amp; Paired DE</text>
-  <text x="696" y="143" font-size="13.3" fill="#155e75">• scIB-guarded adaptive Harmony</text>
-  <text x="696" y="171" font-size="13.3" fill="#155e75">• SCTransform v2 + multi-scale Leiden</text>
-  <text x="696" y="199" font-size="13.3" fill="#155e75">• Raw-count COSG + paired edgeR-QLF</text>
-
-  <path d="M999 155 H1027 M1020 148 L1027 155 L1020 162" fill="none" stroke="#0e7490" stroke-width="2.4"/>
-
-  <rect x="1032" y="84" width="272" height="142" rx="11" fill="#f0fdf4" stroke="#4ade80" stroke-width="1.5"/>
-  <text x="1048" y="113" font-size="16" font-weight="700" fill="#15803d">Stage 2 · Dual-Scale Decision</text>
-  <text x="1048" y="146" font-size="13.3" fill="#166534">• Cluster anchor + per-cell posteriors</text>
-  <text x="1048" y="175" font-size="13.3" fill="#166534">• Expose sibling ties &amp; rare pockets</text>
-  <text x="1048" y="205" font-size="12.5" font-weight="600" fill="#15803d">Tentative cluster &amp; cell CL</text>
-
-  <path d="M1168 228 V262 M1161 255 L1168 262 L1175 255" fill="none" stroke="#0f766e" stroke-width="2.8"/>
-
-  <rect x="36" y="268" width="1268" height="144" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
-  <text x="58" y="300" font-size="17.5" font-weight="700" fill="#0f766e">Stage 3 · Non-Destructive QC, Sibling Contrast &amp; Transactional Split/Merge Review</text>
-  <text x="58" y="331" font-size="14" fill="#134e4a">1. 4-Axis Non-Destructive QC: Stratified 3-MAD retention + DecontX + scDblFinder + UCell stress</text>
-  <text x="58" y="360" font-size="14" fill="#134e4a">2. Same-Superlineage Sibling Contrast &amp; Single-Cell Rare-Subset Rescue (e.g., Schwann, epsilon)</text>
-  <text x="58" y="389" font-size="14" fill="#134e4a">3. Gated Local Split (AUC &gt;= 0.70, &gt;= 10 pp) &amp; Cross-Donor Merge (&gt;= 3 donors ±10 pp TOST, AUC &lt; 0.64)</text>
-
-  <rect x="130" y="426" width="1080" height="34" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="6 4"/>
-  <text x="670" y="448" font-size="13.5" font-weight="700" fill="#b45309" text-anchor="middle">↺ Closed-Loop Contract: Re-measure Split / Merge trials on raw counts; rollback automatically if gates fail</text>
-
-  <rect x="36" y="476" width="1268" height="52" rx="10" fill="#0f172a"/>
-  <text x="670" y="508" font-size="15" font-weight="700" fill="#f8fafc" text-anchor="middle">Dual-Path Zero-Loss Audit (Discrepancy = 0)  |  16-Column annotated.h5ad  |  decision-tree.html</text>
+  <rect x="24" y="332" width="1244" height="50" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="646" y="362" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Outputs: annotated.h5ad (preserving raw counts with multi-scale clusters, Cell Ontology labels &amp; QC metrics) + decision-tree.html</text>
 </svg>

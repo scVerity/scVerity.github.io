@@ -1,54 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="520" viewBox="0 0 1340 520" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="500" viewBox="0 0 1340 500" role="img">
   <defs>
     <style>
-      text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#14374b}
-      .heading {font-size:29px;font-weight:700}
-      .number {font-size:21px;fill:#fff;font-weight:700;text-anchor:middle}
-      .stage {font-size:21px;fill:#19597e;font-weight:700}
-      .question {font-size:22px;font-weight:700}
-      .body {font-size:18.5px;fill:#284d61}
-      .option {font-size:18.5px;fill:#006858;font-weight:600}
-      .arrow {fill:none;stroke:#225e80;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-      .loop {fill:none;stroke:#006858;stroke-width:2.8;stroke-dasharray:9 7;stroke-linecap:round}
-      .out {font-size:20.5px;fill:#fff;font-weight:600}
+      text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#1e293b}
+      .heading {font-size:27px;font-weight:700;fill:#0f172a}
+      .num {font-size:19px;fill:#ffffff;font-weight:700;text-anchor:middle}
+      .stage {font-size:20px;fill:#1e4e79;font-weight:700}
+      .q {font-size:21px;font-weight:700;fill:#0f172a}
+      .body {font-size:18px;fill:#334155}
+      .loop-txt {font-size:18px;fill:#0f766e;font-weight:600}
+      .arrow {fill:none;stroke:#335c81;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+      .loop {fill:none;stroke:#0f766e;stroke-width:2.4;stroke-dasharray:8 6;stroke-linecap:round}
+      .out {font-size:19px;fill:#f8fafc;font-weight:500}
     </style>
   </defs>
-  <rect width="1340" height="520" fill="#ffffff"/>
-  <text x="40" y="54" class="heading">Establish Cell Identity Before Revising Partition Boundaries</text>
-  <text x="1300" y="54" class="body" text-anchor="end">scVerity</text>
-  <path d="M40 80H1300" fill="none" stroke="#cddbe3" stroke-width="2"/>
+  <rect width="1340" height="500" fill="#ffffff"/>
+  <text x="40" y="52" class="heading">Establish biological identity before revising cluster boundaries</text>
+  <text x="1300" y="52" class="body" text-anchor="end">scVerity</text>
+  <path d="M40 76H1300" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
 
-  <rect x="40" y="108" width="388" height="202" rx="14" fill="#edf4fa"/>
-  <circle cx="80" cy="150" r="19" fill="#1f6489"/>
-  <text x="80" y="157" class="number">1</text>
-  <text x="112" y="157" class="stage">Stage 1 · Quantify</text>
-  <text x="64" y="200" class="question">Which signals replicate?</text>
-  <text x="64" y="240" class="body">scIB-guarded manifold &amp; Leiden</text>
-  <text x="64" y="276" class="body">Donor-paired edgeR-QLF + COSG</text>
-  <path class="arrow" d="M438 209H472M463 200L472 209L463 218"/>
+  <rect x="40" y="104" width="388" height="196" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <circle cx="78" cy="144" r="18" fill="#1e4e79"/>
+  <text x="78" y="151" class="num">1</text>
+  <text x="110" y="151" class="stage">Measure</text>
+  <text x="62" y="192" class="q">Which signals replicate?</text>
+  <text x="62" y="232" class="body">Neighborhood graph &amp; initial clusters</text>
+  <text x="62" y="266" class="body">Donor-paired differential expression</text>
+  <path class="arrow" d="M438 202H472M463 194L472 202L463 210"/>
 
-  <rect x="482" y="108" width="376" height="202" rx="14" fill="#edf4fa"/>
-  <circle cx="522" cy="150" r="19" fill="#1f6489"/>
-  <text x="522" y="157" class="number">2</text>
-  <text x="554" y="157" class="stage">Stage 2 · Decide</text>
-  <text x="506" y="200" class="question">Dual-scale tentative CL</text>
-  <text x="506" y="240" class="body">Cluster anchor + per-cell evidence</text>
-  <text x="506" y="276" class="body">Expose sibling ties &amp; rare subsets</text>
-  <path class="arrow" d="M868 209H902M893 200L902 209L893 218"/>
+  <rect x="482" y="104" width="376" height="196" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <circle cx="520" cy="144" r="18" fill="#1e4e79"/>
+  <text x="520" y="151" class="num">2</text>
+  <text x="552" y="151" class="stage">Initial annotation</text>
+  <text x="504" y="192" class="q">How specific is the evidence?</text>
+  <text x="504" y="232" class="body">Separate core lineage from cell state</text>
+  <text x="504" y="266" class="body">Assign cluster &amp; single-cell labels</text>
+  <path class="arrow" d="M868 202H902M893 194L902 202L893 210"/>
 
-  <rect x="912" y="108" width="388" height="202" rx="14" fill="#e6f5f2"/>
-  <circle cx="952" cy="150" r="19" fill="#006858"/>
-  <text x="952" y="157" class="number">3</text>
-  <text x="984" y="157" class="stage" style="fill:#006858">Stage 3 · Review &amp; Audit</text>
-  <text x="936" y="200" class="question">What overturns initial calls?</text>
-  <text x="936" y="240" class="body">3-MAD / DecontX / scDblFinder / UCell</text>
-  <text x="936" y="276" class="body">Sibling contrast &amp; single-cell rescue</text>
+  <rect x="912" y="104" width="388" height="196" rx="12" fill="#f2fbf9" stroke="#99d5c9" stroke-width="1.2"/>
+  <circle cx="950" cy="144" r="18" fill="#0f766e"/>
+  <text x="950" y="151" class="num">3</text>
+  <text x="982" y="151" class="stage" style="fill:#0f766e">Iterative refinement</text>
+  <text x="934" y="192" class="q">What explains mixed signals?</text>
+  <text x="934" y="232" class="body">Test ambient RNA, stress &amp; doublets</text>
+  <text x="934" y="266" class="body">Compare sibling types &amp; rare subsets</text>
 
-  <path class="loop" d="M1060 314 V366 H234 V318"/>
-  <path fill="none" stroke="#006858" stroke-width="2.8" d="M226 327L234 317L242 327"/>
-  <text x="648" y="355" class="option" text-anchor="middle">Local Split / Merge trial on raw counts (rollback if gates fail)</text>
-  <path class="arrow" d="M1200 314 V392 M1191 383 L1200 392 L1209 383"/>
+  <path class="loop" d="M1050 304 V354 H234 V310"/>
+  <path fill="none" stroke="#0f766e" stroke-width="2.4" d="M227 318L234 309L241 318"/>
+  <text x="642" y="343" class="loop-txt" text-anchor="middle">Local split or merge re-tested on raw counts and retained only when replicated across donors</text>
+  <path class="arrow" d="M1200 304 V384 M1192 375 L1200 384 L1208 375"/>
 
-  <rect x="40" y="406" width="1260" height="80" rx="13" fill="#174a67"/>
-  <text x="670" y="454" class="out" text-anchor="middle">16-Column annotated.h5ad  |  Dual-Path Zero-Loss Cell Audit  |  Interactive decision-tree.html</text>
+  <rect x="40" y="398" width="1260" height="72" rx="10" fill="#1e3a5f"/>
+  <text x="670" y="441" class="out" text-anchor="middle">Per-cell Cell Ontology annotations, cluster assignments, QC stratification, and decision tree</text>
 </svg>

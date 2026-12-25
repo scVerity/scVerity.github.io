@@ -1,4 +1,4 @@
-/* Clean bilingual CJK/Latin typography & crisp bioinformatics figure styling on top of sphinx-book-theme */
+/* Clean academic typography matching Scanpy / Single-Cell Best Practices */
 :root {
   --pst-font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC",
     "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
@@ -7,54 +7,36 @@
     "Liberation Mono", monospace;
 }
 
-.bd-article img {
-  border-radius: 6px;
-}
-
 figure.align-center {
-  margin: 1.4rem auto;
-  padding: 0.65rem;
-  background: var(--pst-color-surface, #f8fafc);
-  border: 1px solid var(--pst-color-border, #e2e8f0);
-  border-radius: 10px;
+  margin: 1.5rem auto;
 }
 
 figure.align-center figcaption {
-  margin-top: 0.55rem;
-  font-size: 0.9rem;
+  margin-top: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--pst-color-text-muted, #475569);
   line-height: 1.55;
   text-align: left;
-  padding: 0 0.4rem;
 }
 
 div.cell_output table.dataframe {
-  font-size: 0.86rem;
+  font-size: 0.85rem;
 }
 
 a.scv-lang-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.24rem 0.72rem;
-  margin-right: 0.45rem;
-  border-radius: 999px;
-  font-size: 0.84rem;
-  font-weight: 600;
+  padding: 0.18rem 0.55rem;
+  margin-right: 0.35rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
   text-decoration: none !important;
-  color: #0f4c81 !important;
-  background: #e0f2fe;
-  border: 1px solid #7dd3fc;
-  transition: all 0.15s ease;
+  color: var(--pst-color-text-muted, #475569) !important;
+  border: 1px solid var(--pst-color-border, #cbd5e1);
 }
 
 a.scv-lang-btn:hover {
-  background: #0284c7;
-  color: #ffffff !important;
-  border-color: #0284c7;
-}
-
-html[data-theme="dark"] a.scv-lang-btn {
-  background: #0c4a6e;
-  color: #e0f2fe !important;
-  border-color: #0284c7;
+  color: var(--pst-color-primary, #1e4e79) !important;
+  border-color: var(--pst-color-primary, #1e4e79);
 }

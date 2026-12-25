@@ -1,5 +1,8 @@
+site/
 docs/_build/
+docs/*/_build/
 .DS_Store
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+jupyter_execute/

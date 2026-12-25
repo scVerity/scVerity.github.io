@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="500" viewBox="0 0 1320 500" role="img">
+  <defs>
+    <radialGradient id="cloudTight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.0"/>
+    </radialGradient>
+    <radialGradient id="cloudBroad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0d9488" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#5eead4" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#ccfbf1" stop-opacity="0.0"/>
+    </radialGradient>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+    </style>
+  </defs>
+  <rect width="1320" height="500" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="40" y="48" font-size="23" font-weight="700" fill="#0f172a">Dual Nature of Open-World Cell Identity: Continuous Manifold × Combinatorial Attributes</text>
+  <line x1="40" y1="68" x2="1280" y2="68" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- Left Panel -->
+  <rect x="36" y="88" width="612" height="384" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="58" y="120" font-size="18" font-weight="700" fill="#0f4c81">A. Continuous View: Waddington Landscape & Probabilistic Cell Clouds</text>
+
+  <!-- Canalized tight valley & cloud -->
+  <path d="M65 170 Q135 175 160 238 Q185 175 255 170" fill="none" stroke="#1e40af" stroke-width="3"/>
+  <circle cx="160" cy="222" r="38" fill="url(#cloudTight)"/>
+  <circle cx="160" cy="224" r="9" fill="#1d4ed8"/>
+  <text x="275" y="198" font-size="16" font-weight="700" fill="#1e3a8a">Canalization → Tight High-Density Clouds</text>
+  <text x="275" y="224" font-size="14" fill="#475569">Terminally differentiated lineages (e.g., islet beta, acinar) occupy steep valleys</text>
+
+  <!-- Plastic broad valley & cloud -->
+  <path d="M60 295 Q115 342 162 338 Q210 335 262 295" fill="none" stroke="#0f766e" stroke-width="3"/>
+  <ellipse cx="162" cy="322" rx="78" ry="28" fill="url(#cloudBroad)"/>
+  <circle cx="132" cy="325" r="6" fill="#0f766e"/>
+  <circle cx="162" cy="322" r="6" fill="#0d9488"/>
+  <circle cx="192" cy="319" r="6" fill="#14b8a6"/>
+  <text x="275" y="310" font-size="16" font-weight="700" fill="#115e59">Plasticity → Broad Continuous Transitional Clouds</text>
+  <text x="275" y="336" font-size="14" fill="#475569">Developmental & immune activation gradients span shallow valleys without hard breaks</text>
+
+  <rect x="56" y="410" width="572" height="44" rx="8" fill="#0f4c81"/>
+  <text x="342" y="438" font-size="14.5" font-weight="600" fill="#ffffff" text-anchor="middle">Motivation 1: Capture local cell neighborhood geometry via pretrained geodesic manifold</text>
+
+  <!-- Right Panel -->
+  <rect x="672" y="88" width="612" height="384" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="692" y="120" font-size="18" font-weight="700" fill="#0f766e">B. Discrete Combinatorial View: Open-World Attribute Cartesian Space</text>
+  <rect x="690" y="140" width="590" height="44" rx="8" fill="#dbeafe" stroke="#1e40af" stroke-opacity="0.35"/><text x="708" y="168" font-size="16" font-weight="700" fill="#1e40af">Core Lineage</text><text x="895" y="168" font-size="15" fill="#1e293b">Endocrine / Myeloid / T-cell / Schwann</text>
+  <rect x="690" y="194" width="590" height="44" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-opacity="0.35"/><text x="708" y="222" font-size="16" font-weight="700" fill="#0369a1">Anatomical Niche</text><text x="895" y="222" font-size="15" fill="#1e293b">Pancreatic islet / Thymus / Mucosa / Synovium</text>
+  <rect x="690" y="248" width="590" height="44" rx="8" fill="#dcfce7" stroke="#15803d" stroke-opacity="0.35"/><text x="708" y="276" font-size="16" font-weight="700" fill="#15803d">Maturation Stage</text><text x="895" y="276" font-size="15" fill="#1e293b">Progenitor / Quiescent naive / Effector</text>
+  <rect x="690" y="302" width="590" height="44" rx="8" fill="#fef3c7" stroke="#b45309" stroke-opacity="0.35"/><text x="708" y="330" font-size="16" font-weight="700" fill="#b45309">Overlay Program</text><text x="895" y="330" font-size="15" fill="#1e293b">Cycling MKI67+ / IFN response / Hypoxia</text>
+  <rect x="690" y="356" width="590" height="44" rx="8" fill="#fce7f3" stroke="#be185d" stroke-opacity="0.35"/><text x="708" y="384" font-size="16" font-weight="700" fill="#be185d">Stress & Technical</text><text x="895" y="384" font-size="15" fill="#1e293b">Enzymatic FOS/JUN / HSR / Ambient RNA / Doublet</text>
+  <rect x="690" y="410" width="576" height="44" rx="8" fill="#0f766e"/>
+  <text x="978" y="438" font-size="14.2" font-weight="600" fill="#ffffff" text-anchor="middle">Motivation 2: Decouple core lineage, functional state & artifacts via Ontology + 3-stage inference</text>
+</svg>

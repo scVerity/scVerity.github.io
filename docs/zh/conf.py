@@ -1,4 +1,4 @@
-"""Sphinx configuration for scVerity Tutorials (scverse / Scanpy Tutorials book template)."""
+"""Sphinx configuration for scVerity Tutorials (zh_CN)."""
 
 from __future__ import annotations
 
@@ -25,22 +25,21 @@ myst_enable_extensions = [
 ]
 myst_heading_anchors = 3
 
-# Notebooks are pre-executed against real scVerity .h5ad outputs prior to commit
 nb_execution_mode = "off"
 nb_merge_streams = True
 
-templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints"]
 
 html_theme = "sphinx_book_theme"
 html_title = "scVerity 单细胞注释教程"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_js_files = ["lang-switch.js"]
 
 html_theme_options = {
     "repository_url": "https://github.com/scVerity/scVerity.github.io",
     "repository_branch": "main",
-    "path_to_docs": "docs",
+    "path_to_docs": "docs/zh",
     "use_repository_button": True,
     "use_issues_button": False,
     "use_edit_page_button": False,

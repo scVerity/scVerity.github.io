@@ -1,4 +1,4 @@
-name: Deploy scVerity Tutorial Book to GitHub Pages
+name: Deploy scVerity Bilingual Tutorial Book to GitHub Pages
 
 on:
   push:
@@ -32,10 +32,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Build HTML documentation with Sphinx
+      - name: Build Chinese (/) and English (/en/) Sphinx Book sites
         run: |
-          sphinx-build -b html docs docs/_build/html
-          touch docs/_build/html/.nojekyll
+          sphinx-build -W --keep-going -b html docs/zh site
+          sphinx-build -W --keep-going -b html docs/en site/en
+          touch site/.nojekyll
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
@@ -43,7 +44,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs/_build/html
+          path: site
 
   deploy:
     environment:

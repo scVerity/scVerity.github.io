@@ -1,12 +1,12 @@
 # scVerity Tutorials & Documentation (中文 / English)
 
-Online documentation and pre-executed Jupyter Notebook tutorials for **scVerity** — an open-world three-stage closed-loop cell identity inference framework for single-cell transcriptomics:
+Online documentation and pre-executed single-cell bioinformatics tutorials for **scVerity** — an iterative three-stage cell-type annotation tool for human single-cell and single-nucleus RNA-seq:
 
-- **🇨🇳 中文版在线教程**: <https://scverity.github.io/>
-- **🌐 English Edition**: <https://scverity.github.io/en/>
-- **Template Stack**: Official `Sphinx` + `sphinx-book-theme` + `myst-nb` + `sphinx-design` + `sphinx-copybutton` (`scverse` / `Scanpy Tutorials` standard), with 1-click page-level Chinese ↔ English switching, dark/light themes, full-text search, and pre-executed single-cell bioinformatics notebooks.
+- **中文版在线教程**: <https://scverity.github.io/>
+- **English Edition**: <https://scverity.github.io/en/>
+- **Pretrained Reference Weights & Public Datasets (Hugging Face)**: <https://huggingface.co/datasets/HorizonGazer/scVerity-assets>
 
-## Local Preview / 本地构建预览
+## Local Build Preview / 本地构建预览
 
 ```bash
 pip install -r requirements.txt

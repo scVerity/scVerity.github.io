@@ -1,33 +1,34 @@
-# Interactive CLI: Metadata Review, Cluster Q&A & Hypothesis Resolution
+# Interactive Analysis Guide
 
-The previous tutorial ran the one-command batch workflow (`scverity annotate`). In exploratory single-cell studies, however, incoming `.h5ad` files often use custom `.obs` column names, Ensembl gene IDs, or non-standard count layers—and after Stage 3 completes, researchers often want to query marker evidence for specific clusters or adjudicate **continuous transitional states** and **proliferation-masked precursors**.
+The previous chapter demonstrated the automated batch command `scverity annotate`. When exploring a new dataset, however, `.h5ad` files often carry custom `.obs` column names, Ensembl gene IDs, or non-standard count layers—and once annotation completes, researchers often want to inspect per-cluster marker evidence directly in the terminal, ask questions about quality-control metrics, or decide how to label **continuous transitional states** and **actively proliferating precursors**.
 
-`scVerity` provides an **interactive CLI (`scverity delm`)** backed by an embedded `DeLM SharedContext` SQLite workspace.
+`scVerity` provides an interactive terminal mode via **`scverity delm`** (session progress is saved automatically in the output directory, so interrupted SSH sessions can be resumed at any time).
 
-## 1. Choosing Between Non-Interactive and Interactive Modes
+## 1. Automated Batch Mode vs. Interactive Mode
 
-| Mode | Command | Best For | Behavior |
+| Mode | Command | Best For | What Happens |
 | :--- | :--- | :--- | :--- |
-| **Non-Interactive Batch CLI** | `scverity annotate <input.h5ad> --output <dir>`<br>(or `scverity delm <input.h5ad> --auto --output <dir>`) | Automated cluster jobs, multi-cohort pipelines | Runs unattended from `.h5ad` standardization and batch-integration guard through Stage 3 audit and `annotated.h5ad` export. |
-| **Interactive Two-Checkpoint CLI** | `scverity delm <input.h5ad> --output <dir>`<br>(or `scverity annotate <input.h5ad> --output <dir> -i`) | Exploratory analysis, custom `.h5ad` schema verification, expert review | Pauses at **Stage 0 (metadata confirmation)** and **Stage 3 (cluster Q&A and hypothesis adjudication)**; prompts interactively if API credentials are unset. |
+| **Automated Batch Mode** | `scverity annotate <input.h5ad> --output <dir>` | Background server jobs, multi-cohort pipelines | Runs input validation, batch-effect checks, three-stage annotation, and `annotated.h5ad` export unattended. |
+| **Interactive Mode** | `scverity delm <input.h5ad> --output <dir>`<br>(or `scverity annotate <input.h5ad> --output <dir> -i`) | New datasets, custom `.h5ad` column confirmation, reviewing transitional populations | **Before running**: displays detected tissue, platform, and donor/batch columns for confirmation or editing. **After running**: prints the cluster summary table and supports per-cluster queries, Q&A, and transitional-state resolution. |
 
 ---
 
-## 2. Checkpoint 1 (Stage 0): Inspecting and Editing Non-Standard `.h5ad` Metadata
+## 2. Step 1: Reviewing and Editing `.h5ad` Sample Metadata
 
-Here we launch an interactive session on the bundled non-standard human bone-marrow dataset `quickstart_cohort_B_ensembl.h5ad` (420 cells × 6,000 Ensembl gene IDs with custom `.obs` columns `subject_no` and `channel_no`):
+Here we start an interactive session on the bundled human bone-marrow dataset `quickstart_cohort_B_ensembl.h5ad` (420 cells × 6,000 Ensembl gene IDs with custom `.obs` columns `subject_no` and `channel_no`):
 
 ```bash
+# If you installed with --target /path/to/scverity-runtime, replace .scverity-runtime with that path
 scverity delm .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
   --cluster-workers 8 \
-  --output ./runs/bonemarrow-delm
+  --output ./runs/bonemarrow-interactive
 ```
 
-`scVerity` inspects the count matrix, maps Ensembl IDs to canonical HGNC gene symbols, infers tissue identity from multi-gene parenchymal co-expression, and pauses at **Checkpoint 1**:
+`scVerity` locates the raw integer count matrix, converts Ensembl IDs to HGNC gene symbols, infers tissue origin (`bone marrow`) from parenchymal transcripts, and displays the metadata summary for confirmation:
 
 ```text
 ============================================================================
-[DeLM · Checkpoint 1] Stage 0 .h5ad 元信息标准化与盲态准入确认
+[scVerity · Checkpoint 1] 实验元数据与计数矩阵确认
 ============================================================================
   数据集标识 (dataset_id) : quickstart_cohort_b_ensembl
   矩阵规模 & 计数层       : 420 cells × 6,000 features  [counts=X]
@@ -43,7 +44,7 @@ scverity delm .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5a
 ============================================================================
 ```
 
-At the `[DeLM · Stage 0] >` prompt, you can inspect `.obs` columns (`/obs`), apply structured overrides (`set platform_id=10x_3v3 donor=subject_no`), or type **plain natural-language instructions** (any attempt to map a ground-truth/annotation column into experimental design metadata is automatically blocked to prevent label leakage):
+At the prompt, you can inspect `.obs` columns (`/obs`), edit fields explicitly (`set platform_id=10x_3v3 donor=subject_no`), or type **natural-language instructions** (any pre-existing cell-type label columns in `.h5ad` are automatically excluded from inference so prior labels cannot bias re-annotation):
 
 ```text
 [DeLM · Stage 0] > /obs
@@ -59,13 +60,13 @@ At the `[DeLM · Stage 0] >` prompt, you can inspect `.obs` columns (`/obs`), ap
 [DeLM · Stage 0] > confirm
 ```
 
-Entering `confirm` (or pressing Enter) executes blind barcode projection, `scManifold` reference inference, and Stages 1–3 while recording every stage task and measured fact in `<output>/delm/context.sqlite`.
+Entering `confirm` (or pressing Enter) runs `scManifold` reference projection, Stage 1 neighborhood graph construction and donor-paired differential expression, Stage 2 initial annotation, and Stage 3 targeted QC and subtype refinement.
 
 ---
 
-## 3. Checkpoint 2 (Stage 3): Cluster Evidence Q&A and Hypothesis Adjudication
+## 3. Step 2: Querying Cluster Markers, QC Metrics, and Transitional Populations
 
-Once Stage 3 converges, the session pauses at **Checkpoint 2**, displaying the final cluster table alongside falsifiable biological hypotheses for transitional continua, proliferation-masked precursors, or closely contested subtypes:
+When Stage 3 finishes, the terminal displays the cluster annotation table together with open biological hypotheses for transitional continua, proliferation-masked precursors, or closely contested subtypes:
 
 ```text
 ========================================================================================
@@ -93,43 +94,37 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
   * HYP-003-member_pair_6 [member_identity_dispute] clusters=1 cells=9
 ```
 
-At `[DeLM · Stage 3] >`, you can:
+Three biological cases typical of hematopoietic differentiation are surfaced explicitly rather than forced into arbitrary hard calls:
+- **`HYP-001` (Transitional continuum)**: 14 singlets co-express mature B-cell markers (`MS4A1`, `CD19`, `CD79B`) and antibody-secreting plasmablast markers (`MZB1`, `JCHAIN`, `XBP1`) at balanced levels;
+- **`HYP-002` (Proliferation-masked precursors)**: 14 actively dividing myeloid cells (`MKI67`, `TOP2A`, `CDK1`) whose S/G2/M mitotic program dominates fine branch markers;
+- **`HYP-003` (Closely contested subtype boundary)**: 9 monocytes in cluster 1 where classical (`CL:0002057`) vs. non-classical (`CL:0002396`) marker differences are modest.
 
-1. **Inspect cluster details and shared context**: run `cluster 0` for full per-cluster `COSG` markers, donor-paired `edgeR` statistics, and QC metrics, or `board` / `expand <id>` to inspect recorded artifacts.
-2. **Ask grounded bioinformatics questions in natural language**: type any question directly (for example, `Summarize the COSG markers and QC metrics across all 8 clusters` or `Why are 14 cells in clusters 4 and 7 flagged as a B-to-plasmablast continuum?`); answers are grounded strictly on the dataset's measured statistics.
-3. **Adjudicate hypotheses and publish an immutable Stage 3 iteration**:
-   - Commit to a competing subtype: `resolve HYP-003 H2 CD14 and VCAN are consistently enriched across donors`
-   - Coarsen a continuous transitional spectrum to its shared parent lineage: `resolve HYP-001 parent Continuous B-to-plasmablast transition without discrete boundary`
-   - Trigger targeted re-measurement: `resolve HYP-003 measure Run depth-matched within-cluster contrast`
-   - Run `apply` to publish `review-iter1/` and `annotated-iter1.h5ad`, or `finish` to finalize and exit (sessions can be resumed anytime via `scverity delm --output ./runs/bonemarrow-delm`).
+From this prompt you can:
+
+1. **Inspect detailed evidence for any cluster**: run `cluster 0` to view full `COSG` specificity scores, donor consistency, and QC statistics for cluster 0.
+2. **Ask bioinformatics questions in plain language**: type any question directly (e.g., `Summarize the COSG markers and QC metrics across all 8 clusters` or `How do monocyte clusters 1 and 2 differ in marker expression?`); answers are grounded strictly on the dataset's measured statistics.
+3. **Adjudicate transitional or contested populations and export an updated `.h5ad`**:
+   - Select a specific competing subtype: `resolve HYP-003 H2 CD14 and VCAN are enriched across donors`
+   - Assign a continuous transition to its shared parent lineage: `resolve HYP-001 parent Continuous B-to-plasmablast differentiation; assign to lymphocyte of B lineage (CL:0000945)`
+   - Schedule a follow-up paired contrast: `resolve HYP-003 measure Run depth-matched within-cluster contrast`
+   - Type `apply` to write `annotated-iter1.h5ad` (preserving the initial `annotated.h5ad` alongside it), or `finish` to exit. You can reopen any saved run later with `scverity delm --output ./runs/bonemarrow-interactive`.
 
 ---
 
-## 4. Atomic Subcommands for Scripts and Multi-Agent Workflows
+## 4. Querying Completed Runs Directly from a Server Terminal or Script
 
-Every interactive step is also exposed as an atomic CLI subcommand for shell scripting or coding agents (`Codex` / `Claude Code`):
+You can also inspect clusters, ask questions, or resolve hypotheses on any completed run directory (including runs created by `scverity annotate`) via direct one-line commands:
 
 ```bash
-# 1. Initialize workspace and inspect Stage 0 metadata proposal
-scverity delm init ./custom.h5ad --output ./runs/session1
+# Print the cluster summary table or detailed evidence for a specific cluster
+scverity delm clusters --output ./runs/bonemarrow-interactive
+scverity delm cluster 0 --output ./runs/bonemarrow-interactive
 
-# 2. Update Stage 0 metadata via key-value pairs or natural language, then confirm
-scverity delm meta --output ./runs/session1 \
-  --ask "Human bone marrow 10x 3v3 scRNA-seq" \
-  --set donor=subject_no \
-  --confirm
+# List open transitional/subtype hypotheses or ask a grounded question
+scverity delm hypotheses --output ./runs/bonemarrow-interactive
+scverity delm ask "Compare exclusionary markers between the monocyte and precursor clusters" --output ./runs/bonemarrow-interactive
 
-# 3. Execute Stages 1–3
-scverity delm continue --output ./runs/session1
-
-# 4. Query board state, cluster tables, open hypotheses, or grounded Q&A
-scverity delm board --output ./runs/session1
-scverity delm clusters --output ./runs/session1
-scverity delm cluster 0 --output ./runs/session1
-scverity delm hypotheses --output ./runs/session1
-scverity delm ask "Compare exclusionary markers between the monocyte and precursor clusters" --output ./runs/session1
-
-# 5. Apply an expert verdict into a new immutable Stage 3 iteration
-scverity delm resolve --output ./runs/session1 \
-  --verdict "HYP-001=parent:Coarsen continuous B-to-plasmablast transition to CL:0000945"
+# Apply a resolution and write annotated-iter1.h5ad
+scverity delm resolve --output ./runs/bonemarrow-interactive \
+  --verdict "HYP-001=parent:Assign continuous B-to-plasmablast transition to CL:0000945"
 ```

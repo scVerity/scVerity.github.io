@@ -1,68 +1,45 @@
-# 命令行参考与多数据集评测
+# 命令行参考与三大案例端到端汇总
 
 ## 常用子命令
 
 | 子命令 | 功能说明 |
 | :--- | :--- |
-| `scverity annotate` | **自动批处理注释流程**：一键完成 `.h5ad` 数据检查、批次整合评估、`scManifold` 流形参考投影、三阶段迭代注释，并导出 `annotated.h5ad` 与 `decision-tree.html`（加 `-i` / `--interactive` 进入交互模式）。 |
-| `scverity delm` | **交互式分析与结果查询**：开始前确认或修改实验元数据，完成后按细胞簇查询标志基因与质控指标、复核过渡态细胞群；同时支持 `clusters / cluster / hypotheses / ask / resolve` 等分步命令行查询。 |
-| `scverity parse-h5ad` / `normalize-h5ad` | 只读检查 `.h5ad` 的计数层、基因名与候选样本列，并按人工指定的组织或供者/批次列生成 `study.json`。 |
-| `scverity h5ad` | 使用已确认的 `--study study.json` 分步运行三阶段注释。 |
-| `scverity hypotheses` | 导出第三阶段识别出的过渡态或待复核细胞群假设（`export`），或按专家取舍导出更新后的注释结果（`resolve`）。 |
-| `scverity qc` / `decontx` / `doublet` / `contrast` | 单独运行批次内 `3-MAD` 离群筛查、`--mode stress`（`UCell` 酶解应激评分）、`DecontX` 环境游离 RNA、`scDblFinder` 双细胞评分或两细胞群原始计数配对差异对比。 |
-| `scverity inspect` / `check` / `trace` / `score` | 离线查询各细胞簇证据摘要、校验输出细胞数与运行记录完整性、重新生成决策树网页，或基于独立参考标签计算 `Cell Ontology` 得分。 |
-| `scverity export-h5ad` / `pseudobulk` | 将注释与质控列写入 `.h5ad` 副本（不改动原始计数），或按 `供者 × 细胞类型` 聚合原始整数伪批量计数矩阵。 |
-| `scverity doctor` / `assets` / `init-config` | 检查 Python/R 运行环境、管理 Hugging Face 参考模型与数据集（`status / link / pull`）、保存模型接口配置（`-i` 交互保存）。 |
+| `scverity annotate` | **自动批处理注释流程**：一键完成 `.h5ad` 盲态准入检查、核转录组归一化与批次整合评估、`scManifold` 流形参考投影、三阶段闭环注释，并自动导出 `annotated.h5ad`、`inspection.json`（含 `judgment_basis`）、`unresolved-hypotheses.json`、`trajectory.json` 与 `decision-tree.html`（加 `-i` 进入 `scVerity TUI` 对话框模式）。 |
+| `scverity tui` | **交互式 Agent 对话框与结果查询**：打开分屏 **实时阶段看板 + Agent 自然语言对话框**；同时提供 `clusters / cluster <id> / hypotheses / trajectory / ask / resolve` 单行终端查询。 |
+| `scverity parse-h5ad` / `normalize-h5ad` | 只读检查 `.h5ad` 计数层、基因轴与候选实验设计列，并生成标准化 `study.json`。 |
+| `scverity hypotheses` | 导出第三阶段蒸馏出的未决/连续过渡态竞争假设（`export`），或应用专家裁决生成不可变的新一轮注释结果（`resolve`）。 |
+| `scverity qc` / `decontx` / `doublet` / `contrast` | 独立执行批次内 `3-MAD` 离群与生理高线粒体核查、`--mode stress`（`UCell` 酶解应激）、`DecontX` 环境游离 RNA、`scDblFinder` 双细胞评分或原始计数配对差异对比。 |
+| `scverity inspect` / `check` / `trace` / `score` | 离线生成 `inspection.json`（含三阶段 AI 判断依据）、双路径细胞守恒与账本完整性校验、决策树网页导出，以及冻结后基于独立参考标签的 `Cell Ontology` `is_a` 评分。 |
+| `scverity export-h5ad` / `pseudobulk` | 将注释与质控列无损写入 `.h5ad` 副本（不改动原始计数），或按 `供者 × 细胞类型` 聚合原始整数伪批量计数矩阵。 |
+| `scverity doctor` / `assets` / `init-config` | 自检 Python/R 生信栈、拉取或软链 Hugging Face 模型与教程案例（`status / link / pull`）、一次性持久化保存模型 API 配置（`-i` 交互配置）。 |
 
-## `annotated.h5ad` 新增 `.obs` 列说明
+## `annotated.h5ad` 新增 `.obs` 列与三项可审计 JSON 输出
 
-工具不会修改输入 `.h5ad` 的原始计数矩阵或用户原有元数据列，仅在导出的 `annotated.h5ad` 的 `adata.obs` 中新增以下 16 列：
+工具严格保留输入 `.h5ad` 的原始计数矩阵与用户原有元数据不变，在 `adata.obs` 中新增 16 列注释与质控字段，并同步输出三份逐字节可核验的 JSON 审计产物：
 
-| 类别 | `.obs` 列名 | 说明 |
+| 产物 / 字段 | 位置 | 说明 |
 | :--- | :--- | :--- |
-| **多分辨率聚类** | `scverity_leiden_coarser` / `selected` / `finer` | 第一阶段保存的粗、稳定性选定基准与细分辨率 Leiden 聚类编号。 |
-| **各阶段细胞注释** | `provider_top1_cl`、`stage2_tentative_cl`、`final_reviewed_cl`、`final_reviewed_label`、`annotation_status` | 依次为 `scManifold` 流形参考模型最高概率 `CL` 编号、第二阶段初始 `CL` 编号、第三阶段最终 `CL` 编号与细胞类型名称，以及确认状态（`confirmed` / `unresolved`）。 |
-| **质控指标** | `qc_outlier_3mad`、`qc_decontx_contamination`、`qc_doublet_score` / `percentile` / `call` / `status` / `scope`、`qc_technical_class` | 批次内 `3-MAD` 离群标记、`DecontX` 环境游离 RNA 比例估计、`scDblFinder` 双细胞评分及综合技术质控分类。 |
+| **多分辨率聚类** | `adata.obs["scverity_leiden_{coarser,selected,finer}"]` | Stage 1 保存的粗、稳定性选定基准与细分辨率 Leiden 聚类编号。 |
+| **三阶段细胞注释** | `adata.obs["{provider_top1_cl,stage2_tentative_cl,final_reviewed_cl,final_reviewed_label,annotation_status}"]` | `scManifold` 参考先验 `CL`、Stage 2 初判 `CL`、Stage 3 终审 `CL` 与标准名称，以及确认状态（`confirmed` / `unresolved`）。 |
+| **非破坏性质控指标** | `adata.obs["qc_{outlier_3mad,decontx_contamination,doublet_*,technical_class}"]` | 批次内 `3-MAD` 标记、`DecontX` 环境 RNA 比例、`scDblFinder` 双细胞分值与综合质控类别。 |
+| **AI 判断依据** | `inspection.json` $\to$ `clusters[*].judgment_basis` | 逐簇串联 Stage 1 跨供者统计摘要、Stage 2 暂定判词与 Stage 3 复审最终判词及单细胞成员改判明细。 |
+| **未决竞争假设** | `analysis/review/unresolved-hypotheses.json` | 结构化列出连续分化过渡态、有丝分裂遮蔽群与争议成员的竞争 `CL` 假设（`H1/H2/parent`）、排他标志物与覆盖细胞数。 |
+| **真实调用轨迹** | `trajectory.json` | 按时间顺序完整记录 Stage 0–3 生信步骤、`Split/Merge` 试改结果、每笔 `HTTP 200` 请求报文 SHA-256 与输入/输出 Token 账本。 |
 
-## 9 个人类公开单细胞数据集评测（897,081 个细胞）
+## 三大代表性案例同快照端到端评测与轨迹总表
 
-我们在涵盖不同器官、测序平台、高酶解应激组织与大规模 T 细胞队列的 **9 个人类公开单细胞数据集**（共 897,081 个细胞，其中 890,072 个细胞具有明确的单一 `Cell Ontology` 参考真值；数据集全部托管于 Hugging Face [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，使用默认配置、不针对单个数据集手工设定规则运行全流程，并在完成后按 `Cell Ontology` 有向 `is_a` 层级规则评分（预测标签与参考标签相同或为其合法细化亚型记为正确，泛化为宽泛上位类或落入其他分支记为错误）：
+在同一冻结代码快照（`source_immutability_verified = true`，无预设 `--study`、无人工干预、零特定数据集规则）下顺序运行本教程的三大代表性案例，并在冻结后按 `Cell Ontology` 有向 `is_a` 规则（预测等于真值或沿 `is_a` 合法细化记对，上位泛化与跨分支记错）离线评测：
 
-```{figure} ../_static/figures/tutorial_main8_benchmark.png
-:name: fig-zh-ch07-benchmark
+```{figure} ../_static/figures/tutorial_three_cases_comparison.png
+:name: fig-zh-ch07-three-cases
 :width: 100%
 :align: center
 
-9 个人类公开单细胞数据集（共 897,081 个细胞）上的 `Cell Ontology` 评测结果：（左）各数据集在 `scManifold` 流形参考先验、第二阶段初始注释与第三阶段细化后的出现类别 Macro-F1；（右）9 个数据集的等权平均方向准确率与 Macro-F1 变化。
+三大代表性案例（Baron 成人胰岛、关节半月板、成人心脏）在同一冻结快照下的三阶段单调递进对比：（左）`Cell Ontology` `is_a` 方向准确率（ACC %）；（右）出现真值类等权 Macro-F1（%）。
 ```
 
-| 数据集 | 组织类型 | 总细胞数（可评数） | 簇数 (`S1→S3`) | 耗时 | `scManifold` 先验 ACC / Macro-F1 | 第二阶段 ACC / Macro-F1 | 第三阶段 ACC / Macro-F1 |
-| :--- | :--- | ---: | :---: | ---: | :---: | :---: | :---: |
-| `baron` | 成人胰岛 | 8,569 | `14 → 14` | 3.8 min | 90.42% / 68.74% | 91.50% / 73.00% | **95.05% / 92.55%** |
-| `meniscus` | 关节半月板（高酶解应激） | 34,962 (27,953) | `9 → 9` | 5.3 min | 12.45% / 61.41% | 83.56% / 73.50% | **87.21% / 74.64%** |
-| `gse249684_thymus` | 人类胸腺 | 37,369 | `13 → 14` | 9.3 min | 7.24% / 17.91% | 7.35% / 18.18% | **57.40% / 48.73%** |
-| `lung` | 人类肺脏 | 65,847 | `16 → 19` | 20.4 min | 79.39% / 63.06% | 79.46% / 62.54% | **82.44% / 69.11%** |
-| `prostate_apostolov_2024` | 前列腺 | 68,233 | `9 → 13` | 20.6 min | 63.54% / 64.59% | 65.55% / 65.07% | **74.20% / 77.98%** |
-| `small_intestine` | 小肠黏膜 | 89,849 | `29 → 30` | 14.1 min | 69.06% / 72.51% | 70.31% / 74.93% | **70.56% / 75.96%** |
-| `spleen` | 人类脾脏 | 105,038 | `32 → 34` | 24.4 min | 64.27% / 65.57% | 63.50% / 66.35% | **70.74% / 71.38%** |
-| `gse179994` | 非小细胞肺癌 T 细胞 | 118,362 | `15 → 15` | 15.0 min | 69.36% / 40.41% | 72.68% / 45.83% | **75.94% / 62.67%** |
-| `gse156728` | 泛癌浸润 T 细胞 | 368,852 | `25 → 34` | 84.8 min | 62.97% / 44.48% | 64.08% / 47.62% | **65.02% / 58.16%** |
-| **8 主评测集等权平均** | — | **862,119** | — | — | **63.28% / 54.66%** | **64.31% / 56.69%** | **73.92% / 69.57%** |
-| **全部 9 数据集等权平均** | — | **897,081 (890,072)** | — | — | **57.63% / 55.41%** | **66.44% / 58.56%** | **75.40% / 70.13%** |
-
-> 注：半月板数据集（Fu *et al.*, *eLife* 2022）全部 34,962 个细胞均完整保留并输出注释；其中 7,009 个原作者混合或仅状态标签细胞（`PCL.1/2` 周细胞样壁细胞混合群、`Mac.Mo` 巨噬/单核混合群与未指明免疫谱系的 `Cycling` 增殖细胞）因无法唯一对应单一目标粒度 `CL` 类型而不计入参考真值分母，并由工具识别为待复核过渡态或增殖状态假设。
-
-## 6 个独立外部人类单细胞数据集泛化验证（145,881 个细胞）
-
-为进一步检验方法在全新器官与疾病研究上的泛化表现，我们在与预训练参考图谱（39 个来源、1,421 名供者）、标志基因参考库以及上述 9 个数据集**完全无重叠、未做任何参数调整且不预先指定研究元数据**的 6 个独立人类单细胞数据集（共 145,881 个细胞，涵盖 `10x 3' v3`、`10x 5'` 与 `Smart-seq2`）上进行了测试：
-
-| 独立测试数据集 | 组织与实验平台 | 细胞数 | 簇数 (`S1→S3`) | 耗时 | `scManifold` 先验 ACC / Macro-F1 | 第三阶段 ACC / Macro-F1 | 相对先验变化 (`ΔACC / ΔF1`) |
-| :--- | :--- | ---: | :---: | ---: | :---: | :---: | :---: |
-| `ext_holdout_01` | 成人皮肤 (`10x 3' v3` + `Smart-seq2`, 25 类) | 17,786 | `16 → 18` | 9.3 min | 70.59% / 57.83% | **74.40% / 54.13%** | `+3.81 / -3.70 pp` |
-| `ext_holdout_02` | 成人肝脏 (`10x 3' v3` + `Smart-seq2`, 24 类) | 22,214 | `15 → 16` | 7.9 min | 69.33% / 62.24% | **73.93% / 65.46%** | `+4.60 / +3.22 pp` |
-| `ext_holdout_03` | 成人心脏 (`10x 3' v3` + `Smart-seq2`, 含 32.6% 参考集未覆盖的心房/心室心肌亚型) | 25,832 | `14 → 15` | 8.5 min | 23.06% / 65.10% | **19.53% / 57.79%** | `-3.53 / -7.31 pp` |
-| `ext_holdout_04` | 成人结肠 (`10x 3' v3` + `Smart-seq2`, 含 37.1% 参考集未覆盖的肠上皮亚型) | 30,084 | `19 → 19` | 8.0 min | 42.55% / 35.66% | **47.11% / 41.36%** | `+4.56 / +5.71 pp` |
-| `ext_holdout_05` | CVID 免疫缺陷双胞胎激活 PBMC (`10x 5'`, 15 类) | 16,901 | `22 → 25` | 7.7 min | 43.39% / 58.05% | **46.38% / 60.79%** | `+2.98 / +2.74 pp` |
-| `ext_holdout_06` | 成人胃黏膜 (`10x 3' v3` + `Smart-seq2`, 20 类) | 33,064 | `18 → 18` | 8.5 min | 88.65% / 76.54% | **89.31% / 76.86%** | `+0.66 / +0.32 pp` |
-
-全部 6 个独立数据集均在 **10 分钟以内**（平均 `8.3 min`）完成注释且未丢弃任何细胞；其中 5/6 个数据集的方向准确率较预训练参考先验进一步提升（全 145,881 个细胞净修正 `+2,882` 个细胞，其中结肠数据集通过本地标志基因证据找回了 `13.1%` 预训练参考词表未包含的肠上皮亚型；心脏数据集则如实呈现了未提供解剖取样部位时心房/心室腔室特异心肌亚型超出参考词表的适用边界，并自动生成待专家复核假设）。
+| 案例（代表性难点） | 工作细胞（可评真值分母） | 簇数 (`S1→S3`) | 耗时 | `scManifold` 先验 ACC / Macro-F1 | Stage 2 初判 ACC / Macro-F1 | Stage 3 终审 ACC / Macro-F1 | 真实调用轨迹与未决假设账本 |
+| :--- | ---: | :---: | ---: | :---: | :---: | :---: | :--- |
+| **`baron`**<br>成人胰岛（高分泌背景 + 超稀有细胞召回） | `8,569` (`8,569`)<br>`0` 删细胞 · 偏差 `0` | `13 → 13` | `4.6 min`<br>(`277 s`) | `90.42% / 68.74%` | `91.50% / 73.02%` | **`95.19% / 92.69%`** | `39` 步 · `15/15` HTTP 200 · `174,086` tokens · `Split 0/0, Merge 0/0` · `5` 项假设（`209` 细胞） |
+| **`meniscus`**<br>关节半月板（重度酶解应激 + 连续过渡态） | `34,962` (`27,953`)<br>`0` 删细胞 · 偏差 `0` | `10 → 11` | `9.6 min`<br>(`579 s`) | `12.45% / 61.41%` | `81.98% / 73.28%` | **`86.71% / 74.36%`** | `88` 步 · `38/38` HTTP 200 · `299,475` tokens · `Split 1/1, Merge 0/0` · `16` 项假设（`12,472` 细胞） |
+| **`heart`**<br>成人心脏（40%–75% 高线粒体 + 双平台腔室） | `25,832` (`25,832`)<br>`0` 删细胞 · 偏差 `0` | `16 → 19` | `34.8 min`<br>(`2088 s`) | `23.06% / 65.10%` | `45.34% / 66.98%` | **`46.33% / 70.10%`** | `125` 步 · `54/54` HTTP 200 · `429,949` tokens · `Split 3/3, Merge 0/0` · `16` 项假设（`8,167` 细胞） |

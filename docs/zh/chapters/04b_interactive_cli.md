@@ -1,76 +1,61 @@
-# 交互式分析教程
+# 交互式分析教程（在 `scVerity TUI` Agent 对话框内完成全流程）
 
-上一节演示了全自动批处理命令 `scverity annotate`。在实际课题中，不同来源的 `.h5ad` 文件常带有自定义的样本列名、Ensembl 基因编号或不同的计数层；同时在注释完成后，研究者往往希望在终端直接查看各细胞簇的特异标志基因，追问某一簇的质控情况，或对处于**连续分化过渡态**、**有丝分裂增殖期**的细胞群人工拍板命名。
+上一节演示了全自动批处理命令 `scverity annotate`。在实际课题中，不同来源的 `.h5ad` 文件常带有自定义的样本列名、Ensembl 基因编号或不同的计数层；同时在分析过程中与完成后，研究者往往希望**直接进入 Agent 内部的对话框**，用自然语言确认实验信息、实时观察各阶段分析进度、追问某一细胞簇的特异标志基因与质控指标，或对处于**连续分化过渡态**、**有丝分裂增殖期**的细胞群拍板命名。
 
-`scVerity` 为此提供了终端交互式分析命令 **`scverity delm`**（分析会话自动保存在本地输出目录中，即使 SSH 意外断开也可随时恢复）。
+运行 **`scverity tui`**（等价于 `scverity annotate -i`），即可直接在任意 Linux 服务器 SSH 终端或本地终端进入分屏交互界面（**左侧/下方为 Agent 自然语言对话框 + 右侧/上方为实时多阶段协同进度看板**）。会话状态自动保存在输出目录中，即使远程 SSH 意外断开也可随时恢复。
 
-## 1. 自动批处理与交互式分析对比
+## 1. 自动批处理与 `scVerity TUI` 交互对话框对比
 
-| 运行方式 | 命令 | 适用场景 | 过程说明 |
+| 运行方式 | 启动命令 | 适用场景 | 交互形态 |
 | :--- | :--- | :--- | :--- |
-| **自动批处理模式** | `scverity annotate <input.h5ad> --output <dir>` | 服务器后台运行、多数据集批量注释 | 全程自动完成数据检查、批次效应评估、三阶段注释与 `annotated.h5ad` 导出，无需人工值守。 |
-| **交互式分析模式** | `scverity delm <input.h5ad> --output <dir>`<br>（或 `scverity annotate <input.h5ad> --output <dir> -i`） | 首次探索新数据集、核对实验元数据、复核疑难亚群与过渡态细胞 | **开始前**在终端展示自动识别的组织、平台与供者/批次列供确认或修改；**完成后**在终端展示全部细胞簇结果表，支持按簇查证据、自然语言问答与过渡态取舍。 |
+| **自动批处理模式** | `scverity annotate <input.h5ad> --output <dir>` | 服务器后台批处理、多数据集自动注释 | 全程自动完成数据检查、批次效应评估、三阶段注释与 `annotated.h5ad` 导出，无需人工值守。 |
+| **`scVerity TUI` 对话框模式** | `scverity tui <input.h5ad> --output <dir>`<br>（或 `scverity annotate <input.h5ad> --output <dir> -i`） | 首次探索新数据集、核对实验元数据、实时查看分析进度与问答疑难亚群 | 打开分屏 **Agent 对话框 + 实时进度看板**；第一至第三阶段在后台线程运行，底部对话框全程不卡死，随时可用自然语言交流。 |
 
 ---
 
-## 2. 第一步交互：核对与修改 `.h5ad` 实验元数据
+## 2. 启动 `scVerity TUI` 分屏对话框
 
-下面以安装时随参考文件一并下载的人类骨髓测试数据集 `quickstart_cohort_B_ensembl.h5ad`（420 个细胞 × 6,000 个 Ensembl 基因 ID，`.obs` 中供者与通道列名为非标准的 `subject_no` 和 `channel_no`）为例启动交互分析：
+下面以随参考文件一并下载的人类骨髓测试数据集 `quickstart_cohort_B_ensembl.h5ad`（420 个细胞 × 6,000 个 Ensembl 基因 ID，`.obs` 中供者与通道列名为 `subject_no` 和 `channel_no`）为例：
 
 ```bash
 # 若安装时指定了 --target /path/to/scverity-runtime，请将 .scverity-runtime 替换为该目录
-scverity delm .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
+scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
   --cluster-workers 8 \
   --output ./runs/bonemarrow-interactive
 ```
 
-程序首先扫描 `.h5ad` 中的整数计数矩阵，将 Ensembl ID 映射为 HGNC 基因符号，根据高表达特征转录本推断组织来源（骨髓 `bone marrow`），并在终端展示识别结果：
+执行后，终端立即进入 `scVerity TUI` 分屏界面（终端宽度 `>= 110` 列时左右分屏，窄屏自动切换为上下分屏；按 `Ctrl+B` 或输入 `/hide`、`/status` 可随时收起或展开右侧进度看板）：
 
 ```text
-============================================================================
-[scVerity · Checkpoint 1] 实验元数据与计数矩阵确认
-============================================================================
-  数据集标识 (dataset_id) : quickstart_cohort_b_ensembl
-  矩阵规模 & 计数层       : 420 cells × 6,000 features  [counts=X]
-  悬液类型 (suspension)   : scRNA-seq
-  物种 (species)          : human
-  组织/器官 (tissue)      : bone marrow  (hematopoietic bone marrow)
-  测序平台 (platform)     : unspecified single-cell RNA-seq  [single-cell RNA counts]
-  生理/疾病状态(condition): unspecified
-  发育阶段 & 制备         : unspecified | precalled single-cell RNA sequencing suspension
-  基因符号轴 (gene_column): var_names (__index__)
-  实验设计列映射 (columns): donor=subject_no, sample=None, capture=None, author_batch=channel_no, panel=None
-  可选 obs 设计列         : subject_no, channel_no
-----------------------------------------------------------------------------
-  操作提示：直接回车或输入 `confirm` 确认并开始分析；`set tissue="..." donor=...` 修改字段；
-            或直接输入自然语言说明修改（如："这是人胰腺胰岛 10x 3v3 数据，供者列为 donor"）；
-            `/obs` 查看全部样本列，`/quit` 保存当前进度退出。
-============================================================================
+ scVerity TUI · 交互式单细胞分析对话框  |  工作目录: bonemarrow-interactive  |  Ctrl+B 切换看板 · /finish 完成
+ ● Intake Agent                                           │ scVerity TUI · 等待确认元数据 (Waiting for you)
+   [scVerity · Checkpoint 1] 实验元数据与计数矩阵确认       │ ──────────────────────────────────────────────
+     数据集标识 : quickstart_cohort_b_ensembl               │ Agents
+     矩阵规模   : 420 cells × 6,000 features [counts=X]   │   Agent 1 · Intake: Waiting for you
+     悬液类型   : scRNA-seq | 物种: human                  │   Agent 2 · Analyst: Idle
+     组织/器官  : bone marrow (hematopoietic bone marrow) │   Agent 3 · Decision: Idle
+     测序平台   : unspecified single-cell RNA-seq         │   Agent 4 · Reviewer: Idle
+     实验设计列 : donor=subject_no, author_batch=channel_no│ ──────────────────────────────────────────────
+                                                          │ Task queue (done 1 · active 0 · queued 0)
+   请直接在下方对话框回复：                                  │   ✓ #1 Stage 0 H5AD inspection & design scan
+     • 直接按 Enter（或输入“确认”）启动三阶段单细胞注释；     │ ──────────────────────────────────────────────
+     • 或直接用自然语言修改元信息。                          │ Stage findings (1)
+                                                          │   [1] intake: Inspected 420 cells × 6,000 genes
+┌─ Agent 对话框 (输入自然语言或指令，Enter 发送) ──────────────────────────────────────────────────────────┐
+│> 这是人骨髓 10x 3v3 单细胞数据，确认按 subject_no 作为供者列                                              │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-在提示符后，你可以输入 `/obs` 查看 `.obs` 中各列的取值数量，用 `set platform_id=10x_3v3` 修改字段，或**直接输入一句自然语言**补充实验背景（如果 `.h5ad` 中原本带有旧的细胞类型注释列，系统会自动将其隔离，避免干扰重新注释）：
+### 第一步：在对话框内用自然语言确认或修改实验元信息
 
-```text
-[DeLM · Stage 0] > /obs
-  - subject_no               levels=    9
-  - channel_no               levels=    4
+无需记忆命令行参数——直接在底部的 **Agent 对话框** 输入一句自然语言（如 `"这是人骨髓 10x 3v3 单细胞数据"`），`Intake Agent` 会即时更新元数据卡片（若 `.h5ad` 中带有历史注释列，系统会自动排除在推断输入之外，防止干扰重新注释）。核对无误后直接按 `Enter`（或输入 `"确认"`）：
 
-[DeLM · Stage 0] > 这是人骨髓 10x 3v3 单细胞数据
-  ...
-  组织/器官 (tissue)      : bone marrow  (hematopoietic bone marrow)
-  测序平台 (platform)     : 10x  [3v3]
-  实验设计列映射 (columns): donor=subject_no, sample=None, capture=None, author_batch=channel_no, panel=None
+- 第一至第三阶段（`scManifold` 参考先验投影 → 跨供者差异表达与标志基因提取 → 初始细胞类型判定 → 第三阶段质控、近缘亚型对比与分簇微调）立即在**后台工作线程**启动；
+- 右侧/上方的 **实时进度看板** 自动刷新四个阶段 Agent 的当前工作状态与已完成任务队列，**底部对话框全程保持可输入状态**，不会冻结终端。
 
-[DeLM · Stage 0] > confirm
-```
+### 第二步：在对话框内问答细胞簇标志基因、质控指标与复核过渡态细胞群
 
-输入 `confirm`（或直接按回车）后，程序自动依次执行 `scManifold` 流形参考投影、第一阶段邻域建图与跨供者差异表达、第二阶段初始注释以及第三阶段靶向质控与近缘亚型比较。
-
----
-
-## 3. 第二步交互：查看细胞簇结果、追问生信证据与复核过渡态
-
-第三阶段分析结束后，终端直接输出全部细胞簇的注释汇总表以及尚存多种生物学解释的待复核细胞群假设：
+当后台完成第三阶段分析并导出 `annotated.h5ad` 后，`Reviewer Agent` 会自动在对话流中推送全部细胞簇注释汇总表与待复核生物学假设：
 
 ```text
 ========================================================================================
@@ -88,57 +73,34 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 5               10  confirmed   megakaryocyte (CL:0000556)            ARPC2, ATP5MC2, TAGLN2, LDHB, SRGN
 ========================================================================================
 
-====================================================================================
-[DeLM · Stage 3 Open Hypotheses] 共 3 项可证伪未决/过渡态假设 (覆盖 37 个细胞)
-------------------------------------------------------------------------------------
+[scVerity · Stage 3 Open Hypotheses] 共 3 项可证伪未决/过渡态假设 (覆盖 37 个细胞)
   * HYP-001-b_cell_plasmablast_different [transitional_continuum] clusters=4,7 cells=14
-    问题: Transitional continuum between B cell and antibody secreting cell within lymphocyte of B lineage?
-    证据: 14 clean singlets co-express multi-gene B cell (CL:0000236) and antibody secreting cell (CL:0000946)
-          programs at balanced activity within single-cell UMI budget (shared parent CL:0000945).
       - H1: B cell (CL:0000236) [markers: MS4A1, CD19, BANK1, CD79B]
       - H2: antibody secreting cell (CL:0000946) [markers: MZB1, JCHAIN, SDC1, XBP1]
-      - H3: lymphocyte of B lineage (CL:0000945) [shared_parent_continuum]
+      - H3: lymphocyte of B lineage (CL:0000945) [连续分化过渡谱系共同上位类型]
   * HYP-002-mitotic_cell_cycle_masked_fi [proliferation_state_masked] clusters=0,2 cells=14
-    问题: Active mitotic cell-cycle program masking fine lineage subtype commitment?
   * HYP-003-member_pair_6 [member_identity_dispute] clusters=1 cells=9
-    问题: Resolve member dispute (CL:0002396 vs CL:0002057) in cluster 1?
-====================================================================================
 ```
 
-可以看到，骨髓发育中常见的三类生物学现象被清晰列出，而不是被强行打上单一确定标签：
-- **`HYP-001`（连续分化过渡态）**：14 个单细胞同时均衡表达成熟 B 细胞基因（`MS4A1`、`CD19`、`CD79B`）与抗体分泌细胞基因（`MZB1`、`JCHAIN`、`XBP1`）；
-- **`HYP-002`（细胞周期掩蔽亚型）**：14 个处于活跃有丝分裂期（`MKI67`、`TOP2A`、`CDK1`）的髓系前体细胞，增殖转录程序占主导而细粒度分支标志物尚不特异；
-- **`HYP-003`（近缘亚型边界竞争）**：簇 1 内 9 个单核细胞在经典单核（`CL:0002057`）与非经典单核（`CL:0002396`）之间差异较弱。
+此时你依然停留在同一个 **Agent 对话框** 中，可以继续输入任意问题或复核意见：
 
-此时你可以在提示符下继续进行三类操作：
-
-1. **查看任意细胞簇的完整证据**：输入 `cluster 0` 查看第 0 簇的详细标志基因检出率、供者一致性与质控统计。
-2. **用自然语言追问数据集实测结果**：直接输入生信问题，例如：
-   - `简要总结当前各细胞簇的标志基因与质控情况`
-   - `簇 1 和簇 2 同为单核细胞，它们在特异基因上有什么差别？`
-   系统会严格依据本次分析得到的 `COSG`、`edgeR` 与离群/环境 RNA/双细胞实测数值作答。
-3. **对过渡态或争议亚群做出取舍并更新 `.h5ad`**：
-   - 指定某一具体分支：`resolve HYP-003 H2 CD14 与 VCAN 在主要供者中检出率更高`
-   - 将连续分化过渡态保守归为共同上位谱系：`resolve HYP-001 parent B 细胞向浆母细胞连续分化过渡，归为 B 系淋巴细胞 (CL:0000945)`
-   - 触发补充配对差异检验：`resolve HYP-003 measure 补充簇内配对深度匹配检验`
-   - 输入 `apply` 生成更新后的注释文件（`annotated-iter1.h5ad`，原 `annotated.h5ad` 仍完整保留），或输入 `finish` 结束并退出。若中途退出，随时执行 `scverity delm --output ./runs/bonemarrow-interactive` 即可继续。
+- **自然语言追问生信证据**：直接输入 `"比较单核细胞簇 1 和簇 2 的特异标志基因与线粒体占比差异"` 或 `"簇 0 的环境游离 RNA 和双细胞评分高吗？"`，Agent 会严格依据本数据集的实测统计量作答；
+- **查看单簇详细报告与三阶段 AI 判断依据**：输入 `cluster 0` 查看第 0 簇的完整 `COSG` 特异度评分、供者分布、质控读数及 Stage 1 $\to$ Stage 2 $\to$ Stage 3 的 AI 判词链（`judgment_basis`）；输入 `trajectory` 查看全流程生信步骤与大模型调用账本；
+- **对连续过渡态或增殖期细胞群做出专家裁定并更新 `.h5ad`**：
+  - 将连续分化过渡群归入共同上位谱系：`resolve HYP-001 parent 连续 B 细胞向浆母细胞分化过渡态，归入 B 谱系淋巴细胞`
+  - 采纳某一具体亚型：`resolve HYP-003 H2 跨供者一致富集 CD14 与 VCAN`
+  - 输入 `apply` 立即生成更新后的 `annotated-iter1.h5ad`（原始 `annotated.h5ad` 保留不变），或输入 `/finish` 保存退出。后续随时执行 `scverity tui --output ./runs/bonemarrow-interactive` 即可重新打开该对话框。
 
 ---
 
-## 4. 在无交互脚本或服务器命令行中分步查询
+## 3. 在脚本或终端快速查询已完成的结果目录
 
-即使你最初是用 `scverity annotate` 自动跑完的结果，也可以直接在远程服务器终端运行以下子命令查询细胞簇、提问或更新过渡态判定，无需进入交互循环：
+对于任何已运行完成的输出目录（包括 `scverity annotate` 自动批处理生成的目录），除运行 `scverity tui --output <目录>` 进入交互对话框外，也可直接用单条命令打印汇总表或提问：
 
 ```bash
-# 查看已完成分析目录中的全部细胞簇汇总表与某个簇的详细证据
-scverity delm clusters --output ./runs/bonemarrow-interactive
-scverity delm cluster 0 --output ./runs/bonemarrow-interactive
-
-# 查看待复核的过渡态/争议亚群假设，或直接提问
-scverity delm hypotheses --output ./runs/bonemarrow-interactive
-scverity delm ask "总结单核细胞簇与造血前体簇的排他标志基因" --output ./runs/bonemarrow-interactive
-
-# 应用专家判定并导出新一版 annotated-iter1.h5ad
-scverity delm resolve --output ./runs/bonemarrow-interactive \
-  --verdict "HYP-001=parent:连续分化过渡态归为共同上位谱系 CL:0000945"
+scverity tui clusters --output ./runs/bonemarrow-interactive
+scverity tui cluster 0 --output ./runs/bonemarrow-interactive
+scverity tui hypotheses --output ./runs/bonemarrow-interactive
+scverity tui trajectory --output ./runs/bonemarrow-interactive
+scverity tui ask "比较两个单核细胞簇的排他性标志基因表达" --output ./runs/bonemarrow-interactive
 ```

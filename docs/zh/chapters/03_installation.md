@@ -99,20 +99,20 @@ source ~/.bashrc
 
 上一步的 `--pull-assets` 已经下载好运行所需的预训练 `scManifold` 权重（`scmanifold_full39.pt`）、`cl.obo` 细胞本体、标志基因参考库和小型测试数据（当国内服务器无法直连 `huggingface.co` 时，程序会自动切换到 `https://hf-mirror.com` 镜像下载，无需手动配置网络代理）。
 
-若要运行下一章的成人胰岛完整教程，请下载 `baron` 示例数据集（约 45 MB）：
+若要运行后续章节的三大代表性实战案例（Baron 成人胰岛、关节半月板与成人心脏），可按需下载单个或全部三个案例数据集：
 
 ::::{tab-set}
 
-:::{tab-item} 下载教程数据集 (baron)
+:::{tab-item} 下载三大代表性教程案例 (推荐)
 ```bash
-scverity assets pull --hf-repo HorizonGazer/scVerity-assets --cohort baron
+scverity assets pull --hf-repo HorizonGazer/scVerity-assets \
+  --cohort baron --cohort meniscus --cohort heart
 ```
 :::
 
-:::{tab-item} 下载全部 9 个公开评测数据集
+:::{tab-item} 仅下载快速入门案例 (baron)
 ```bash
-# 约 5.3 GB，仅在需要复现多数据集评测时下载
-scverity assets pull --hf-repo HorizonGazer/scVerity-assets --include-cohorts
+scverity assets pull --hf-repo HorizonGazer/scVerity-assets --cohort baron
 ```
 :::
 

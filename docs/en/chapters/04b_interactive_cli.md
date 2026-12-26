@@ -1,76 +1,65 @@
-# Interactive Analysis Guide
+# Interactive Agent Dialog Guide (`scVerity TUI`)
 
-The previous chapter demonstrated the automated batch command `scverity annotate`. When exploring a new dataset, however, `.h5ad` files often carry custom `.obs` column names, Ensembl gene IDs, or non-standard count layers—and once annotation completes, researchers often want to inspect per-cluster marker evidence directly in the terminal, ask questions about quality-control metrics, or decide how to label **continuous transitional states** and **actively proliferating precursors**.
+The previous tutorial demonstrated unattended batch processing with `scverity annotate`. When exploring a new `.h5ad` dataset with custom metadata columns or Ensembl gene IDs, researchers often prefer to **work directly inside an interactive Agent dialog box**—confirming or adjusting study metadata in plain language, watching a live stage progress board while Stages 1–3 run asynchronously, querying cluster markers and QC statistics, and adjudicating **continuous developmental transitions** or **mitotic precursors**.
 
-`scVerity` provides an interactive terminal mode via **`scverity delm`** (session progress is saved automatically in the output directory, so interrupted SSH sessions can be resumed at any time).
+Running **`scVerity TUI`** (`scverity tui`, equivalent to `scverity annotate -i`) opens a split-pane interactive interface directly in any remote Linux SSH terminal or local macOS terminal (**Agent Conversation & Input Dialog Box + Live Multi-Agent Progress Board**). Session state is saved automatically to `--output` so you can reconnect at any time if an SSH connection drops.
 
-## 1. Automated Batch Mode vs. Interactive Mode
+## 1. Batch Processing vs. `scVerity TUI` Interactive Dialog
 
-| Mode | Command | Best For | What Happens |
+| Mode | Command | Typical Use Case | Interaction Style |
 | :--- | :--- | :--- | :--- |
-| **Automated Batch Mode** | `scverity annotate <input.h5ad> --output <dir>` | Background server jobs, multi-cohort pipelines | Runs input validation, batch-effect checks, three-stage annotation, and `annotated.h5ad` export unattended. |
-| **Interactive Mode** | `scverity delm <input.h5ad> --output <dir>`<br>(or `scverity annotate <input.h5ad> --output <dir> -i`) | New datasets, custom `.h5ad` column confirmation, reviewing transitional populations | **Before running**: displays detected tissue, platform, and donor/batch columns for confirmation or editing. **After running**: prints the cluster summary table and supports per-cluster queries, Q&A, and transitional-state resolution. |
+| **Unattended Batch Mode** | `scverity annotate <input.h5ad> --output <dir>` | Headless server jobs, multi-cohort batch processing | Runs data inspection, batch evaluation, 3-stage annotation, and `annotated.h5ad` export end-to-end without prompts. |
+| **`scVerity TUI` Dialog Mode** | `scverity tui <input.h5ad> --output <dir>`<br>(or `scverity annotate <input.h5ad> --output <dir> -i`) | First-time dataset onboarding, metadata verification, live progress & cluster Q&A | Opens the split-pane **Agent Dialog Box + Live Progress Board**; Stages 1–3 execute on a background thread so the dialog prompt stays live throughout. |
 
 ---
 
-## 2. Step 1: Reviewing and Editing `.h5ad` Sample Metadata
+## 2. Launching the `scVerity TUI` Split-Screen Dialog
 
-Here we start an interactive session on the bundled human bone-marrow dataset `quickstart_cohort_B_ensembl.h5ad` (420 cells × 6,000 Ensembl gene IDs with custom `.obs` columns `subject_no` and `channel_no`):
+Let us launch an interactive session on the bundled human bone-marrow dataset `quickstart_cohort_B_ensembl.h5ad` (420 cells × 6,000 Ensembl gene IDs with non-standard `subject_no` and `channel_no` columns in `.obs`):
 
 ```bash
 # If you installed with --target /path/to/scverity-runtime, replace .scverity-runtime with that path
-scverity delm .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
+scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
   --cluster-workers 8 \
   --output ./runs/bonemarrow-interactive
 ```
 
-`scVerity` locates the raw integer count matrix, converts Ensembl IDs to HGNC gene symbols, infers tissue origin (`bone marrow`) from parenchymal transcripts, and displays the metadata summary for confirmation:
+The terminal immediately opens the `scVerity TUI` split-pane view (side-by-side on terminals `>= 110` columns wide, or stacked on narrower terminals; press `Ctrl+B` or type `/hide` / `/status` at any time to hide or reopen the live progress board):
 
 ```text
-============================================================================
-[scVerity · Checkpoint 1] 实验元数据与计数矩阵确认
-============================================================================
-  数据集标识 (dataset_id) : quickstart_cohort_b_ensembl
-  矩阵规模 & 计数层       : 420 cells × 6,000 features  [counts=X]
-  悬液类型 (suspension)   : scRNA-seq
-  物种 (species)          : human
-  组织/器官 (tissue)      : bone marrow  (hematopoietic bone marrow)
-  测序平台 (platform)     : unspecified single-cell RNA-seq  [single-cell RNA counts]
-  生理/疾病状态(condition): unspecified
-  发育阶段 & 制备         : unspecified | precalled single-cell RNA sequencing suspension
-  基因符号轴 (gene_column): var_names (__index__)
-  实验设计列映射 (columns): donor=subject_no, sample=None, capture=None, author_batch=channel_no, panel=None
-  可选 obs 设计列         : subject_no, channel_no
-============================================================================
+ scVerity TUI · Interactive Single-Cell Dialog  |  Run: bonemarrow-interactive  |  Ctrl+B Toggle Board · /finish Done
+ ● Intake Agent                                           │ scVerity TUI · Waiting for you
+   [scVerity · Checkpoint 1] Study Metadata & Matrix      │ ──────────────────────────────────────────────
+     Dataset ID  : quickstart_cohort_b_ensembl            │ Agents
+     Matrix      : 420 cells × 6,000 features [counts=X]  │   Agent 1 · Intake: Waiting for you
+     Suspension  : scRNA-seq | Species: human             │   Agent 2 · Analyst: Idle
+     Tissue      : bone marrow (hematopoietic bone marrow)│   Agent 3 · Decision: Idle
+     Platform    : unspecified single-cell RNA-seq        │   Agent 4 · Reviewer: Idle
+     Design cols : donor=subject_no, author_batch=channel_no│ ──────────────────────────────────────────────
+                                                          │ Task queue (done 1 · active 0 · queued 0)
+   Reply directly in the dialog box below:                │   ✓ #1 Stage 0 H5AD inspection & design scan
+     • Press Enter (or type "confirm") to start analysis; │ ──────────────────────────────────────────────
+     • Or describe any metadata change in plain language. │ Stage findings (1)
+                                                          │   [1] intake: Inspected 420 cells × 6,000 genes
+┌─ Agent Dialog Box (Type natural language or commands, press Enter to send) ─────────────────────────────┐
+│> This is human bone marrow 10x 3' v3 single-cell RNA-seq; use subject_no as donor                       │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-At the prompt, you can inspect `.obs` columns (`/obs`), edit fields explicitly (`set platform_id=10x_3v3 donor=subject_no`), or type **natural-language instructions** (any pre-existing cell-type label columns in `.h5ad` are automatically excluded from inference so prior labels cannot bias re-annotation):
+### Step 1: Confirm or Adjust Study Metadata in Plain Language
 
-```text
-[DeLM · Stage 0] > /obs
-  - subject_no               levels=    9
-  - channel_no               levels=    4
+Type plain-language instructions directly into the bottom **Agent Dialog Box** (for example, `"This is human bone marrow 10x 3v3 single-cell data"`). The `Intake Agent` updates the metadata card immediately while keeping any pre-existing cell-type label columns isolated from inference. Press `Enter` (or type `confirm`) to begin:
 
-[DeLM · Stage 0] > This is human bone marrow 10x 3' v3 scRNA-seq data
-  ...
-  组织/器官 (tissue)      : bone marrow  (hematopoietic bone marrow)
-  测序平台 (platform)     : 10x  [3v3]
-  实验设计列映射 (columns): donor=subject_no, sample=None, capture=None, author_batch=channel_no, panel=None
+- Stages 1–3 (`scManifold` reference projection → cross-donor differential expression and marker extraction → initial cell-type assignment → Stage 3 QC, sibling contrasts, and local partition refinement) start immediately on a **background worker thread**;
+- The **Live Progress Board** updates agent states, task progress, and stage findings automatically in place while **your bottom dialog input box stays active and unlocked**.
 
-[DeLM · Stage 0] > confirm
-```
+### Step 2: Query Cluster Markers, QC Metrics, and Transitional Populations in the Same Dialog
 
-Entering `confirm` (or pressing Enter) runs `scManifold` reference projection, Stage 1 neighborhood graph construction and donor-paired differential expression, Stage 2 initial annotation, and Stage 3 targeted QC and subtype refinement.
-
----
-
-## 3. Step 2: Querying Cluster Markers, QC Metrics, and Transitional Populations
-
-When Stage 3 finishes, the terminal displays the cluster annotation table together with open biological hypotheses for transitional continua, proliferation-masked precursors, or closely contested subtypes:
+As soon as Stage 3 finishes and exports `annotated.h5ad`, the `Reviewer Agent` posts the annotated cluster summary and any open transitional-state hypotheses directly into the conversation stream:
 
 ```text
 ========================================================================================
-全部细胞簇演进总表 (共 8 簇)
+Cluster Progression Summary (8 clusters)
 ----------------------------------------------------------------------------------------
 Cluster      Cells  Status      Final Identity (CL ID)                Top COSG Markers
 ----------------------------------------------------------------------------------------
@@ -84,47 +73,34 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 5               10  confirmed   megakaryocyte (CL:0000556)            ARPC2, ATP5MC2, TAGLN2, LDHB, SRGN
 ========================================================================================
 
-[DeLM · Stage 3 Open Hypotheses] 共 3 项可证伪未决/过渡态假设 (覆盖 37 个细胞)
+[scVerity · Stage 3 Open Hypotheses] 3 items (covering 37 cells)
   * HYP-001-b_cell_plasmablast_different [transitional_continuum] clusters=4,7 cells=14
-    Question: Transitional continuum between B cell and antibody secreting cell within lymphocyte of B lineage?
       - H1: B cell (CL:0000236) [markers: MS4A1, CD19, BANK1, CD79B]
       - H2: antibody secreting cell (CL:0000946) [markers: MZB1, JCHAIN, SDC1, XBP1]
-      - H3: lymphocyte of B lineage (CL:0000945) [shared_parent_continuum]
+      - H3: lymphocyte of B lineage (CL:0000945) [shared parent continuum]
   * HYP-002-mitotic_cell_cycle_masked_fi [proliferation_state_masked] clusters=0,2 cells=14
   * HYP-003-member_pair_6 [member_identity_dispute] clusters=1 cells=9
 ```
 
-Three biological cases typical of hematopoietic differentiation are surfaced explicitly rather than forced into arbitrary hard calls:
-- **`HYP-001` (Transitional continuum)**: 14 singlets co-express mature B-cell markers (`MS4A1`, `CD19`, `CD79B`) and antibody-secreting plasmablast markers (`MZB1`, `JCHAIN`, `XBP1`) at balanced levels;
-- **`HYP-002` (Proliferation-masked precursors)**: 14 actively dividing myeloid cells (`MKI67`, `TOP2A`, `CDK1`) whose S/G2/M mitotic program dominates fine branch markers;
-- **`HYP-003` (Closely contested subtype boundary)**: 9 monocytes in cluster 1 where classical (`CL:0002057`) vs. non-classical (`CL:0002396`) marker differences are modest.
+Staying in the exact same **Agent Dialog Box**, you can:
 
-From this prompt you can:
-
-1. **Inspect detailed evidence for any cluster**: run `cluster 0` to view full `COSG` specificity scores, donor consistency, and QC statistics for cluster 0.
-2. **Ask bioinformatics questions in plain language**: type any question directly (e.g., `Summarize the COSG markers and QC metrics across all 8 clusters` or `How do monocyte clusters 1 and 2 differ in marker expression?`); answers are grounded strictly on the dataset's measured statistics.
-3. **Adjudicate transitional or contested populations and export an updated `.h5ad`**:
-   - Select a specific competing subtype: `resolve HYP-003 H2 CD14 and VCAN are enriched across donors`
-   - Assign a continuous transition to its shared parent lineage: `resolve HYP-001 parent Continuous B-to-plasmablast differentiation; assign to lymphocyte of B lineage (CL:0000945)`
-   - Schedule a follow-up paired contrast: `resolve HYP-003 measure Run depth-matched within-cluster contrast`
-   - Type `apply` to write `annotated-iter1.h5ad` (preserving the initial `annotated.h5ad` alongside it), or `finish` to exit. You can reopen any saved run later with `scverity delm --output ./runs/bonemarrow-interactive`.
+- **Ask bioinformatics questions in natural language**: e.g., `"Compare specific markers and mitochondrial fractions between monocyte clusters 1 and 2"` or `"Do any clusters show elevated ambient RNA or doublet scores?"`—all answers are strictly grounded in the dataset's measured statistics;
+- **Inspect single-cluster details and three-stage AI judgment basis**: type `cluster 0` for full `COSG` specificity scores, donor coverage, QC metrics, and the Stage 1 $\to$ Stage 2 $\to$ Stage 3 AI rationale chain (`judgment_basis`), or type `trajectory` to inspect the full execution trace and token ledger;
+- **Adjudicate transitional or contested populations and export an updated `.h5ad`**:
+  - Assign a continuous differentiation trajectory to its shared parent lineage: `resolve HYP-001 parent Continuous B-to-plasmablast transition; assign to lymphocyte of B lineage`
+  - Select a competing subtype: `resolve HYP-003 H2 Consistent CD14 and VCAN enrichment across donors`
+  - Type `apply` to write `annotated-iter1.h5ad` (preserving the initial `annotated.h5ad`), or `/finish` to save and exit. Reopen any saved session later with `scverity tui --output ./runs/bonemarrow-interactive`.
 
 ---
 
-## 4. Querying Completed Runs Directly from a Server Terminal or Script
+## 3. Quick One-Line Queries on Any Completed Run Directory
 
-You can also inspect clusters, ask questions, or resolve hypotheses on any completed run directory (including runs created by `scverity annotate`) via direct one-line commands:
+For any completed run directory (including unattended `scverity annotate` outputs), in addition to reopening the full dialog via `scverity tui --output <dir>`, you can query cluster summaries or ask grounded questions directly:
 
 ```bash
-# Print the cluster summary table or detailed evidence for a specific cluster
-scverity delm clusters --output ./runs/bonemarrow-interactive
-scverity delm cluster 0 --output ./runs/bonemarrow-interactive
-
-# List open transitional/subtype hypotheses or ask a grounded question
-scverity delm hypotheses --output ./runs/bonemarrow-interactive
-scverity delm ask "Compare exclusionary markers between the monocyte and precursor clusters" --output ./runs/bonemarrow-interactive
-
-# Apply a resolution and write annotated-iter1.h5ad
-scverity delm resolve --output ./runs/bonemarrow-interactive \
-  --verdict "HYP-001=parent:Assign continuous B-to-plasmablast transition to CL:0000945"
+scverity tui clusters --output ./runs/bonemarrow-interactive
+scverity tui cluster 0 --output ./runs/bonemarrow-interactive
+scverity tui hypotheses --output ./runs/bonemarrow-interactive
+scverity tui trajectory --output ./runs/bonemarrow-interactive
+scverity tui ask "Compare exclusionary markers between the two monocyte clusters" --output ./runs/bonemarrow-interactive
 ```

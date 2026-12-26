@@ -99,20 +99,20 @@ source ~/.bashrc
 
 `--pull-assets` downloads the core `scManifold` checkpoint (`scmanifold_full39.pt`), `cl.obo`, the curated marker database, and small quickstart `.h5ad` files (if direct access to `huggingface.co` is blocked on your server, `scVerity` automatically falls back to `https://hf-mirror.com` without extra proxy settings).
 
-To run the pancreatic islet tutorial in the next chapter, pull the `baron` dataset (~45 MB):
+To run the three canonical end-to-end case studies in this tutorial (Baron pancreatic islets, articular meniscus, and adult human heart), pull all three cohorts or just the quickstart islet dataset:
 
 ::::{tab-set}
 
-:::{tab-item} Pull Tutorial Dataset (baron)
+:::{tab-item} Pull All Three Canonical Case Datasets (Recommended)
 ```bash
-scverity assets pull --hf-repo HorizonGazer/scVerity-assets --cohort baron
+scverity assets pull --hf-repo HorizonGazer/scVerity-assets \
+  --cohort baron --cohort meniscus --cohort heart
 ```
 :::
 
-:::{tab-item} Pull All 9 Benchmark Datasets
+:::{tab-item} Pull Quickstart Case Only (baron)
 ```bash
-# ~5.3 GB total; needed only if reproducing the multi-dataset benchmark
-scverity assets pull --hf-repo HorizonGazer/scVerity-assets --include-cohorts
+scverity assets pull --hf-repo HorizonGazer/scVerity-assets --cohort baron
 ```
 :::
 

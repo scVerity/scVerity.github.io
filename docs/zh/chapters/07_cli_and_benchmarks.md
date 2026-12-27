@@ -1,44 +1,24 @@
-# 命令速查与 9 数据集多基线评测
+# 9 数据集多基线评测与命令速查
 
-## 1. 常用命令速查
+## 1. 9 个人类公开单细胞数据集与 7 种主流方法对比（897,081 细胞）
 
-| 命令 | 用途说明 |
-| :--- | :--- |
-| `scverity annotate <input.h5ad> --output <dir>` | 一键运行完整三阶段细胞类型注释并导出 `annotated.h5ad` 与 `decision-tree.html`（加 `-i` 进入交互对话框）。 |
-| `scverity tui [<input.h5ad>] --output <dir>` | 打开分屏实时看板 + Agent 自然语言对话框；支持 `clusters / cluster <簇号> / hypotheses / trajectory` 终端快捷查询。 |
-| `scverity init-config -i` / `doctor --strict` / `assets` | 保存大模型 API 配置、检查 Python/R 环境完整性、下载或软链 Hugging Face 模型与数据集。 |
-| `scverity qc` / `decontx` / `doublet` / `contrast` | 单独运行批次内 `3-MAD`、`--mode stress`（`UCell` 应激）、`DecontX` 环境 RNA、`scDblFinder` 双细胞或两簇配对差异分析。 |
-| `scverity check` / `score` / `pseudobulk` | 检查分析前后细胞守恒与结果完整性、按外部参考标签计算 `Cell Ontology` 得分、按 `供者 × 细胞类型` 聚合原始整数伪批量矩阵。 |
+我们在涵盖肿瘤浸润 T 细胞图谱、脾脏、小肠、前列腺、肺、发育期胸腺、胰岛与关节半月板的 **9 个人类公开单细胞数据集**（共 **`897,081`** 个细胞，数据公开托管于 [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，将零预设单命令 `scVerity` 与 **7 种代表性单细胞注释方法**进行了统一评测：
 
-## 2. `annotated.h5ad` 中的 `.obs` 新增字段
+- **同底层大模型生信 Agent**：`DSH`（同样调用 `DeepSeek-V4.1-Flash` + 开源单细胞注释 Skill；八案耗时 `9.19 h`，`scVerity` 仅需 `3.21 h`，**速度提升 `2.87×`**）；
+- **参考映射、监督分类与单细胞基础大模型**：`SingleR (official)`、`SingleR (shared)`、`CellTypist (shared)`、`SCimilarity (v1.1)`；
+- **多智能体 / 多大模型共识注释工具**：`CASSIA (v1.4.0)`、`mLLMCelltype (v2.0.8)`。
 
-| 字段组 | 列名 | 含义 |
-| :--- | :--- | :--- |
-| **多分辨率分簇** | `scverity_leiden_{coarser,selected,finer}` | Stage 1 保存的粗、基准与细分辨率 Leiden 聚类编号。 |
-| **三阶段细胞注释** | `provider_top1_cl`, `stage2_tentative_cl`, `final_reviewed_cl`, `final_reviewed_label`, `annotation_status` | 参考先验 `CL`、Stage 2 初判 `CL`、Stage 3 终审 `CL` 与标准名称，以及确认状态（`confirmed` / `unresolved`）。 |
-| **质控指标** | `qc_outlier_3mad`, `qc_decontx_contamination`, `qc_doublet_{score,percentile,call,status,scope}`, `qc_technical_class` | 批次内 `3-MAD` 标记、`DecontX` 环境污染比例、`scDblFinder` 双细胞分值与综合技术质控标记。 |
-
----
-
-## 3. 9 个人类公开单细胞数据集与 7 种主流方法横向评测（897,081 细胞）
-
-我们在涵盖肿瘤浸润 T 细胞、免疫器官、黏膜上皮、发育期胸腺与重度酶解应激半月板的 **9 个人类公开单细胞数据集**（共 **`897,081`** 个工作细胞、**`890,072`** 个具单一 `Cell Ontology` 真值的细胞，均公开托管于 [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，与 **7 种代表性单细胞注释方法**进行了统一对比：
-
-- **同大模型生信 Agent 基线**：`DSH`（使用与 `scVerity` 相同的 `DeepSeek-V4.1-Flash` 模型 + 开源单细胞注释 Skill；八案总耗时 `9.19 h`，`scVerity` 仅需 `3.21 h`，**提速 `2.87×`**）；
-- **参考转录组映射与监督/基础模型**：`SingleR (official)`、`SingleR (shared)`、`CellTypist (shared)`、`SCimilarity (v1.1)`；
-- **大语言模型多智能体注释工具**：`CASSIA (v1.4.0)`、`mLLMCelltype (v2.0.8)`。
-
-所有方法均基于同一份 `cl.obo` 按有向 `is_a` 层级评分（预测等于真值或沿 `is_a` 合法细化记为正确，退回宽泛上位类或跨分支记为错误；表中数值格式为 **`方向准确率 ACC (%) / 出现真值类 Macro-F1 (%)`**）：
+所有方法均按 `Cell Ontology` 有向 `is_a` 层级统一计分（预测等于真值或合法细化记为正确，过粗上位类或跨分支记为错误；单元格格式为 **`方向准确率 ACC (%) / Macro-F1 (%)`**）：
 
 ```{figure} ../_static/figures/tutorial_nine_cohorts_baselines.png
 :name: fig-zh-ch07-nine-baselines
 :width: 100%
 :align: center
 
-9 个人类公开单细胞数据集（897,081 细胞）多方法对比：（左）各数据集 `Macro-F1 (%)`；（右）9 数据集等权平均方向准确率（`ACC %`）与 `Macro-F1 (%)`。
+9 个人类公开单细胞数据集（897,081 细胞）多基线评测：（左）各数据集 `Macro-F1 (%)`；（右）9 数据集等权平均方向准确率（`ACC %`）与 `Macro-F1 (%)`。
 ```
 
-| 数据集 | 组织类型 | 工作细胞（可评数） | `scVerity` Stage 1 | `scVerity` Stage 2 | **`scVerity` Stage 3** | `DSH` (同模型) | `SingleR` (官方参考) | `SingleR` (共享参考) | `CellTypist` | `SCimilarity` v1.1 | `CASSIA` v1.4.0 | `mLLMCelltype` v2.0.8 |
+| 数据集 | 组织类型 | 细胞数（可评数） | `scVerity` Stage 1 | `scVerity` Stage 2 | **`scVerity` Stage 3** | `DSH` (同模型) | `SingleR` (官方) | `SingleR` (共享) | `CellTypist` | `SCimilarity` v1.1 | `CASSIA` v1.4.0 | `mLLMCelltype` v2.0.8 |
 | :--- | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `gse156728` | 泛癌 T 细胞 | 368,852 | 62.97 / 44.48 | 64.08 / 47.62 | **65.02 / 58.16** | 42.48 / 32.77 | 32.29 / 29.61 | 21.89 / 21.22 | 19.22 / 13.88 | 10.84 / 15.89 | 19.47 / 11.16 | 16.89 / 12.45 |
 | `gse179994` | 肺癌 T 细胞 | 118,362 | 69.36 / 40.41 | 72.68 / 45.83 | **75.94 / 62.67** | 67.00 / 43.16 | 52.43 / 30.51 | 43.94 / 23.85 | 44.75 / 21.59 | 33.53 / 17.02 | 49.63 / 22.00 | 43.30 / 24.10 |
@@ -54,13 +34,27 @@
 | **Main8 Equal Mean** | **八案等权均值** | **862,119** | 63.28 / 54.66 | 64.31 / 56.69 | **73.92 / 69.57** | 61.06 / 53.56 | 49.77 / 39.90 | 42.76 / 39.65 | 45.56 / 36.78 | 44.17 / 38.22 | 44.94 / 31.89 | 37.11 / 27.67 |
 | **Main8 Cell-Weighted Mean** | **八案细胞加权均值** | **862,119** | 63.80 / 51.51 | 64.95 / 54.00 | **69.82 / 64.58** | 53.58 / 43.87 | 42.06 / 34.67 | 33.71 / 32.37 | 34.13 / 28.04 | 32.28 / 30.56 | 34.51 / 22.83 | 30.48 / 21.34 |
 
-- **整体提升**：在 9 个数据集上，`scVerity` Stage 3 达到 **`75.40%` 等权 ACC / `70.13%` 等权 Macro-F1**（细胞加权 `70.37% / 64.90%`），较同底层大模型的 `DSH`（`63.32% / 53.04%`）高出 **`+12.08 pp` ACC 与 `+17.09 pp` Macro-F1**，较其余 6 种基线方法高出 **`+26.52` 至 `+36.65 pp` ACC** 及 **`+30.06` 至 `+43.16 pp` Macro-F1**，在 `8 / 9` 个数据集上位居第一。
-- **三个实战案例汇总对比**（含高线粒体跨平台成人心脏案例）：
+- **全队列领先**：`scVerity` Stage 3 在 9 个数据集上取得 **`75.40%` 等权 ACC / `70.13%` 等权 Macro-F1**（细胞加权 `70.37% / 64.90%`），在 **`8 / 9` 个数据集上位列第一**，较同模型的 `DSH` 高出 **`+12.08 pp` ACC 与 `+17.09 pp` Macro-F1**，较其余 6 种主流工具高出 **`+26.52` 至 `+36.65 pp` ACC** 及 **`+30.06` 至 `+43.16 pp` Macro-F1**。
 
 ```{figure} ../_static/figures/tutorial_three_cases_comparison.png
 :name: fig-zh-ch07-three-cases
-:width: 100%
+:width: 96%
 :align: center
 
-实战案例章节中三个典型数据集（成人胰岛、关节半月板、成人心脏）的三阶段准确率与 Macro-F1 递进。
+教程三大代表案例（成人胰岛、关节半月板、成人心脏）在三阶段闭环中的准确率与 Macro-F1 单调提升。
 ```
+
+---
+
+## 2. 常用命令与输出字段速查
+
+| 命令 | 说明 |
+| :--- | :--- |
+| `scverity annotate <input.h5ad> --output <dir>` | 一键完成三阶段细胞注释并导出 `annotated.h5ad` 与 `decision-tree.html`（加 `-i` 打开交互界面）。 |
+| `scverity tui [<input.h5ad>] --output <dir>` | 启动分屏实时看板 + Agent 对话框；支持 `clusters / cluster <簇号> / hypotheses / ask` 查询。 |
+| `scverity init-config -i` / `doctor --strict` / `assets pull` | 配置模型 API、自检运行环境、按需下载公开评测数据集（如 `--cohort baron`）。 |
+| `scverity pseudobulk` / `score` | 按 `供者 × 细胞类型` 聚合原始整数伪批量矩阵，或与外部 `reference.tsv` 比对计算 `Cell Ontology` 得分。 |
+
+`annotated.h5ad` 的 `adata.obs` 新增核心列：
+- **细胞类型与状态**：`final_reviewed_cl`、`final_reviewed_label`、`annotation_status`（`confirmed` / `unresolved`），以及中间过程 `provider_top1_cl`、`stage2_tentative_cl`；
+- **多分辨率聚类与质控**：`scverity_leiden_{coarser,selected,finer}`、`qc_outlier_3mad`、`qc_decontx_contamination`、`qc_doublet_score`。

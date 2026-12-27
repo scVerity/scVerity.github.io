@@ -1,44 +1,24 @@
-# CLI Quick Reference & 9-Dataset Benchmark
+# 9-Dataset Multi-Baseline Benchmark & CLI Cheat-Sheet
 
-## 1. Common Commands
+## 1. Benchmark Across 9 Public Human Single-Cell Datasets vs. 7 Baselines (897,081 Cells)
 
-| Command | Description |
-| :--- | :--- |
-| `scverity annotate <input.h5ad> --output <dir>` | Run end-to-end three-stage cell-type annotation and export `annotated.h5ad` + `decision-tree.html` (pass `-i` for interactive TUI). |
-| `scverity tui [<input.h5ad>] --output <dir>` | Launch the split-pane live progress board + Agent dialog; supports `clusters / cluster <id> / hypotheses / trajectory` queries. |
-| `scverity init-config -i` / `doctor --strict` / `assets` | Save persistent API settings, check Python/R dependencies, and download or link Hugging Face models and datasets. |
-| `scverity qc` / `decontx` / `doublet` / `contrast` | Run standalone `3-MAD`, `--mode stress` (`UCell`), `DecontX` ambient RNA, `scDblFinder`, or pairwise raw-count contrasts. |
-| `scverity check` / `score` / `pseudobulk` | Verify post-run cell conservation, evaluate against external `Cell Ontology` truth tables, or build `donor × cell-type` pseudobulk matrices. |
+We benchmarked unattended `scVerity` across **9 public human single-cell cohorts** spanning tumor-infiltrating T-cell atlases, spleen, small intestine, prostate, lung, developing thymus, pancreatic islets, and articular meniscus (**`897,081`** cells; hosted on [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)) against **7 mainstream single-cell annotation methods**:
 
-## 2. Added `.obs` Columns in `annotated.h5ad`
-
-| Group | Columns | Meaning |
-| :--- | :--- | :--- |
-| **Multi-scale clusters** | `scverity_leiden_{coarser,selected,finer}` | Coarse, stability-selected baseline, and fine Leiden cluster IDs from Stage 1. |
-| **Three-stage calls** | `provider_top1_cl`, `stage2_tentative_cl`, `final_reviewed_cl`, `final_reviewed_label`, `annotation_status` | Reference prior `CL`, Stage 2 initial `CL`, Stage 3 final `CL` and label, plus `confirmed` / `unresolved` status. |
-| **QC metrics** | `qc_outlier_3mad`, `qc_decontx_contamination`, `qc_doublet_{score,percentile,call,status,scope}`, `qc_technical_class` | Within-batch `3-MAD` flag, `DecontX` ambient RNA fraction, `scDblFinder` scores, and summary technical QC class. |
-
----
-
-## 3. Benchmark Across 9 Public Human Single-Cell Datasets vs. 7 Baseline Tools (897,081 Cells)
-
-We evaluated unattended `scVerity` across **9 public human single-cell cohorts** spanning tumor-infiltrating T-cell atlases, lymphoid organs, mucosal epithelia, developing thymus, and dissociation-stressed articular meniscus (**`897,081`** working cells; **`890,072`** cells with single-lineage `Cell Ontology` truth; hosted on [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)) against **7 representative baseline methods**:
-
-- **Same-LLM Bioinformatics Agent**: `DSH` (`DeepSeek-V4.1-Flash` + open-source single-cell annotation skill; `scVerity` completes the 8-cohort suite in `3.21 h` vs. `9.19 h` for `DSH`—a **`2.87×` speedup**);
+- **Same-LLM Bioinformatics Agent**: `DSH` (`DeepSeek-V4.1-Flash` + open-source single-cell annotation skill; `scVerity` finishes the 8-cohort suite in `3.21 h` vs. `9.19 h` for `DSH`—**`2.87×` faster**);
 - **Reference Mapping, Supervised & Foundation Models**: `SingleR (official)`, `SingleR (shared)`, `CellTypist (shared)`, `SCimilarity (v1.1)`;
 - **Multi-Agent & Multi-LLM Consensus Tools**: `CASSIA (v1.4.0)`, `mLLMCelltype (v2.0.8)`.
 
-All methods are scored along the `cl.obo` `is_a` hierarchy (exact matches and valid `is_a` refinements count as correct; overly general ancestors and cross-branch calls count as errors; cells formatted as **`Directional ACC (%) / Appearing-Class Macro-F1 (%)`**):
+Every method is evaluated along the `Cell Ontology` `is_a` hierarchy (exact matches and valid `is_a` refinements count as correct; overly general ancestors and cross-branch predictions count as errors; cells formatted as **`Directional ACC (%) / Macro-F1 (%)`**):
 
 ```{figure} ../_static/figures/tutorial_nine_cohorts_baselines.png
 :name: fig-en-ch07-nine-baselines
 :width: 100%
 :align: center
 
-Multi-baseline `Cell Ontology` comparison across 9 public human single-cell cohorts (897,081 cells): (left) per-dataset `Macro-F1 (%)`; (right) 9-dataset equal-weighted mean directional `ACC (%)` and `Macro-F1 (%)`.
+Multi-baseline `Cell Ontology` evaluation across 9 public human single-cell cohorts (897,081 cells): (left) per-dataset `Macro-F1 (%)`; (right) 9-dataset equal-weighted mean directional `ACC (%)` and `Macro-F1 (%)`.
 ```
 
-| Dataset | Tissue | Working (Evaluable) | `scVerity` Stage 1 | `scVerity` Stage 2 | **`scVerity` Stage 3** | `DSH` (V4.1-Flash) | `SingleR` (official) | `SingleR` (shared) | `CellTypist` | `SCimilarity` v1.1 | `CASSIA` v1.4.0 | `mLLMCelltype` v2.0.8 |
+| Dataset | Tissue | Cells (Evaluable) | `scVerity` Stage 1 | `scVerity` Stage 2 | **`scVerity` Stage 3** | `DSH` (V4.1-Flash) | `SingleR` (official) | `SingleR` (shared) | `CellTypist` | `SCimilarity` v1.1 | `CASSIA` v1.4.0 | `mLLMCelltype` v2.0.8 |
 | :--- | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `gse156728` | Pan-cancer T cells | 368,852 | 62.97 / 44.48 | 64.08 / 47.62 | **65.02 / 58.16** | 42.48 / 32.77 | 32.29 / 29.61 | 21.89 / 21.22 | 19.22 / 13.88 | 10.84 / 15.89 | 19.47 / 11.16 | 16.89 / 12.45 |
 | `gse179994` | NSCLC T cells | 118,362 | 69.36 / 40.41 | 72.68 / 45.83 | **75.94 / 62.67** | 67.00 / 43.16 | 52.43 / 30.51 | 43.94 / 23.85 | 44.75 / 21.59 | 33.53 / 17.02 | 49.63 / 22.00 | 43.30 / 24.10 |
@@ -54,13 +34,27 @@ Multi-baseline `Cell Ontology` comparison across 9 public human single-cell coho
 | **Main8 Equal Mean** | **8-Cohort Equal-Weighted Mean** | **862,119** | 63.28 / 54.66 | 64.31 / 56.69 | **73.92 / 69.57** | 61.06 / 53.56 | 49.77 / 39.90 | 42.76 / 39.65 | 45.56 / 36.78 | 44.17 / 38.22 | 44.94 / 31.89 | 37.11 / 27.67 |
 | **Main8 Cell-Weighted Mean** | **8-Cohort Cell-Weighted Mean** | **862,119** | 63.80 / 51.51 | 64.95 / 54.00 | **69.82 / 64.58** | 53.58 / 43.87 | 42.06 / 34.67 | 33.71 / 32.37 | 34.13 / 28.04 | 32.28 / 30.56 | 34.51 / 22.83 | 30.48 / 21.34 |
 
-- **Overall Performance**: Across all 9 datasets, `scVerity` Stage 3 achieves **`75.40%` equal-weighted ACC / `70.13%` equal-weighted Macro-F1** (cell-weighted `70.37% / 64.90%`), outperforming `DSH` (`63.32% / 53.04%`) by **`+12.08 pp` ACC and `+17.09 pp` Macro-F1** and surpassing the other 6 baselines by **`+26.52` to `+36.65 pp` ACC** and **`+30.06` to `+43.16 pp` Macro-F1**, ranking first on `8 / 9` cohorts.
-- **Three Case-Tutorial Progression Summary** (including the multi-platform high-MT adult heart cohort):
+- **Consistent Lead**: `scVerity` Stage 3 reaches **`75.40%` equal-weighted ACC / `70.13%` equal-weighted Macro-F1** (cell-weighted `70.37% / 64.90%`), **ranking #1 on `8 / 9` cohorts**, outperforming same-LLM `DSH` by **`+12.08 pp` ACC and `+17.09 pp` Macro-F1**, and surpassing the other 6 baselines by **`+26.52` to `+36.65 pp` ACC** and **`+30.06` to `+43.16 pp` Macro-F1**.
 
 ```{figure} ../_static/figures/tutorial_three_cases_comparison.png
 :name: fig-en-ch07-three-cases
-:width: 100%
+:width: 96%
 :align: center
 
-Three-stage ACC and Macro-F1 progression across the three case tutorials (`Baron`, `Meniscus`, and `Heart`).
+Monotonic three-stage ACC and Macro-F1 progression across the three case tutorials (`Baron`, `Meniscus`, and `Heart`).
 ```
+
+---
+
+## 2. CLI & `.obs` Quick Reference
+
+| Command | Description |
+| :--- | :--- |
+| `scverity annotate <input.h5ad> --output <dir>` | Run end-to-end three-stage annotation and export `annotated.h5ad` + `decision-tree.html` (pass `-i` for interactive TUI). |
+| `scverity tui [<input.h5ad>] --output <dir>` | Open the split-pane live progress board + Agent dialog; supports `clusters / cluster <id> / hypotheses / ask`. |
+| `scverity init-config -i` / `doctor --strict` / `assets pull` | Save API config, check runtime health, and download benchmark cohorts (e.g., `--cohort baron`). |
+| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk counts, or score against an external `reference.tsv`. |
+
+Key `adata.obs` columns written to `annotated.h5ad`:
+- **Cell identity & status**: `final_reviewed_cl`, `final_reviewed_label`, `annotation_status` (`confirmed` / `unresolved`), plus `provider_top1_cl` and `stage2_tentative_cl`;
+- **Clusters & QC**: `scverity_leiden_{coarser,selected,finer}`, `qc_outlier_3mad`, `qc_decontx_contamination`, `qc_doublet_score`.

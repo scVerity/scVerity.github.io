@@ -1,10 +1,10 @@
 # Case 2: Articular Meniscus — Dissociation Stress, Myeloid Split & Continua
 
-Dense fibrocartilage requires prolonged collagenase digestion that triggers **immediate-early (`FOS/JUN`) and heat-shock (`HSPA1A`) responses in >85% of cells**. In human articular meniscus (Fu *et al.*, *eLife* 2022; `34,962` cells), **`scManifold`** (`scVerity`'s built-in pretrained pan-organ human whole-transcriptome reference classifier) also lacks a native chondrocyte class among its `201` canonical `Cell Ontology` terms (`12.4%` initial prior accuracy), while thousands of vascular mural (`PCL.1/2`) and myeloid (`Mac.Mo`) cells span continuous biological transitions.
+Dense fibrocartilage requires prolonged collagenase digestion that triggers **immediate-early and heat-shock stress** (`FOS/JUN/HSPA1A`) in `>85%` of cells. In human articular meniscus (Fu *et al.*, *eLife* 2022; `34,962` cells), `scManifold` (`scVerity`'s pretrained pan-organ human reference classifier) also lacks a native chondrocyte class among its `201` canonical `Cell Ontology` terms (`12.4%` prior accuracy), while thousands of mural (`PCL.1/2`) and myeloid (`Mac.Mo`) cells span continuous transitions.
 
 ## 1. Download Data and Run Annotation
 
-Reproduce the full 34,962-cell run (~9.6 minutes):
+Reproduce the 34,962-cell run (~9.6 minutes):
 
 ```bash
 scverity assets pull --cohort meniscus
@@ -16,7 +16,7 @@ scverity annotate .scverity-runtime/data/cohorts/meniscus/input.h5ad \
 scverity tui clusters --output runs/meniscus
 ```
 
-Stage 3 automatically splits the mixed myeloid cluster, updating the partition from `10` initial clusters to `11` final clusters (`Status = confirmed` denotes verified single-lineage cluster identities, while individual cells spanning genuine transition continua or cycling states are marked `unresolved` in `adata.obs["annotation_status"]` and summarized as competing hypotheses below):
+Stage 3 splits the mixed myeloid cluster from `10` initial clusters into `11` final clusters (`Status = confirmed` indicates verified single-lineage clusters, while individual cells spanning genuine continua or cycling states are marked `unresolved` in `adata.obs["annotation_status"]` and summarized below):
 
 ```text
 ========================================================================================
@@ -45,12 +45,12 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 :width: 100%
 :align: center
 
-Articular meniscus progression: (A) Stage 1 initial 10 clusters and `scManifold` reference prior UMAP (chondrocytes fall into fibroblast fallback priors; myeloid `C7` mixes cDC2 and macrophages); (B) Stage 3 final UMAP (chondrocytes restored, `C7` split into `CD1c+ cDC2` + macrophages, and mural continuum flagged `unresolved`); (C) `COMP/ACAN/PRG4` matrix retention under ubiquitous `FOS/HSPA1A` stress plus `C1QA`/`CD1C` split markers.
+Articular meniscus progression: (A) Stage 1 initial 10 clusters and `scManifold` prior UMAP (chondrocytes fall into fibroblast fallback priors; myeloid `C7` is mixed); (B) Stage 3 final UMAP (chondrocytes restored, `C7` split into `CD1c+ cDC2` + macrophages, and mural continuum flagged `unresolved`); (C) `COMP/ACAN/PRG4` matrix retention under ubiquitous `FOS/HSPA1A` stress plus `C1QA`/`CD1C` split markers.
 ```
 
 ### Highlight 1: Recovering Reference-Uncovered Chondrocytes Under Heavy Dissociation Stress (`Clusters 0–2`)
 
-As Panel **C** (columns 4–5) shows, `FOS` and `HSPA1A` are high across almost every population—filtering stressed cells would discard most of the tissue. By quantifying stress with `UCell` (rank-based gene-signature scoring) and masking stress genes from marker competition, `scVerity` detects intact `COMP/ACAN/PRELP/PRG4` chondrocyte matrix co-expression in `7,053 / 8,137` cells across 8/8 donors in cluster `0`, recovering **chondrocyte (`CL:0000138`)** while rejecting spurious `FOS`-driven sub-splits in Stage 3:
+As Panel **C** (columns 4–5) shows, `FOS` and `HSPA1A` are ubiquitous—filtering stressed cells would discard most of the tissue. Quantifying stress with `UCell` (rank-based gene-signature scoring) and masking stress genes from marker competition reveals intact `COMP/ACAN/PRELP/PRG4` matrix co-expression in `7,053 / 8,137` cells across 8/8 donors in cluster `0`, recovering **chondrocyte** (`CL:0000138`) while blocking spurious `FOS`-driven sub-splits:
 
 ```text
 Stage 1 (Evidence Summary) | chondrocyte vs. fibroblast
@@ -63,9 +63,9 @@ Stage 3 (Final Verdict)    | chondrocyte (CL:0000138)
   Exclusive chondrocyte-pattern RNA is present in 7,053/8,137 cells and exceeds pericytes 0/8,137; the chondrocyte marker pattern is detected in 7,018/8,137 across 8/8 donors, with regulatory and homeostatic chondrocyte programs also detected across 8/8 donors. Fibroblast-matrix RNA is a shared ECM state, while minor dual RNA and fibroblast reference calls remain mixed-capture or ambient ambiguity; finer chondrocyte subtype attribution is not resolved.
 ```
 
-### Highlight 2: Closed-Loop Stage 3 Split Separating `CD1c+` cDC2s From Macrophages (`7 split 1` & `7 split 2`)
+### Highlight 2: Splitting `CD1c+` cDC2s From Macrophages (`7 split 1` & `7 split 2`)
 
-Initially grouped into one `2,278`-cell myeloid cluster (`Cluster 7`), Stage 3 detects a mutually exclusive `CD1C/FCER1A/CLEC10A` antigen-presenting subpopulation, validates a local `Split` across 5 donors, and cleanly separates `124` **`CD1c+` myeloid dendritic cells (`7 split 1`, `CL:0002399`)** from `2,154` **macrophages (`7 split 2`, `CL:0000235`)**:
+Within myeloid `Cluster 7` (`2,278` cells), Stage 3 detects a mutually exclusive `CD1C/FCER1A/CLEC10A` antigen-presenting subset, validates a local `Split` across 5 donors, and separates `124` **CD1c+ myeloid dendritic cells** (`7 split 1`, `CL:0002399`) from `2,154` **macrophages** (`7 split 2`, `CL:0000235`):
 
 :::{dropdown} View three-stage reasoning for subcluster 7 split 1 (CD1c+ dendritic cell)
 ```text
@@ -80,9 +80,9 @@ Stage 3 (Final Verdict)    | CD1c-positive myeloid dendritic cell (CL:0002399)
 ```
 :::
 
-### Highlight 3: Surfacing Pericyte–Vascular Smooth Muscle Cell (VSMC) and Myeloid Continua as Testable Hypotheses
+### Highlight 3: Surfacing Pericyte–Smooth Muscle and Myeloid Continua as Testable Hypotheses
 
-Vascular mural cells in meniscus form a continuous `RGS5/NOTCH3` (pericyte) $\leftrightarrow$ `MYH11/ACTA2` (vascular smooth muscle cell, VSMC) gradient (labeled `PCL.1/2` pericyte-like by the original authors). After ruling out within-batch `3-MAD` (3 × Median Absolute Deviation) technical outliers, `DecontX` ambient soup, and `scDblFinder` doublets, `scVerity` flags these cells as `annotation_status = "unresolved"`. Running `scverity tui hypotheses --output runs/meniscus` displays the structured transitional and mitotic hypotheses ready for interactive review in `scVerity TUI`:
+Meniscus mural cells form a continuous `RGS5/NOTCH3` (pericyte) $\leftrightarrow$ `MYH11/ACTA2` (vascular smooth muscle) gradient (`PCL.1/2`). After ruling out within-batch `3-MAD` (3 × Median Absolute Deviation) outliers, `DecontX` ambient soup, and `scDblFinder` doublets, `scVerity` flags these cells as `annotation_status = "unresolved"` and exports structured hypotheses inspectable via `scverity tui hypotheses --output runs/meniscus` or `scVerity TUI`:
 
 | Hypothesis ID | Cluster(s) | Cells | Competing Identities (Supporting Markers) |
 | :--- | :---: | ---: | :--- |
@@ -93,9 +93,7 @@ Vascular mural cells in meniscus form a continuous `RGS5/NOTCH3` (pericyte) $\le
 
 ## 3. Accuracy Against Published Reference Labels
 
-Among the `34,962` retained cells, `27,953` carry unambiguous single-lineage reference labels (the remaining `7,009` cells were annotated by the original authors as composite `PCL.1/2`, `Mac.Mo`, or `Cycling` states without a single `Cell Ontology` identity, matching the transitional hypotheses above). Evaluate `runs/meniscus` via `scverity score`:
-- **Directional Accuracy (`Directional ACC`)**: Along the `Cell Ontology` `is_a` hierarchy, exact matches and valid finer `is_a` subtype descendants count as **correct**, while overly general ancestors or cross-branch calls count as **incorrect**.
-- **`Macro-F1`**: Unweighted arithmetic mean of per-class F1 scores across all ground-truth `Cell Ontology` classes present in the dataset under the same `is_a` directional rule.
+Among the `34,962` retained cells, `27,953` carry single-lineage reference labels (the remaining `7,009` carry composite `PCL.1/2`, `Mac.Mo`, or `Cycling` author labels matching the transitional hypotheses above). `scverity score` evaluates predictions along the `Cell Ontology` `is_a` hierarchy via **Directional Accuracy** (`Directional ACC`: exact or finer `is_a` subtype matches count as correct) and **Macro-F1** (unweighted mean F1 across appearing ground-truth classes):
 
 ```bash
 scverity score --analysis runs/meniscus/analysis \
@@ -108,8 +106,8 @@ scverity score --analysis runs/meniscus/analysis \
 :width: 100%
 :align: center
 
-Articular meniscus benchmark evaluation across 27,953 single-lineage reference cells: (left) joint three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 comparison.
+Articular meniscus evaluation across 27,953 single-lineage reference cells: (left) joint three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 comparison.
 ```
 
-- Retaining 100% of stressed cells, `Directional ACC` jumps from `12.4%` to **`86.7%` (`+74.3` percentage points [`pp`])** and **`Macro-F1` reaches `74.4%`**;
-- Chondrocyte F1 (`23,790` cells) recovers from **`0.0%` to `93.1%`**, and dendritic cell F1 reaches **`92.0%`**.
+- Retaining 100% of stressed cells, `Directional ACC` jumps from `12.4%` to `86.7%` (`+74.3` percentage points) and `Macro-F1` reaches `74.4%`;
+- **Chondrocyte** F1 (`23,790` cells) recovers from `0.0%` to `93.1%`, and **dendritic cell** F1 reaches `92.0%`.

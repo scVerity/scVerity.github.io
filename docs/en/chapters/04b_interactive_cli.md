@@ -1,22 +1,20 @@
-# Batch CLI & `scVerity TUI` Interactive Interface
+# Batch CLI, `scVerity TUI` & Command Reference
 
-`scVerity` offers two ways to run the exact same three-stage annotation workflow:
+`scVerity` provides two interfaces backed by the exact same three-stage annotation engine:
 
-| Mode | Command | Best For |
+| Running Mode | Command | Best For |
 | :--- | :--- | :--- |
-| **Unattended Batch CLI** | `scverity annotate data.h5ad --output runs/out` | Automated server jobs; runs end-to-end without prompts and writes `annotated.h5ad` + `decision-tree.html`. |
-| **`scVerity TUI` Dialog** | `scverity tui data.h5ad --output runs/out`<br>(or `scverity annotate ... -i`) | **Split-pane Terminal User Interface (`scVerity TUI`)**: pairs a **live multi-stage progress board** with an **Agent natural-language dialog box** for confirming metadata and querying cluster markers interactively over SSH or locally. |
+| **Unattended Batch CLI** | `scverity annotate data.h5ad --output runs/out` | Automated server runs; executes end-to-end without prompts and writes `annotated.h5ad` + `decision-tree.html`. |
+| **`scVerity TUI` Dialog** | `scverity tui data.h5ad --output runs/out`<br>(or `scverity annotate ... -i`) | **Split-pane Terminal User Interface** (`scVerity TUI`): pairs a live stage progress board with an Agent natural-language dialog box over SSH or locally. |
 
-## Working Inside `scVerity TUI`
-
-Launch an interactive session on the bundled bone-marrow sample:
+## 1. Interactive Analysis Inside `scVerity TUI`
 
 ```bash
 scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
   --output ./runs/bonemarrow-interactive
 ```
 
-The terminal opens a split-pane view with a live stage progress board alongside an interactive Agent dialog box:
+The terminal displays a live stage progress board alongside an interactive Agent dialog box:
 
 ```text
  scVerity TUI · Interactive Single-Cell Dialog  |  workdir: bonemarrow-interactive  |  Ctrl+B toggle board
@@ -30,16 +28,15 @@ The terminal opens a split-pane view with a live stage progress board alongside 
 └──────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-1. **Confirm or adjust study metadata**: `scVerity` automatically detects `subject_no` as the donor column and `channel_no` as the processing batch column. Press `Enter` to start immediately, or type plain language (e.g., `"Adult heart 10x data, donor column is donor_id"`). Stages 1–3 execute asynchronously so the dialog box stays responsive.
-2. **Query markers and resolve transitional states**: Once finished, ask questions directly (e.g., `"Compare markers and ambient RNA between monocyte clusters"`), type `cluster 0` to inspect a cluster's three-stage rationale, or adjudicate populations flagged `unresolved` (genuine biological transition continua or tied competing identities, as opposed to `confirmed` single-lineage calls; indexed as `HYP-001`, etc.) via `resolve HYP-001 parent` to write an updated `.h5ad`.
+- **Confirm or adjust metadata**: Press `Enter` to start immediately, or type plain language (e.g., `"Adult heart 10x data, donor column is donor_id"`). Stages 1–3 run asynchronously so the dialog stays responsive.
+- **Query markers & adjudicate transitional states**: Ask follow-up questions (`"Compare markers and ambient RNA between monocyte clusters"`), run `cluster 0` to view three-stage rationales, or resolve populations flagged `unresolved` (transitional continua or tied identities, vs. `confirmed` single-lineage calls; indexed as `HYP-001`, etc.) via `resolve HYP-001 parent`.
 
-## One-Line Terminal Queries
+## 2. CLI Quick Reference
 
-You can also inspect any completed run directory directly from the shell:
-
-```bash
-scverity tui clusters --output ./runs/bonemarrow-interactive      # Print final cluster table
-scverity tui cluster 0 --output ./runs/bonemarrow-interactive     # Inspect one cluster's 3-stage rationale
-scverity tui hypotheses --output ./runs/bonemarrow-interactive    # List transitional / open hypotheses
-scverity tui ask "Which markers distinguish cluster 0?" --output ./runs/bonemarrow-interactive
-```
+| Command | Description |
+| :--- | :--- |
+| `scverity annotate <input.h5ad> --output <dir>` | Run unattended three-stage annotation and export `annotated.h5ad` + `decision-tree.html` (add `-i` for `scVerity TUI`). |
+| `scverity tui [<input.h5ad>] --output <dir>` | Launch the `scVerity TUI` split-pane dialog (pass `--output <dir>` alone to resume after SSH disconnect). |
+| `scverity tui clusters \| cluster <id> \| hypotheses \| ask "..."` | Print cluster tables, single-cluster rationales, transitional hypotheses, or ask natural-language questions from the shell. |
+| `scverity init-config -i` / `doctor --strict` / `assets pull` | Save API configuration, check Python/R environment health, or download benchmark cohorts (e.g., `--cohort baron`). |
+| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk matrices, or evaluate against an external `reference.tsv`. |

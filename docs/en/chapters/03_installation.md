@@ -1,9 +1,9 @@
-# One-Command Installation & Quickstart
+# Installation, API Setup & Quickstart
 
-`scVerity` ships a unified installer (`scripts/install.sh`) for Linux servers, macOS, and Windows WSL2 Ubuntu terminals. Running a single command automatically detects your OS and CPU/GPU hardware (configuring multi-core CPU inference automatically if no NVIDIA GPU is present), builds isolated Python 3.11 and R 4.4 environments, and downloads pretrained weights for **`scManifold`** (`scVerity`'s pan-organ human whole-transcriptome reference classifier) alongside the **`Cell Ontology`** reference files.
+Run one unified installer (`scripts/install.sh`) on Linux servers, macOS, or Windows WSL2 Ubuntu terminals to auto-detect CPU/GPU hardware (configuring multi-core CPU inference automatically when no NVIDIA GPU is present), build isolated Python 3.11 and R 4.4 environments, and download pretrained weights for `scManifold` (`scVerity`'s pan-organ human reference classifier) and `Cell Ontology`.
 
 :::{dropdown} Need Conda/Mamba or GitHub CLI (gh) first? Click for 4-line user-space install
-No `sudo` privileges are required:
+No `sudo` privileges required:
 
 ```bash
 curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
@@ -15,23 +15,18 @@ gh auth login
 
 ## 1. Clone and Run the One-Line Installer
 
+On shared clusters with small `$HOME` quotas, append `--target /path/to/scratch/scverity-runtime` to store environments and weights on a larger volume:
+
 ```bash
 gh repo clone HorizonGazer/scVerity
 cd scVerity
 bash scripts/install.sh --link-bin --pull-assets
+export PATH="$HOME/.local/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc to persist
 ```
 
-> *Tip*: On shared clusters with tight `$HOME` quotas, add `--target /path/to/scratch/scverity-runtime` to place environments and assets on a larger volume.
+## 2. Configure Your Model API Once
 
-Ensure `~/.local/bin` is on your `PATH` (add to `~/.bashrc` or `~/.zshrc` to persist):
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-## 2. Save Your Model API Endpoint Once
-
-All count normalization, differential expression, and QC models run locally—**raw count matrices are never uploaded**. Configure any OpenAI-compatible API endpoint (e.g., DeepSeek `https://api.deepseek.com/v1` with `deepseek-chat`, OpenAI, or local `vLLM`) once:
+All normalization, differential expression, and QC count models execute locally—**raw count matrices are never uploaded**. Save any OpenAI-compatible API endpoint once (e.g., DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`, OpenAI, or local `vLLM`; stored at `~/.config/scverity/llm` with `0600` permissions):
 
 ```bash
 scverity init-config -i
@@ -39,7 +34,7 @@ scverity init-config -i
 
 ## 3. Run Your First Annotation in 2 Minutes
 
-Verify the installation with `doctor --strict`, annotate the bundled 420-cell human bone-marrow dataset (Ensembl gene IDs + custom `subject_no` donor column), and print the cluster summary table via `scverity tui clusters`:
+Check environment health, annotate the bundled 420-cell human bone-marrow dataset, and print the cluster summary table via `scverity tui clusters`:
 
 ```bash
 scverity doctor --strict
@@ -50,7 +45,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-You will see the resolved 12-cluster bone-marrow summary table below—where `Status` indicates `confirmed` (verified single `Cell Ontology` lineage) vs. `unresolved` (transitional continuum or tied competing identity), and `Top COSG Markers` lists cluster-specific marker genes ranked on raw counts by `COSG` cosine marker specificity scoring (alongside `./runs/quickstart/annotated.h5ad` and `analysis/review/decision-tree.html`):
+In the output table below, `Status` distinguishes `confirmed` (verified single `Cell Ontology` identity) from `unresolved` (transitional continuum or tied identity), and `Top COSG Markers` lists markers ranked on raw counts by `COSG` cosine marker specificity scoring (alongside `./runs/quickstart/annotated.h5ad` and `analysis/review/decision-tree.html`):
 
 ```text
 ========================================================================================

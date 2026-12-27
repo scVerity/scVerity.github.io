@@ -1,10 +1,8 @@
 # 案例三：成人心脏 — 高线粒体实质细胞保护、跨平台整合与亚群拆分
 
-心脏、肾小管、肝实质等高耗能器官富含氧化磷酸化线粒体，**健康成年心肌细胞的线粒体 UMI 占比常达 40%–75%**。在人类成人心脏跨平台数据集（Tabula Sapiens Heart，`25,832` 个细胞，混合 `10x 3' v3` 与 `Smart-seq2` 双平台且使用 `60,606` 个 Ensembl 基因编号）中，传统 `>20%` 线粒体阈值会误删大批正常心肌细胞，而超高丰度的线粒体 RNA 还会严重稀释细胞核谱系基因的相对表达量。
+心脏、肾小管、肝实质等高耗能器官富含氧化磷酸化线粒体，健康成年心肌细胞的**线粒体 UMI 占比常达 40%–75%**。在人类成人心脏跨平台数据集（Tabula Sapiens Heart，`25,832` 个细胞，混合 `10x 3' v3` 与 `Smart-seq2` 双平台及 `60,606` 个 Ensembl 基因 ID）中，传统 `>20%` 线粒体阈值会误删大批正常心肌细胞，同时高丰度线粒体 RNA 会严重稀释细胞核谱系基因。
 
 ## 1. 下载数据并运行注释
-
-运行以下命令即可完成 Ensembl 基因映射、双平台核转录组建模与三阶段闭环注释：
 
 ```bash
 scverity assets pull --cohort heart
@@ -16,7 +14,7 @@ scverity annotate .scverity-runtime/data/cohorts/heart/input.h5ad \
 scverity tui clusters --output runs/heart
 ```
 
-系统在 Stage 3 自动完成了 **3 次跨供者验证的局部拆簇**，将初始 `16` 个簇细化为最终 `19` 个细胞簇（表中 `Status = confirmed` 表示已确认单一 `Cell Ontology` 身份，区别于表示连续过渡态或待定身份的 `unresolved`）：
+Stage 3 自动完成了 **3 次跨供者复现的局部拆簇**，将初始 `16` 簇细化为最终 `19` 簇（`Status = confirmed` 表示已确认单一 `Cell Ontology` 身份，区别于连续过渡态或待定的 `unresolved`）：
 
 ```text
 ========================================================================================
@@ -48,19 +46,19 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ## 2. 三阶段注释过程与生物学分析
 
-在下方演进图中，图 **A** 展示 Stage 1 初始分簇及内置预训练全转录组参考分类模型 **`scManifold`**（提供单细胞初始 `Cell Ontology` 先验）的预测分布：
+图 **A** 展示 Stage 1 初始分簇及内置人类跨器官预训练参考分类模型 `scManifold`（提供单细胞初始 `Cell Ontology` 先验）的预测分布：
 
 ```{figure} ../_static/figures/case3_heart_inrun.png
 :name: fig-zh-heart-inrun
 :width: 100%
 :align: center
 
-成人心脏注释演进：（A）Stage 1 初始 16 簇与 `scManifold` 参考先验 UMAP（心肌细胞仅停留在泛心肌上位类，壁细胞 `C5` 与细胞毒淋巴簇 `C10` 内部混杂）；（B）Stage 3 经 3 次闭环拆簇后的 19 簇终审 UMAP（解析出心房肌与心室肌，拆出血管平滑肌与 NK 细胞）；（C）线粒体占比与细胞核检出基因复杂度散点图（20% 虚线右侧的高线粒体心肌细胞具完整核基因复杂度，获 100% 保护保留）。
+成人心脏注释演进：（A）Stage 1 初始 16 簇与 `scManifold` 参考先验 UMAP（心肌仅停留在泛心肌上位类，壁细胞 `C5` 与细胞毒淋巴簇 `C10` 混杂）；（B）Stage 3 经 3 次局部拆簇后的 19 簇终审 UMAP（解析出心房肌与心室肌，拆出血管平滑肌与 NK 细胞）；（C）线粒体占比与细胞核检出基因复杂度散点图（20% 虚线右侧高线粒体心肌细胞核基因完整，获 100% 保护保留）。
 ```
 
-### 亮点一：保护高线粒体心肌细胞并精细区分心室肌与心房肌（簇 `13` & 簇 `2`）
+### 亮点一：保护高线粒体心肌细胞并区分心室肌与心房肌（簇 `13` & 簇 `2`）
 
-观察图 **C**：红色散点（心肌细胞）大量分布在传统 `20%` 线粒体过滤线右侧，但它们的纵轴**细胞核检出基因数（`1,000–5,000` 个核基因）**与左侧常规细胞完全相当，证明细胞核完好无损。`scVerity` 在批次内 `3-MAD`（3 倍校正中位数绝对偏差）筛查中自动保护具完整核基因复杂度的高线粒体心肌细胞，并改按**细胞核总 UMI（剔除 `MT-*`）**做归一化消除稀释效应，进而根据守恒心室转录因子 `IRX4/HEY2` + 心室肌球蛋白 `MYL2/MYL3/MYH7`（簇 `13` 中 `375/375` 肌节阳性细胞专一检出）与心房 `NPPA/MYL7/MYL4`（簇 `2` 中 `7,850/7,929` 细胞阳性），将泛心肌先验精准细分为**心室心肌细胞（`CL:2000046`）**与**心房心肌细胞（`CL:0002129`）**（注：模型推理判词以英文记录）：
+观察图 **C**：红色散点（心肌细胞）虽位于 `20%` 线粒体过滤线右侧，但其纵轴**细胞核检出基因数**（`1,000–5,000` 个核基因）与左侧常规细胞完全相当，证明细胞核完好。`scVerity` 在批次内 `3-MAD`（3 倍中位数绝对偏差）筛查中自动保护高核复杂度心肌细胞，改按**细胞核总 UMI**（剔除 `MT-*`）归一化消除稀释效应，进而依据心室转录因子 `IRX4/HEY2` + 肌球蛋白 `MYL2/MYL3/MYH7`（簇 `13` 中 `375/375` 细胞阳性）与心房 `NPPA/MYL7/MYL4`（簇 `2` 中 `7,850/7,929` 细胞阳性），将泛心肌先验细分为**心室心肌细胞**（`CL:2000046`）与**心房心肌细胞**（`CL:0002129`）：
 
 ```text
 Stage 1 (证据摘要) | 候选对比: Ventricular cardiac muscle cell vs. Regular atrial cardiac myocyte
@@ -76,9 +74,9 @@ Stage 3 (复核结论) | ventricular cardiac muscle cell (CL:2000046)
     • 189 个细胞 -> endothelial cell of artery (CL:1000413): Endothelial cell of artery markers EFNB2, SOX17, HEY1, DLL4 and SEMA3G are enriched while capillary CA4, EDNRB, RGS5 and PROX1 are absent in the disputed cells across 5/5 donors.
 ```
 
-### 亮点二：Stage 3 闭环拆簇分离血管平滑肌与周细胞（`5 split 1` & `5 split 2`）
+### 亮点二：闭环拆簇分离血管平滑肌与周细胞（`5 split 1` & `5 split 2`）
 
-血管壁细胞母簇 `Cluster 5`（3,507 个细胞）在 Stage 2 初判时检测到周细胞与平滑肌收缩程序共存。Stage 3 自动触发局部拆簇并在 5 名供者上复现通过，将 `691/700` 表达 `MYH11` 的**血管平滑肌细胞（`5 split 1`, `CL:0000359`）**与 `2,807` 个表达 `RGS5/ABCC9/KCNJ8` 的**周细胞（`5 split 2`, `CL:0000669`）**清晰分开：
+血管壁细胞母簇 `Cluster 5`（`3,507` 个细胞）内同时检出周细胞与平滑肌收缩程序。Stage 3 自动触发局部拆簇并在 5 名供者上验证通过，将 `691/700` 表达 `MYH11` 的**血管平滑肌细胞**（`5 split 1`, `CL:0000359`）与 `2,807` 个表达 `RGS5/ABCC9/KCNJ8` 的**周细胞**（`5 split 2`, `CL:0000669`）清晰分开：
 
 :::{dropdown} 查看拆分子簇 5 split 1（血管平滑肌细胞）的三阶段推理摘要
 ```text
@@ -95,7 +93,7 @@ Stage 3 (复核结论) | vascular associated smooth muscle cell (CL:0000359)
 
 ### 亮点三：从共享细胞毒颗粒的 T 细胞簇中拆出稀有 NK 细胞（`10 split 1`）
 
-`CD8+` 细胞毒 T 细胞与 NK 细胞均高表达穿孔素和颗粒酶（`GZMB/PRF1`），因此在初始聚类中合为 `Cluster 10`（510 个细胞）。Stage 3 依据 `KLRD1/NCR1/FCER1G` 阳性且缺乏 T 细胞受体复合物（`CD3D/E/TRAC`）的互斥模式，成功将 `50` 个 **NK 细胞（`10 split 1`, `CL:0000623`）** 从 `460` 个 `CD8+` T 细胞中独立拆分出来：
+`CD8+` T 细胞与 NK 细胞共享细胞毒颗粒（`GZMB/PRF1`）而在初始聚类合为 `Cluster 10`（`510` 个细胞）。Stage 3 依据 `KLRD1/NCR1/FCER1G` 阳性且缺乏 T 细胞受体（`CD3D/E/TRAC`）的互斥模式，将 `50` 个 **NK 细胞**（`10 split 1`, `CL:0000623`）从 `460` 个 `CD8+` T 细胞中独立拆出：
 
 :::{dropdown} 查看拆分子簇 10 split 1（NK 细胞）的三阶段推理摘要
 ```text
@@ -112,9 +110,7 @@ Stage 3 (复核结论) | natural killer cell (CL:0000623)
 
 ## 3. 与作者参考标签的准确性对比
 
-运行 `scverity score` 在 `Cell Ontology` 层级树上计算两项标准指标：
-- **方向准确率（`Directional ACC`）**：沿 `Cell Ontology` 的 `is_a` 层级关系判定——预测等于参考真值或属于其合法更细 `is_a` 子类计为**正确**，停留在过粗上位类或落入正交/错误分支计为**错误**。
-- **`Macro-F1`（宏平均 F1）**：在相同 `is_a` 判定下，对数据集中实际出现的全部参考真值类别分别计算 `F1` 后取**等权算术平均**。
+运行 `scverity score` 按 `Cell Ontology` `is_a` 层级计算**方向准确率**（`Directional ACC`：命中参考真值或其合法更细 `is_a` 子类记为正确）与**宏平均 F1**（`Macro-F1`：出现真值类别的等权平均 F1）：
 
 ```bash
 scverity score --analysis runs/heart/analysis \
@@ -127,8 +123,8 @@ scverity score --analysis runs/heart/analysis \
 :width: 100%
 :align: center
 
-成人心脏跨平台队列准确性评估：（左）三阶段方向准确率（Directional ACC）与 Macro-F1 同图单调递进；（右）主要细胞类型从 Stage 1 先验到 Stage 3 终审的 F1 提升。
+成人心脏跨平台队列准确性评估：（左）三阶段方向准确率（Directional ACC）与 Macro-F1 同图单调递进；（右）主要细胞类型 F1 提升。
 ```
 
-- 跨 `10x 3' v3` 与 `Smart-seq2` 双平台，方向准确率（`Directional ACC`）较 Stage 1 先验翻倍提升（`23.1% → 46.3%`），**`Macro-F1` 单调递增至 `70.1%`**；
-- 参考先验因缺乏腔室粒度而近乎 `0%` 的**心房心肌、心室心肌与心脏内皮细胞**全部得到恢复，同时心脏成纤维细胞（`96.3%`）、周细胞（`86.3%`）、巨噬细胞（`79.0%`）与 `CD8+` T 细胞（`70.3%`）均保持高精度（注：原数据集参考表将心脏血管统一标为按解剖器官命名的 `cardiac endothelial cell CL:0010008`，而 `scVerity` 进一步按 `CA4/RGCC` 与 `ACKR1` 细分出了毛细血管与静脉内皮亚型，在严格 `is_a` 分支判定下部分正交血管分支不计入 `CL:0010008` 子类）。
+- 跨 `10x 3' v3` 与 `Smart-seq2` 双平台，`Directional ACC` 翻倍提升（`23.1% → 46.3%`），`Macro-F1` 单调递增至 `70.1%`；
+- 参考先验近乎 `0%` 的**心房心肌**、**心室心肌**与**心脏内皮细胞**均获恢复，心脏成纤维细胞（`96.3%`）、周细胞（`86.3%`）、巨噬细胞（`79.0%`）与 `CD8+` T 细胞（`70.3%`）保持高精度（注：原参考表将心脏血管标为按器官命名的 `cardiac endothelial cell CL:0010008`，而 `scVerity` 进一步细分出 `CA4/RGCC+` 毛细血管与 `ACKR1+` 静脉内皮亚型，在严格 `is_a` 分支下二者属正交轴）。

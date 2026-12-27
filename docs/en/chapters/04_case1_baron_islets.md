@@ -1,10 +1,10 @@
 # Case 1: Adult Pancreatic Islets — Ambient Soup & Ultra-Rare Cell Recall
 
-The Baron *et al.* human pancreatic islet dataset (`8,569` cells across 4 donors and 12 `inDrop` libraries) combines two classic single-cell challenges: (1) abundant acinar (`PRSS1/CTRB1`) and $\beta$-cell (`INS`) ambient RNA bleeds across droplets; and (2) ultra-rare **Schwann cells** (~13 cells) and **islet $\varepsilon$ cells** (~18 cells) sit embedded inside larger stromal and endocrine clusters where standard cluster-wide voting erases them.
+The Baron *et al.* human pancreatic islet dataset (`8,569` cells across 4 donors and 12 `inDrop` libraries) combines two classic challenges: (1) abundant acinar (`PRSS1/CTRB1`) and $\beta$-cell (`INS`) ambient RNA bleeds across droplets; and (2) ultra-rare **Schwann cells** (~13 cells) and **islet $\varepsilon$ cells** (~18 cells) sit inside larger stromal and endocrine clusters where cluster-wide voting erases them.
 
 ## 1. Download Data and Run Annotation
 
-Reproduce this analysis end-to-end in ~4.5 minutes with three commands:
+Reproduce this analysis in ~4.5 minutes:
 
 ```bash
 scverity assets pull --cohort baron
@@ -16,7 +16,7 @@ scverity annotate .scverity-runtime/data/cohorts/baron/input.h5ad \
 scverity tui clusters --output runs/baron
 ```
 
-`scVerity` automatically detects human pancreatic tissue, the `inDrop` assay, and the 4-donor / 12-batch structure, producing the 13-cluster summary table below (`Status = confirmed` indicates a verified single `Cell Ontology` lineage, as opposed to `unresolved` for transitional continua or tied competing identities; `Top COSG Markers` lists cluster-specific markers ranked on raw counts by `COSG` cosine marker specificity scoring):
+`scVerity` automatically identifies human pancreas, `inDrop`, and the 4-donor / 12-batch design, producing 13 clusters (`Status = confirmed` indicates a verified single `Cell Ontology` identity vs. `unresolved` for transitional continua or ties; `Top COSG Markers` lists raw-count markers ranked by `COSG` cosine marker specificity):
 
 ```text
 ========================================================================================
@@ -42,21 +42,19 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ## 2. Three-Stage Biological Walkthrough
 
-In Panel **A** below, initial clusters are colored by the Stage 1 prior from **`scManifold`** (`scVerity`'s built-in pretrained pan-organ human whole-transcriptome reference classifier that assigns initial `Cell Ontology` prior probabilities):
+Panel **A** colors initial clusters by the Stage 1 prior from `scManifold` (`scVerity`'s pretrained pan-organ human reference classifier):
 
 ```{figure} ../_static/figures/case1_baron_inrun.png
 :name: fig-en-baron-inrun
 :width: 100%
 :align: center
 
-Baron islet annotation progression: (A) Stage 1 initial clusters and `scManifold` reference prior UMAP (prior misses PP, ε, and Schwann cells); (B) Stage 3 final reviewed UMAP (outlined points mark recalled PP, ε, and Schwann cells); (C) canonical endocrine, exocrine, and Schwann (`SOX10/PLP1`) marker dotplot.
+Baron islet progression: (A) Stage 1 clusters and `scManifold` prior UMAP (prior misses PP, ε, and Schwann cells); (B) Stage 3 final UMAP (outlined points mark recalled PP, ε, and Schwann cells); (C) endocrine, exocrine, and Schwann (`SOX10/PLP1`) marker dotplot.
 ```
-
-Inspecting individual clusters (`scverity tui cluster <id> --output runs/baron`) highlights how the three stages work together:
 
 ### Highlight 1: Rescuing 12 Ultra-Rare Schwann Cells Inside a Stromal Cluster (`Cluster 4`)
 
-Cluster `4` (`466` cells, top pink cluster in Panel **A**) is dominated by `PDGFRB/COL6A2/BGN` across all 4 donors and confirmed as **pancreatic stellate cells (`CL:0002410`)**. Rather than assigning one label to all 466 cells, Stage 3's single-cell review detects a neural-crest subpopulation co-expressing `SOX10 (100% vs 0%)` and `S100B/PMP22 (88%)`, recalling **Schwann cells (`CL:0002573`)** at single-cell resolution (Panels **B–C**):
+Cluster `4` (`466` cells) expresses `PDGFRB/COL6A2/BGN` across all 4 donors and is confirmed as **pancreatic stellate cells** (`CL:0002410`). Instead of painting all 466 cells identically, Stage 3 single-cell review detects a neural-crest subset co-expressing `SOX10 (100% vs 0%)` and `S100B/PMP22 (88%)`, recalling **Schwann cells** (`CL:0002573`) at single-cell resolution:
 
 ```text
 Stage 1 (Evidence Summary) | pancreatic stellate cell vs. pericyte
@@ -75,7 +73,7 @@ Stage 3 (Final Verdict)    | pancreatic stellate cell (CL:0002410)
 
 ### Highlight 2: Overriding a Misleading Reference Prior With Cross-Donor Raw Counts (`Cluster 7`)
 
-Although `scManifold` initially labels most of cluster `7` (`259` cells) as $\alpha$ cells, Stage 1 measures `153` exclusive `PPY` barcodes versus `0` $\alpha$-only barcodes (`+59.4` percentage points [`pp`] across 4/4 donors). Stages 2 and 3 override the prior to recover **pancreatic PP cells (`CL:0002275`)** (while `GHRL+` **islet $\varepsilon$ cells** are similarly rescued from endocrine neighbors):
+Although `scManifold` initially labels most of cluster `7` (`259` cells) as $\alpha$ cells, Stage 1 measures `153` exclusive `PPY` barcodes vs. `0` $\alpha$-only barcodes (`+59.4` percentage points across 4/4 donors). Stages 2–3 override the prior to recover **pancreatic PP cells** (`CL:0002275`) (while `GHRL+` **islet $\varepsilon$ cells** are similarly rescued):
 
 :::{dropdown} View three-stage reasoning for Cluster 7 (pancreatic PP cell)
 ```text
@@ -95,7 +93,7 @@ Stage 3 (Final Verdict)    | pancreatic PP cell (CL:0002275)
 
 ### Highlight 3: Resolving Acinar Identity Amidst Shared Keratin Co-Detection (`Cluster 0`)
 
-Even though `784 / 1,170` droplets in cluster `0` co-detect ductal `KRT19`, `scVerity` contrasts exclusive acinar-enzyme expression (`1,034` acinar-only vs. `14` ductal-only, `+70.0 pp` in 4/4 donors) alongside low `DecontX` contamination to confirm acinar cells while reassigning 50 genuine `KRT19+/KRT7+/SOX9+` boundary cells to pancreatic ductal identity:
+Even though `784 / 1,170` droplets in cluster `0` co-detect ductal `KRT19`, `scVerity` contrasts exclusive acinar enzymes (`1,034` acinar-only vs. `14` ductal-only in 4/4 donors) alongside low `DecontX` contamination to confirm acinar cells while reassigning 50 genuine `KRT19+/KRT7+/SOX9+` boundary cells to pancreatic ductal identity:
 
 :::{dropdown} View three-stage reasoning for Cluster 0 (pancreatic acinar cell)
 ```text
@@ -115,9 +113,7 @@ Stage 3 (Final Verdict)    | pancreatic acinar cell (CL:0002064)
 
 ## 3. Accuracy Against Published Reference Labels
 
-Evaluate `runs/baron` against the published reference labels along the `Cell Ontology` hierarchy using `scverity score`, which computes two primary metrics:
-- **Directional Accuracy (`Directional ACC`)**: Evaluated along the `Cell Ontology` `is_a` hierarchy—a cell prediction counts as **correct** if it matches the ground-truth `Cell Ontology` term or a valid finer `is_a` subtype descendant, whereas an overly broad ancestor term or cross-branch call counts as **incorrect**.
-- **`Macro-F1`**: The unweighted arithmetic mean of per-class F1 scores across all ground-truth `Cell Ontology` classes present in the dataset (under the same `is_a` directional hit criterion), giving ultra-rare populations equal weight alongside abundant lineages.
+`scverity score` evaluates predictions along the `Cell Ontology` `is_a` hierarchy using **Directional Accuracy** (`Directional ACC`: exact matches and valid finer `is_a` subtype descendants count as correct; overly broad ancestors or cross-branch calls count as incorrect) and **Macro-F1** (unweighted mean F1 across all appearing ground-truth `Cell Ontology` classes):
 
 ```bash
 scverity score --analysis runs/baron/analysis \
@@ -130,10 +126,10 @@ scverity score --analysis runs/baron/analysis \
 :width: 100%
 :align: center
 
-Baron adult islets benchmark evaluation: (left) joint three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 comparing Stage 1 prior (gray) vs. Stage 3 final calls (green).
+Baron adult islets evaluation: (left) joint three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 comparing Stage 1 prior (gray) vs. Stage 3 final calls (green).
 ```
 
-- Overall `Directional ACC` rises from `90.4%` to **`95.2%`**, while **`Macro-F1` jumps from `68.7%` to `92.7%` (`+24.0 pp`)**;
-- All three subsets completely missed (`0%`) by the initial prior—**PP cells (`97.1%`), Schwann cells (`96.0%`), and $\varepsilon$ cells (`84.8%`)**—are recovered with high precision.
+- `Directional ACC` rises from `90.4%` to `95.2%`, and `Macro-F1` jumps from `68.7%` to `92.7%` (`+24.0` percentage points);
+- All three subsets missed (`0%`) by the initial prior—**PP cells** (`97.1%`), **Schwann cells** (`96.0%`), and **$\varepsilon$ cells** (`84.8%`)—are recovered cleanly.
 
-> **Next**: In [Downstream Analysis in Scanpy](../tutorials/06_custom_h5ad_and_scanpy.ipynb), we load `runs/baron/annotated.h5ad` directly to filter cells and build donor pseudobulk matrices.
+> **Next**: Load `runs/baron/annotated.h5ad` directly in [Downstream Analysis in Scanpy](../tutorials/06_custom_h5ad_and_scanpy.ipynb) for cell filtering and donor pseudobulk construction.

@@ -1,9 +1,9 @@
-# 一键安装与快速上手
+# 安装配置与快速上手
 
-`scVerity` 提供统一的自动安装脚本 `scripts/install.sh`：在 Linux 服务器、macOS（以及 Windows 下的 WSL2 Ubuntu 终端）中执行同一条命令，脚本就会自动识别系统架构与 GPU / CPU 环境（没有 NVIDIA GPU 也会自动配置多核 CPU 模式），创建独立的 Python 3.11 与 R 4.4 生信环境，并下载内置的人类跨器官预训练单细胞参考分类模型 **`scManifold`** 权重与 **`Cell Ontology`** 细胞本体库。
+在 Linux 服务器、macOS 或 Windows WSL2 Ubuntu 终端中执行同一条安装脚本，即可自动识别 GPU / CPU 环境（无 NVIDIA GPU 自动配置多核 CPU 模式），构建独立的 Python 3.11 与 R 4.4 生信环境，并下载内置跨器官预训练参考分类模型 `scManifold` 权重与 `Cell Ontology` 本体文件。
 
-:::{dropdown} 机器上尚未安装 Conda/Mamba 或 GitHub CLI (gh)？点此展开 4 行安装命令
-无需管理员 `sudo` 权限，在终端执行以下命令即可在个人目录安装 Miniforge 与 `gh` 并完成登录：
+:::{dropdown} 机器尚未安装 Conda/Mamba 或 GitHub CLI (gh)？点此展开 4 行安装命令
+无需管理员 `sudo` 权限：
 
 ```bash
 curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
@@ -13,27 +13,20 @@ gh auth login
 ```
 :::
 
-## 1. 一键安装环境与预训练模型
+## 1. 一键安装环境与参考模型
 
-克隆仓库并执行一键安装脚本（国内网络受限时会自动切换至镜像源下载）：
+克隆仓库并执行安装脚本（国内网络受限时自动切换镜像源下载；若集群 `$HOME` 配额较小，可追加 `--target /数据盘路径/scverity-runtime`）：
 
 ```bash
 gh repo clone HorizonGazer/scVerity
 cd scVerity
 bash scripts/install.sh --link-bin --pull-assets
+export PATH="$HOME/.local/bin:$PATH"   # 写入 ~/.bashrc 或 ~/.zshrc 长期生效
 ```
 
-> *提示*：如果集群 `$HOME` 配额较小，可加上 `--target /数据盘路径/scverity-runtime` 将环境和模型放到大容量目录。
+## 2. 配置模型 API（仅需一次）
 
-安装完成后，把 `~/.local/bin` 加入 `PATH`（写入 `~/.bashrc` 或 `~/.zshrc` 后长期生效）：
-
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-## 2. 配置大模型 API（只需一次）
-
-所有表达矩阵归一化、差异统计与质控建模均在本地运行，**不会上传原始单细胞表达矩阵**。运行以下命令保存任意兼容 OpenAI 接口的模型服务（如 DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`、OpenAI 或本地 `vLLM`）：
+所有表达矩阵归一化、差异统计与质控计算均在本地完成，**不上传原始单细胞表达矩阵**。运行以下命令保存任意兼容 OpenAI 接口的模型服务（如 DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`、OpenAI 或本地 `vLLM`，配置以 `0600` 权限持久保存在 `~/.config/scverity/llm`）：
 
 ```bash
 scverity init-config -i
@@ -41,7 +34,7 @@ scverity init-config -i
 
 ## 3. 两分钟跑通首个示例数据
 
-先检查环境与参考文件是否就绪，再用随安装下载的 420 细胞骨髓示例数据（含 Ensembl 基因 ID 与自定义供者列 `subject_no`）跑通一次完整注释，并用终端查询接口 `scverity tui clusters` 打印结果汇总表：
+先自检环境，再用随安装下载的 420 细胞人类骨髓示例数据跑通完整流程，并通过终端查询入口 `scverity tui clusters` 打印各簇结果：
 
 ```bash
 scverity doctor --strict
@@ -52,7 +45,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-终端将输出如下 12 个细胞簇的注释结果表——其中 `Status` 列为终审确认状态（`confirmed` 表示多源证据确认的单一 `Cell Ontology` 身份，`unresolved` 表示连续分化过渡态或竞争身份待定群），`Top COSG Markers` 为在原始计数上按 `COSG`（余弦空间特异性标志基因算法）筛选出的各簇代表标志基因（输出目录 `./runs/quickstart/` 中同时生成了 `annotated.h5ad` 与 `analysis/review/decision-tree.html`）：
+下方汇总表中，`Status` 区分 `confirmed`（已确认单一 `Cell Ontology` 身份）与 `unresolved`（连续过渡态或待定身份），`Top COSG Markers` 为原始计数上按 `COSG`（余弦特异标志基因评分）排出的代表基因，输出目录 `./runs/quickstart/` 中同时生成了 `annotated.h5ad` 与 `analysis/review/decision-tree.html`：
 
 ```text
 ========================================================================================

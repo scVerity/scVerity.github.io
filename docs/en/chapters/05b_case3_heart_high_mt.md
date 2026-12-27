@@ -1,6 +1,6 @@
 # Case 3: Adult Human Heart — High-MT Protection, Multi-Platform Intake & Subtype Splits
 
-Metabolically active organs rich in oxidative-phosphorylation mitochondria—such as heart, renal tubules, and liver—routinely exhibit **40%–75% mitochondrial UMI fractions in healthy parenchymal cells**. On the multi-platform human heart dataset (Tabula Sapiens Heart; `25,832` cells across `10x 3' v3` + `Smart-seq2` with `60,606` Ensembl gene IDs), a conventional `>20%` MT cutoff discards intact cardiomyocytes while abundant mitochondrial transcripts dilute nuclear lineage markers.
+Metabolically active organs rich in mitochondria—such as heart, renal tubules, and liver—routinely exhibit **40%–75% mitochondrial UMI fractions** in healthy parenchymal cells. On the multi-platform human heart dataset (Tabula Sapiens Heart; `25,832` cells across `10x 3' v3` + `Smart-seq2` with `60,606` Ensembl gene IDs), a conventional `>20%` MT cutoff discards intact cardiomyocytes while abundant mitochondrial RNA dilutes nuclear lineage markers.
 
 ## 1. Download Data and Run Annotation
 
@@ -14,7 +14,7 @@ scverity annotate .scverity-runtime/data/cohorts/heart/input.h5ad \
 scverity tui clusters --output runs/heart
 ```
 
-Stage 3 executes **3 donor-validated local Splits**, refining `16` initial clusters into `19` final populations (`Status = confirmed` denotes verified single `Cell Ontology` lineages, as opposed to `unresolved` for transitional continua or tied competing identities):
+Stage 3 executes **3 donor-replicated local Splits**, refining `16` initial clusters into `19` final clusters (`Status = confirmed` indicates verified single `Cell Ontology` lineages vs. `unresolved` for transitional continua or ties):
 
 ```text
 ========================================================================================
@@ -46,19 +46,19 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ## 2. Three-Stage Biological Walkthrough
 
-In Panel **A** below, initial clusters are colored by the Stage 1 prior from **`scManifold`** (`scVerity`'s built-in pretrained pan-organ human whole-transcriptome reference classifier):
+Panel **A** colors initial clusters by the Stage 1 prior from `scManifold` (`scVerity`'s pretrained pan-organ human reference classifier):
 
 ```{figure} ../_static/figures/case3_heart_inrun.png
 :name: fig-en-heart-inrun
 :width: 100%
 :align: center
 
-Adult human heart progression: (A) Stage 1 initial 16 clusters and `scManifold` reference prior UMAP (cardiomyocytes collapse to generic cardiac muscle; mural `C5` and cytotoxic `C10` are mixed); (B) Stage 3 final 19-cluster UMAP after 3 local Splits and chamber resolution; (C) mitochondrial UMI fraction vs. nuclear detected-gene complexity (high-MT cardiomyocytes beyond the 20% dashed line retain intact nuclear complexity and are 100% preserved).
+Adult human heart progression: (A) Stage 1 initial 16 clusters and `scManifold` prior UMAP (cardiomyocytes collapse to generic cardiac muscle; mural `C5` and cytotoxic `C10` are mixed); (B) Stage 3 final 19-cluster UMAP after 3 local Splits and chamber resolution; (C) mitochondrial UMI fraction vs. nuclear detected-gene complexity (high-MT cardiomyocytes beyond the 20% dashed line retain intact nuclear complexity and are 100% preserved).
 ```
 
 ### Highlight 1: Protecting High-MT Cardiomyocytes and Resolving Ventricular vs. Atrial Chambers (`Cluster 13` & `Cluster 2`)
 
-In Panel **C**, red points (cardiomyocytes) sit well above the conventional `20%` MT cutoff yet detect `1,000–5,000` nuclear genes, confirming intact nuclei. During within-batch `3-MAD` (3 × Median Absolute Deviation) outlier screening, `scVerity` automatically protects high-MT parenchymal cells with intact nuclear gene complexity, normalizes by **nuclear (`non-MT`) UMI depth**, and combines conserved ventricular transcription factors `IRX4/HEY2` + myosin isoforms `MYL2/MYL3/MYH7` (`375/375` sarcomere-positive cells in cluster `13`) versus atrial `NPPA/MYL7/MYL4` (`7,850/7,929` cells in cluster `2`) to resolve **ventricular (`CL:2000046`)** and **atrial (`CL:0002129`)** cardiomyocytes:
+In Panel **C**, red points (cardiomyocytes) sit well above `20%` MT yet retain **intact nuclear gene complexity** (`1,000–5,000` nuclear genes). Within-batch `3-MAD` (3 × Median Absolute Deviation) screening protects high-MT parenchymal cells with intact nuclear complexity, normalizes by **nuclear UMI depth** (excluding `MT-*`), and combines conserved ventricular transcription factors `IRX4/HEY2` + myosin isoforms `MYL2/MYL3/MYH7` (`375/375` cells in cluster `13`) vs. atrial `NPPA/MYL7/MYL4` (`7,850/7,929` cells in cluster `2`) to resolve **ventricular cardiac muscle cells** (`CL:2000046`) and **atrial cardiac muscle cells** (`CL:0002129`):
 
 ```text
 Stage 1 (Evidence Summary) | Ventricular cardiac muscle cell vs. Regular atrial cardiac myocyte
@@ -76,7 +76,7 @@ Stage 3 (Final Verdict)    | ventricular cardiac muscle cell (CL:2000046)
 
 ### Highlight 2: Splitting Vascular Smooth Muscle From Pericytes (`5 split 1` & `5 split 2`)
 
-When Stage 2 detects mixed pericyte and contractile smooth-muscle programs inside `Cluster 5` (`3,507` cells), Stage 3 validates a local `Split` across 5 donors, separating `691/700` `MYH11+` **vascular smooth muscle cells (`5 split 1`, `CL:0000359`)** from `2,807` `RGS5/ABCC9/KCNJ8+` **pericytes (`5 split 2`, `CL:0000669`)**:
+Inside mural `Cluster 5` (`3,507` cells), Stage 3 validates a local `Split` across 5 donors, separating `691/700` `MYH11+` **vascular smooth muscle cells** (`5 split 1`, `CL:0000359`) from `2,807` `RGS5/ABCC9/KCNJ8+` **pericytes** (`5 split 2`, `CL:0000669`):
 
 :::{dropdown} View three-stage reasoning for subcluster 5 split 1 (vascular smooth muscle)
 ```text
@@ -93,7 +93,7 @@ Stage 3 (Final Verdict)    | vascular associated smooth muscle cell (CL:0000359)
 
 ### Highlight 3: Splitting 50 NK Cells Out of a Shared Cytotoxic T-Cell Cluster (`10 split 1`)
 
-Because `CD8+` cytotoxic T cells and NK cells share lytic granules (`GZMB/PRF1`), they initially co-cluster in `Cluster 10` (`510` cells). Stage 3 isolates a `KLRD1/NCR1/FCER1G+` TCR-negative subpopulation, splitting out `50` **natural killer cells (`10 split 1`, `CL:0000623`)** from `460` `CD8+` cytotoxic T cells:
+Because `CD8+` T cells and NK cells share lytic granules (`GZMB/PRF1`), they co-cluster in `Cluster 10` (`510` cells). Stage 3 isolates a `KLRD1/NCR1/FCER1G+` TCR-negative subset, splitting out `50` **natural killer cells** (`10 split 1`, `CL:0000623`) from `460` `CD8+` T cells:
 
 :::{dropdown} View three-stage reasoning for subcluster 10 split 1 (natural killer cell)
 ```text
@@ -110,9 +110,7 @@ Stage 3 (Final Verdict)    | natural killer cell (CL:0000623)
 
 ## 3. Accuracy Against Published Reference Labels
 
-Evaluate `runs/heart` along the `Cell Ontology` hierarchy using `scverity score`:
-- **Directional Accuracy (`Directional ACC`)**: Along the `Cell Ontology` `is_a` hierarchy, exact matches and valid finer `is_a` subtype descendants count as **correct**, whereas overly broad ancestors or orthogonal/cross-branch terms count as **incorrect**.
-- **`Macro-F1`**: Unweighted arithmetic mean of per-class F1 scores across all ground-truth `Cell Ontology` classes present in the dataset under the same `is_a` directional rule.
+`scverity score` evaluates predictions along the `Cell Ontology` `is_a` hierarchy via **Directional Accuracy** (`Directional ACC`: exact or finer `is_a` subtype matches count as correct) and **Macro-F1** (unweighted mean F1 across appearing ground-truth classes):
 
 ```bash
 scverity score --analysis runs/heart/analysis \
@@ -125,8 +123,8 @@ scverity score --analysis runs/heart/analysis \
 :width: 100%
 :align: center
 
-Adult human heart benchmark evaluation: (left) joint monotonic three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 gains from Stage 1 prior to Stage 3 final calls.
+Adult human heart evaluation: (left) joint monotonic three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 gains from Stage 1 prior to Stage 3 final calls.
 ```
 
-- Across `10x 3' v3` and `Smart-seq2`, `Directional ACC` doubles (`23.1% → 46.3%`) while **`Macro-F1` climbs monotonically to `70.1%`**;
-- Atrial myocytes, ventricular myocytes, and cardiac endothelial cells recover from near-zero priors alongside high F1 on cardiac fibroblasts (`96.3%`), pericytes (`86.3%`), macrophages (`79.0%`), and `CD8+` T cells (`70.3%`) (note: the published reference labels group cardiac vessels under the organ-axis term `cardiac endothelial cell CL:0010008`, whereas `scVerity` resolves vascular-bed subtypes such as `CA4/RGCC+` capillary and `ACKR1+` venous endothelial cells, which sit on an orthogonal `is_a` branch to `CL:0010008`).
+- Across `10x 3' v3` and `Smart-seq2`, `Directional ACC` doubles (`23.1% → 46.3%`) while `Macro-F1` climbs monotonically to `70.1%`;
+- **Atrial myocytes**, **ventricular myocytes**, and **cardiac endothelial cells** recover from near-zero priors alongside high F1 on cardiac fibroblasts (`96.3%`), pericytes (`86.3%`), macrophages (`79.0%`), and `CD8+` T cells (`70.3%`) (note: the published reference groups cardiac vessels under the organ-axis term `cardiac endothelial cell CL:0010008`, whereas `scVerity` resolves vascular-bed subtypes such as `CA4/RGCC+` capillary and `ACKR1+` venous endothelial cells on an orthogonal `is_a` axis).

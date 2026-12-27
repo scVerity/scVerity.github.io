@@ -1,43 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="390" viewBox="0 0 1280 390" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="430" viewBox="0 0 1280 430" role="img">
   <defs>
     <radialGradient id="gTight" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#1e4e79" stop-opacity="0.75"/>
-      <stop offset="60%" stop-color="#60a5fa" stop-opacity="0.25"/>
+      <stop offset="0%" stop-color="#1e4e79" stop-opacity="0.78"/>
+      <stop offset="60%" stop-color="#60a5fa" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#dbeafe" stop-opacity="0.0"/>
     </radialGradient>
     <radialGradient id="gBroad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.65"/>
-      <stop offset="65%" stop-color="#5eead4" stop-opacity="0.25"/>
+      <stop offset="0%" stop-color="#0f766e" stop-opacity="0.68"/>
+      <stop offset="65%" stop-color="#5eead4" stop-opacity="0.24"/>
       <stop offset="100%" stop-color="#ccfbf1" stop-opacity="0.0"/>
     </radialGradient>
     <style>
       text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}
     </style>
   </defs>
-  <rect width="1280" height="390" fill="#ffffff"/>
+  <rect width="1280" height="430" fill="#ffffff"/>
 
-  <rect x="20" y="20" width="606" height="350" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
-  <text x="42" y="56" font-size="16" font-weight="700" fill="#0f172a">A. 连续流形视角：Waddington 景观中的概率密度分布</text>
+  <rect x="20" y="18" width="604" height="394" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="42" y="52" font-size="16" font-weight="700" fill="#0f172a">A. 连续图谱层面：在连续表达流形上保持局部生物学相似性</text>
 
-  <path d="M46 122 Q100 126 120 182 Q140 126 194 122" fill="none" stroke="#1e4e79" stroke-width="2.4"/>
-  <circle cx="120" cy="168" r="32" fill="url(#gTight)"/>
-  <circle cx="120" cy="170" r="7" fill="#1e4e79"/>
-  <text x="214" y="146" font-size="14.5" font-weight="700" fill="#1e293b">稳态分化细胞（紧凑高密度分布）</text>
-  <text x="214" y="172" font-size="12.8" fill="#475569">终末分化群体（如胰岛 β 细胞、腺泡细胞）受核心调控约束，分布紧凑</text>
+  <path d="M46 116 Q100 120 120 176 Q140 120 194 116" fill="none" stroke="#1e4e79" stroke-width="2.4"/>
+  <circle cx="120" cy="162" r="32" fill="url(#gTight)"/>
+  <circle cx="120" cy="164" r="7" fill="#1e4e79"/>
+  <text x="212" y="138" font-size="14.2" font-weight="700" fill="#1e293b">稳态终末细胞与稀有亚群（局部高密度吸引子）</text>
+  <text x="212" y="163" font-size="12.6" fill="#475569">流形测地近邻保留细粒度局部相似性，保护 &lt; 0.2% 稀有群体不被抹平</text>
 
-  <path d="M42 254 Q88 294 124 291 Q160 288 202 254" fill="none" stroke="#0f766e" stroke-width="2.4"/>
-  <ellipse cx="124" cy="276" rx="62" ry="23" fill="url(#gBroad)"/>
-  <circle cx="100" cy="279" r="5" fill="#0f766e"/>
-  <circle cx="124" cy="276" r="5" fill="#0f766e"/>
-  <circle cx="148" cy="273" r="5" fill="#0f766e"/>
-  <text x="214" y="266" font-size="14.5" font-weight="700" fill="#1e293b">可塑性与过渡态（连续渐变分布）</text>
-  <text x="214" y="292" font-size="12.8" fill="#475569">发育分化或免疫活化细胞沿流形连续过渡，邻域距离保留局部渐变关系</text>
+  <path d="M42 238 Q88 278 124 275 Q160 272 202 238" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+  <ellipse cx="124" cy="260" rx="62" ry="23" fill="url(#gBroad)"/>
+  <line x1="98" y1="263" x2="150" y2="257" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="3,3"/>
+  <circle cx="98" cy="263" r="5" fill="#0f766e"/>
+  <circle cx="124" cy="260" r="5" fill="#0f766e"/>
+  <circle cx="150" cy="257" r="5" fill="#0f766e"/>
+  <text x="212" y="248" font-size="14.2" font-weight="700" fill="#1e293b">分化与空间微环境梯度（连续过渡流形）</text>
+  <text x="212" y="273" font-size="12.6" fill="#475569">相邻细胞转录状态平滑渐变，无离散跳变时如实保留为连续过渡态</text>
 
-  <rect x="646" y="20" width="614" height="350" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>
-  <text x="668" y="56" font-size="16" font-weight="700" fill="#0f172a">B. 离散属性视角：单细胞转录表型的正交分解</text>
-  <rect x="668" y="92" width="580" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/><rect x="668" y="92" width="5" height="42" rx="2" fill="#0f766e"/><text x="686" y="118" font-size="14.2" font-weight="700" fill="#0f172a">核心谱系身份</text><text x="862" y="118" font-size="13.5" fill="#475569">内分泌细胞 / 髓系吞噬细胞 / T 淋巴细胞 / 施万细胞</text>
-  <rect x="668" y="146" width="580" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/><rect x="668" y="146" width="5" height="42" rx="2" fill="#0f766e"/><text x="686" y="172" font-size="14.2" font-weight="700" fill="#0f172a">组织与解剖微环境</text><text x="862" y="172" font-size="13.5" fill="#475569">胰岛 / 胸腺皮髓质 / 肠道隐窝-绒毛轴 / 关节滑膜</text>
-  <rect x="668" y="200" width="580" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/><rect x="668" y="200" width="5" height="42" rx="2" fill="#0f766e"/><text x="686" y="226" font-size="14.2" font-weight="700" fill="#0f172a">发育与分化阶段</text><text x="862" y="226" font-size="13.5" fill="#475569">造血干祖细胞 / 静息幼稚态 / 效应记忆态</text>
-  <rect x="668" y="254" width="580" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/><rect x="668" y="254" width="5" height="42" rx="2" fill="#0f766e"/><text x="686" y="280" font-size="14.2" font-weight="700" fill="#0f172a">叠加生理程序</text><text x="862" y="280" font-size="13.5" fill="#475569">细胞周期增殖 (MKI67+) / 干扰素响应 / 缺氧代谢</text>
-  <rect x="668" y="308" width="580" height="42" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/><rect x="668" y="308" width="5" height="42" rx="2" fill="#64748b"/><text x="686" y="334" font-size="14.2" font-weight="700" fill="#0f172a">解离应激与技术混杂</text><text x="862" y="334" font-size="13.5" fill="#475569">酶解即刻早期基因 (FOS/JUN) / 环境游离 RNA / 双细胞</text>
+  <rect x="42" y="316" width="560" height="76" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <text x="58" y="343" font-size="13.2" font-weight="700" fill="#0f766e">局部度量保真机制（scManifold 乘积流形 + 去混杂核文库邻域图）</text>
+  <text x="58" y="366" font-size="12.3" fill="#334155">• 混合曲率乘积流形 M = H^128_{-κ} × S^255_sub × S^511_id（层级测地距离 + 局部方向核）</text>
+  <text x="58" y="384" font-size="12.3" fill="#334155">• 去线粒体核文库 SCTransform v2 + 屏蔽解离应激高变基因 + 批次过校正守卫</text>
+
+  <rect x="644" y="18" width="616" height="394" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
+  <text x="666" y="52" font-size="16" font-weight="700" fill="#0f172a">B. 离散定义层面：受本体约束的生物学属性笛卡尔基空间</text>
+  <text x="666" y="76" font-size="12.6" fill="#334155">离散表征坐标 y_i ∈ Y_adm ⊂ L_CL × A_UBERON × D_stage × S_state（各正交属性基轴独立核验）</text>
+
+  <rect x="666" y="92" width="572" height="46" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="666" y="92" width="5" height="46" rx="2" fill="#0f766e"/>
+  <text x="684" y="120" font-size="13.8" font-weight="700" fill="#0f172a">基轴 1 · 核心谱系层级 L_CL</text>
+  <text x="896" y="120" font-size="12.8" fill="#475569">Cell Ontology is_a 层级树（心肌 / 软骨 / 施万 / 单核）</text>
+
+  <rect x="666" y="148" width="572" height="46" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="666" y="148" width="5" height="46" rx="2" fill="#0f766e"/>
+  <text x="684" y="176" font-size="13.8" font-weight="700" fill="#0f172a">基轴 2 · 解剖器官微环境 A_UBERON</text>
+  <text x="896" y="176" font-size="12.8" fill="#475569">UBERON 器官相容投影（心房/心室 / 胰岛 / 膝半月板）</text>
+
+  <rect x="666" y="204" width="572" height="46" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="666" y="204" width="5" height="46" rx="2" fill="#0f766e"/>
+  <text x="684" y="232" font-size="13.8" font-weight="700" fill="#0f172a">基轴 3 · 发育与成熟阶段 D_stage</text>
+  <text x="896" y="232" font-size="12.8" fill="#475569">发育生态位与分化度（造血干祖 / 前单核 / 终末成熟态）</text>
+
+  <rect x="666" y="260" width="572" height="46" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="666" y="260" width="5" height="46" rx="2" fill="#0f766e"/>
+  <text x="684" y="288" font-size="13.8" font-weight="700" fill="#0f172a">基轴 4 · 叠加生理功能程序 S_state</text>
+  <text x="896" y="288" font-size="12.8" fill="#475569">细胞周期增殖 (MKI67+) / 效应激活 / 高氧化磷酸化代谢</text>
+
+  <line x1="666" y1="322" x2="1238" y2="322" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <text x="666" y="338" font-size="11.8" font-weight="700" fill="#64748b">⊥ 与上方生物学笛卡尔基空间正交解耦（不删细胞、不误判为新细胞亚型）</text>
+
+  <rect x="666" y="346" width="572" height="46" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1"/>
+  <rect x="666" y="346" width="5" height="46" rx="2" fill="#64748b"/>
+  <text x="684" y="374" font-size="13.8" font-weight="700" fill="#334155">四维技术混杂向量 T_QC</text>
+  <text x="896" y="374" font-size="12.6" fill="#475569">UCell 酶解应激 (FOS/HSPA1A) · DecontX · scDblFinder · 3-MAD</text>
 </svg>

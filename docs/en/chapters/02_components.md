@@ -2,7 +2,7 @@
 
 ## 1. Three-Stage Closed-Loop Architecture
 
-`scVerity` constructs neighborhood graphs in nuclear-normalized space while executing all differential expression and QC count models on **raw integer counts**, retaining **100% of input cells**.
+`scVerity` constructs local-similarity-preserving neighborhood graphs in nuclear-normalized space while executing all differential expression and QC count models on **raw integer counts**—orthogonally decoupling technical confounders across the Cartesian attribute basis space and retaining **100% of input cells**.
 
 ```{figure} ../_static/figures/three-stage-architecture-en.svg
 :name: fig-en-ch02-arch
@@ -12,22 +12,22 @@
 `scVerity` three-stage architecture: automated data intake and `scManifold` prior projection feed cross-donor statistical summaries (Stage 1), anatomy-compatible initial calls (Stage 2), and four-axis non-destructive QC plus Split/Merge refinement (Stage 3).
 ```
 
-1. **Automated Intake & `scManifold` Prior** (Stage 0): Locates raw integer counts, maps HGNC / Ensembl gene symbols, infers tissue context and sample hierarchy, and computes per-cell initial `Cell Ontology` prior probabilities using `scManifold` (`scVerity`'s pretrained pan-organ human whole-transcriptome reference classifier covering `28,231` genes and `201` canonical `Cell Ontology` classes).
-2. **Nuclear-Normalized Clustering & Cross-Donor Summaries** (Stage 1): Fits `SCTransform v2` using nuclear (`non-MT`) UMI depth to prevent high-mitochondrial dilution, masks acute dissociation-stress genes from HVG selection, checks whether batch integration preserves biological neighborhood fidelity before selecting a baseline Leiden partition, and computes raw-count `COSG` (cosine marker gene specificity) plus donor-paired `edgeR-QLF` / `fgsea` statistics to build cluster summaries.
+1. **Automated Intake & `scManifold` Prior** (Stage 0): Locates raw integer counts, maps HGNC / Ensembl gene symbols, infers tissue context and sample hierarchy (`intake/study.json`), and computes per-cell initial `Cell Ontology` prior distributions using `scManifold` (`scVerity`'s mixed-curvature product-manifold pan-organ reference classifier covering `28,231` genes and `201` canonical `Cell Ontology` classes; logged as `Provider` in CLI/JSON outputs).
+2. **Nuclear-Normalized Clustering & Cross-Donor Summaries** (Stage 1): Fits `SCTransform v2` using nuclear (`non-MT`) UMI depth to prevent high-mitochondrial dilution, masks acute dissociation-stress genes from HVG selection, verifies that batch integration preserves local biological neighborhood fidelity before selecting a baseline Leiden partition, and combines query-study-excluded curated marker panels (logged as `KG`) with raw-count `COSG` (cosine marker gene specificity) and donor-paired `edgeR-QLF` / `fgsea` statistics to build cluster summaries.
 
 ```{figure} ../_static/figures/tutorial_multiscale_clustering.png
 :name: fig-en-ch02-multiscale
 :width: 98%
 :align: center
 
-Multi-resolution Leiden partitions and batch over-correction protection: coarse, baseline, and fine clusters are retained while preserving unintegrated neighborhoods whenever forced integration would degrade biological neighborhood structure.
+Multi-resolution Leiden partitions and batch over-correction protection: coarse, baseline, and fine clusters are retained while preserving unintegrated neighborhoods whenever forced integration would degrade local biological neighborhood structure.
 ```
 
-3. **Anatomy-Compatible Initial Calls** (Stage 2): Combines cross-donor marker evidence, anatomical tissue compatibility, and `scManifold` priors to assign initial `Cell Ontology` terms (`stage2_tentative_cl`), forwarding contested sibling subtypes, dual-program mixtures, and reference-uncovered lineages to Stage 3.
+3. **Anatomy-Compatible Initial Calls** (Stage 2): Combines cross-donor marker evidence, `UBERON` anatomical tissue compatibility, and `scManifold` priors to assign initial `Cell Ontology` terms (`stage2_tentative_cl`), forwarding contested sibling subtypes, dual-program mixtures, and reference-uncovered lineages to Stage 3.
 4. **Four-Axis Non-Destructive QC & Subcluster Refinement** (Stage 3):
-   - **Four-axis QC**: combines within-batch **3-MAD outlier screening** (`3-MAD`: 3 × Median Absolute Deviation across log UMI depth, log detected genes, and mitochondrial fraction, protecting high-MT parenchymal cells with intact nuclear complexity), `DecontX` (ambient RNA fraction), `scDblFinder` (doublet scoring), and `UCell` (rank-based dissociation-stress scoring);
+   - **Four-axis QC vector** ($\mathcal{T}_{\mathrm{QC}}$): combines within-batch **3-MAD outlier screening** (`3-MAD`: 3 × Median Absolute Deviation across log UMI depth, log detected genes, and mitochondrial fraction, protecting high-MT parenchymal cells with intact nuclear complexity), `DecontX` (ambient RNA fraction), `scDblFinder` (doublet scoring), and `UCell` (rank-based dissociation-stress scoring);
    - **Local Split/Merge & single-cell rare recall**: splits clusters carrying mutually exclusive lineage programs when replicated across donors, and recalls embedded `< 0.2%` rare subsets at single-cell resolution;
-   - **Confirmation status & transitional hypotheses**: labels verified single-lineage cells as `confirmed`, while marking genuine developmental/mural/myeloid continua and mitotic-masked subsets as `unresolved` with structured competing `Cell Ontology` hypotheses.
+   - **Confirmation status & transitional hypotheses**: labels verified single-lineage cells as `confirmed`, while marking genuine developmental/spatial continua (`transitional_continuum`), mitotic-masked subsets (`proliferation_state_masked`), and tied subtypes as `unresolved` with structured, anatomically compatible competing `Cell Ontology` hypotheses (`unresolved-hypotheses.json`).
 
 ---
 
@@ -49,5 +49,6 @@ Pass a single cell-called `.h5ad` file (e.g., Cell Ranger `filtered_feature_bc_m
 | :--- | :--- |
 | `annotated.h5ad` | Preserves raw integer counts, 100% of input cells, and all original `.obs`/`.var`/`.layers`/`.obsm`, appending **16 standardized columns** to `adata.obs` (plus provenance metadata in `adata.uns["scverity_export"]`):<br>• **Final identity** (3 cols): `final_reviewed_cl` (`CL:XXXXXXX`), `final_reviewed_label`, `annotation_status` (`confirmed` verified single lineage vs. `unresolved` transitional continuum/tie);<br>• **Stage provenance** (2 cols): `provider_top1_cl` (`scManifold` top-1 initial prior), `stage2_tentative_cl` (Stage 2 initial call);<br>• **Multi-scale partitions** (3 cols): `scverity_leiden_coarser`, `scverity_leiden_selected`, `scverity_leiden_finer`;<br>• **Four-axis QC** (8 cols): `qc_outlier_3mad`, `qc_decontx_contamination`, `qc_doublet_score`, `qc_doublet_percentile`, `qc_doublet_call`, `qc_doublet_status`, `qc_doublet_scope`, `qc_technical_class`. |
 | `analysis/review/decision-tree.html` | Standalone interactive HTML report displaying per-cluster markers, donor concordance, QC distributions, and Split/Merge rationales. |
-| `inspection.json`<br>(`scverity tui clusters / cluster <id>`) | Per-cluster Stage 1 summary $\to$ Stage 2 initial call $\to$ Stage 3 final rationale and single-cell refinements. |
-| `analysis/review/unresolved-hypotheses.json`<br>(`scverity tui hypotheses`) | Structured competing `Cell Ontology` options, supporting markers, and cell counts for transitional continua and cycling subsets, ready for adjudication in `scVerity TUI` or `scverity pseudobulk` aggregation. |
+| `inspection.json`<br>(`scverity tui clusters / cluster <id>`) | Complete per-cluster markers, QC summaries, and verbatim `judgment_basis` (Stage 1 summary, Stage 2 initial decision, Stage 3 final rationale, and single-cell `member_adjudications`). |
+| `analysis/review/unresolved-hypotheses.json`<br>(`scverity tui hypotheses`) | Structured competing `Cell Ontology` options, supporting markers, and cell counts for transitional continua and cycling subsets, ready for adjudication in `scVerity TUI`. |
+| `trajectory.json`<br>(`scverity tui trajectory`) | Chronological record of all Stage 0–3 bioinformatics steps, `Split/Merge` trial counts, and model request ledgers. |

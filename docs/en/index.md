@@ -1,6 +1,6 @@
 # scVerity
 
-`scVerity` is a three-stage closed-loop cell-type identification and QC system for **human pan-organ single-cell and single-nucleus transcriptomics** (scRNA-seq / snRNA-seq). Starting from a cell-called `.h5ad` file with raw integer counts, it combines `scManifold` (`scVerity`'s pretrained pan-organ human whole-transcriptome reference classifier covering `201` canonical `Cell Ontology` terms), cross-donor raw-count statistics, and four-axis non-destructive QC to anchor cells onto the standardized `Cell Ontology` (`CL`) hierarchy—outperforming 7 mainstream annotation methods across `897,081` cells from 9 public human datasets.
+`scVerity` is a three-stage closed-loop cell-type identification and QC system for **human pan-organ single-cell and single-nucleus transcriptomics** (scRNA-seq / snRNA-seq). It preserves **local biological similarity on continuous expression atlases** while decomposing **discrete cell definitions across an ontology-constrained Cartesian basis space of biological attributes** (orthogonally decoupled from technical confounders)—anchoring every cell onto the standardized `Cell Ontology` (`CL`) hierarchy and outperforming 7 mainstream methods across `897,081` cells from 9 public human datasets.
 
 ```{figure} _static/figures/annotation-inference-en.svg
 :name: fig-en-overview
@@ -14,10 +14,10 @@
 
 | Dimension | Core Specification |
 | :--- | :--- |
-| **Species & Tissues** | Human (*Homo sapiens*) across 15 organ systems and 57 `UBERON` anatomical tissues (auto-extracts human cells from `PDX` human–mouse chimeras; see [Background & Scope](chapters/01_motivation.md)). |
+| **Species & Tissues** | Human (*Homo sapiens*) across 15 organ systems and 57 `UBERON` anatomical tissues (auto-extracts human cells from `PDX` human–mouse chimeras; see [Background, Motivation & Scope](chapters/01_motivation.md)). |
 | **Modalities & Assays** | scRNA-seq and snRNA-seq (including pure RNA matrices extracted from `10x Multiome` / `CITE-seq`) across 25 chemistries in 5 platform families. |
 | **Input** | Single `.h5ad` (`>= 50` cells) containing untransformed non-negative integer counts and human HGNC symbols or Ensembl IDs—no prior normalization or clustering required. |
-| **Output** | Lossless `annotated.h5ad` retaining 100% of raw counts and cells (adding 16 standardized identity and QC columns) + `decision-tree.html` + per-cluster rationales & transitional hypotheses (see [Workflow & I/O Specification](chapters/02_components.md)). |
+| **Output** | Lossless `annotated.h5ad` retaining 100% of raw counts and cells (adding 16 standardized identity and QC columns) + `decision-tree.html` + verbatim per-cluster rationales & transitional hypotheses (see [Workflow & I/O Specification](chapters/02_components.md)). |
 
 ## Quick Navigation
 
@@ -28,21 +28,21 @@
 :link: chapters/03_installation
 :link-type: doc
 
-Install isolated Python/R environments and pretrained weights with one script (auto-detects GPU or CPU) and run a 2-minute quickstart.
+Install isolated Python/R environments and pretrained weights with one script, with verbatim clean-room terminal logs.
 :::
 
 :::{grid-item-card} 2. Batch CLI & Interactive TUI
 :link: chapters/04b_interactive_cli
 :link-type: doc
 
-Run unattended batch jobs via `scverity annotate` or chat directly with agents inside the split-pane terminal interface `scVerity TUI`.
+Inspect real PTY-captured `scVerity TUI` split-pane screens, natural-language metadata overrides, Q&A, and open hypotheses.
 :::
 
-:::{grid-item-card} 3. Three End-to-End Case Tutorials
+:::{grid-item-card} 3. Three End-to-End Case Tutorials (Verbatim Records)
 :link: chapters/04_case1_baron_islets
 :link-type: doc
 
-Reproduce real runs on pancreatic islets (ultra-rare recall), articular meniscus (dissociation stress), and adult heart (high mitochondrial load).
+Reproduce real runs on pancreatic islets, articular meniscus, and adult heart with unmodified `study.json`, cluster JSON, hypotheses, and trajectories.
 :::
 
 :::{grid-item-card} 4. Scanpy Handoff & 9-Dataset Benchmark

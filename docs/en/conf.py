@@ -24,6 +24,13 @@ myst_enable_extensions = [
     "attrs_inline",
 ]
 myst_heading_anchors = 3
+myst_dmath_double_inline = True
+
+# Self-hosted offline TeX -> inline SVG MathJax (zero external CDN or .woff font dependency)
+mathjax_path = "vendor/mathjax/tex-svg-full.js"
+mathjax3_config = {
+    "svg": {"fontCache": "local"},
+}
 
 nb_execution_mode = "off"
 nb_merge_streams = True

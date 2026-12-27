@@ -57,10 +57,20 @@ Starting one native Provider export
 }
 ```
 
-`runs/baron/intake/intake-receipt.json` (`llm_review`):
+`runs/baron/intake/intake-receipt.json` (`agent_standardization`):
 
 ```json
-
+{
+  "status": "applied",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_seconds": 2.704,
+  "applied_changes": [
+    "platform->unspecified"
+  ],
+  "organ_reason": "Parenchymal co-expression anchors INS, GCG, SST, PPY, PRSS1, CPA1 detected in 84.4% of cells — canonical pancreatic islet (INS/GCG/SST/PPY) and exocrine acinar (PRSS1/CPA1/CTRB1/CTRB2/CELA3A/PLA2G1B/CLPS/REG1A) transcripts dominate top expr",
+  "platform_reason": "No assay/chemistry metadata (uns_scalars empty), no ERCC spike-in signal, barcodes are anonymized Bar-on style 'human1_lib1.final_cell_0001' identifiers rather than 10x GEM barcode grammar; only a single 'panel' level ('Released gene panel'",
+  "columns_reason": "donor (4 levels: human1-human4) matches subjects; sample (4 levels, same labels, one per donor) is the biological specimen/biopsy; author_batch (12 levels, nested finer-in-coarser within sample and donor, values like human3_lib1) is a techn"
+}
 ```
 :::
 
@@ -92,6 +102,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ```{figure} ../_static/figures/case1_baron_inrun.png
 :name: fig-en-baron-inrun
+:alt: Baron adult islets Stage 1 prior UMAP, Stage 3 final UMAP, and lineage/rare marker dotplot
 :width: 100%
 :align: center
 
@@ -2018,6 +2029,7 @@ scverity score --analysis runs/baron/analysis \
 
 ```{figure} ../_static/figures/case1_baron_eval.png
 :name: fig-en-baron-eval
+:alt: Baron adult islets three-stage Directional ACC, Macro-F1, and per-cell-type F1 progression
 :width: 100%
 :align: center
 

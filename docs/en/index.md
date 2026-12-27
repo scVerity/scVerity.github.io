@@ -4,6 +4,7 @@
 
 ```{figure} _static/figures/annotation-inference-en.svg
 :name: fig-en-overview
+:alt: scVerity three-stage closed-loop cell identity inference overview
 :width: 92%
 :align: center
 

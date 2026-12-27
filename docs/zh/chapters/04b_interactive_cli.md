@@ -59,18 +59,19 @@ scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad
 ```text
  scVerity TUI · 交互式单细胞分析对话框  |  工作目录: bonemarrow-interactive  |  Ctrl+B 切换看板 · PgUp/PgDn 翻页 · /finish 完成
  ● Intake Agent                                                                     │scVerity TUI · 等待确认元数据 (Waiting for you)
-   ============================================================================     │──────────────────────────────────────────────────────
-   [scVerity · Checkpoint 1] 实验元数据与计数矩阵确认                               │Agents
-   ============================================================================     │  Agent 1 · Intake: Waiting for you
-     数据集标识 (dataset_id) : quickstart_cohort_b_ensembl                          │  Agent 2 · Analyst: Idle
-     矩阵规模 & 计数层: 420 cells × 6,000 features  [counts=X]                      │  Agent 3 · Decision: Idle
-     悬液类型 (suspension)   : scRNA-seq                                            │  Agent 4 · Reviewer: Idle
-     物种 (species)          : human                                                │──────────────────────────────────────────────────────
-     组织/器官 (tissue): bone marrow  (hematopoietic bone marrow)                   │Task queue (done 1 · active 0 · queued 0)
-     测序平台 (platform)     : unspecified single-cell RNA-seq  [single-cell RNA co │  ✓ #ff9545 stage0:inspect_h5ad
-   unts]                                                                            │──────────────────────────────────────────────────────
-     生理/疾病状态(condition): unspecified                                          │Stage findings (1)
-     发育阶段 & 制备         : unspecified | precalled single-cell RNA sequencing s │  [29c356] intake: Stage 0 proposal ready: tissue=bon…
+   已根据你的说明更新元数据（{'tissue': 'bone marrow', 'platform': "10x 3' v3", 'ch │──────────────────────────────────────────────────────
+   emistry': "10x 3' v3", 'donor': 'subject_no'}）：                                │Agents
+   ============================================================================     │  Agent 1 · Intake: Done
+   [scVerity · Checkpoint 1] 实验元数据与计数矩阵确认                               │  Agent 2 · Analyst: Idle
+   ============================================================================     │  Agent 3 · Decision: Idle
+     数据集标识 (dataset_id) : quickstart_cohort_b_ensembl                          │  Agent 4 · Reviewer: Idle
+     矩阵规模 & 计数层       : 420 cells × 6,000 features  [counts=X]               │──────────────────────────────────────────────────────
+     悬液类型 (suspension)   : scRNA-seq                                            │Task queue (done 1 · active 0 · queued 0)
+     物种 (species)          : human                                                │  ✓ #ff9545 stage0:inspect_h5ad
+     组织/器官 (tissue)      : bone marrow  (hematopoietic bone marrow)             │──────────────────────────────────────────────────────
+     测序平台 (platform)     : 10x 3' v3  [10x 3' v3]                               │Stage findings (2)
+     生理/疾病状态(condition): unspecified                                          │  [29c356] intake: Stage 0 proposal ready: tissue=bon…
+     发育阶段 & 制备         : unspecified | precalled single-cell RNA sequencing s │  [3b381b] user: Updated Stage 0 metadata overrides: …
    uspension                                                                        │
      基因符号轴 (gene_column): var_names (__index__)                                │
      实验设计列映射 (columns): donor(供者)=subject_no, sample(样本)=None, capture(  │
@@ -83,9 +84,7 @@ scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad
    为 donor"）；                                                                    │
                `/obs` 查看全部样本列，`/quit` 保存当前进度退出。                    │
    ============================================================================     │
-   请直接在下方对话框回复：                                                         │
-     • 直接按 Enter（或输入“确认 / 开始”）启动三阶段单细胞注释；                    │
-     • 或直接用自然语言修改元信息（例如：“这是成人心脏 10x 单细胞数据，供者列用 don │
+   确认无误请直接按 Enter（或输入“确认”）开始分析。                                 │
 ┌─ Agent 对话框 (输入自然语言或指令，Enter 发送) ────────────────────────────────────────────────────────────────────────────────────────┐
 ```
 :::

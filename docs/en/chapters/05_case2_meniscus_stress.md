@@ -57,10 +57,20 @@ analysis 1 boundaries
 }
 ```
 
-`runs/meniscus/intake/intake-receipt.json` (`llm_review`):
+`runs/meniscus/intake/intake-receipt.json` (`agent_standardization`):
 
 ```json
-
+{
+  "status": "applied",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_seconds": 3.203,
+  "applied_changes": [
+    "platform->unspecified"
+  ],
+  "organ_reason": "Parenchymal co-expression anchors COL2A1, ACAN, COMP, PRG4, CHAD, FMOD (chondrocyte/cartilage matrix) in 46% of cells plus dominant fibroblast matrix transcripts COL1A1/COL1A2/COL3A1, DCN, LUM, FN1, SPARC, COMP, MGP — unambiguous articular ",
+  "platform_reason": "Barcodes are generic anonymized IDs (r000000...), uns_scalars empty, no assay/chemistry column, and 13 MT genes with raw integer counts does not allow discriminating among droplet chemistries; no ERCC/chemistry metadata present.",
+  "columns_reason": "donor_id (8 levels) is the biological subject and sample_id (12 levels) is the specimen nested within donor (finer sample_id in coarser donor_id); no physical capture/run column, no panel chemistry column, no separate author batch column, a"
+}
 ```
 :::
 
@@ -90,6 +100,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ```{figure} ../_static/figures/case2_meniscus_inrun.png
 :name: fig-en-meniscus-inrun
+:alt: Articular meniscus Stage 1 prior UMAP, Stage 3 final UMAP, and stress-resilient matrix dotplot
 :width: 100%
 :align: center
 
@@ -1753,6 +1764,7 @@ scverity score --analysis runs/meniscus/analysis \
 
 ```{figure} ../_static/figures/case2_meniscus_eval.png
 :name: fig-en-meniscus-eval
+:alt: Articular meniscus three-stage Directional ACC, Macro-F1, and per-cell-type F1 progression
 :width: 100%
 :align: center
 

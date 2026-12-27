@@ -58,10 +58,20 @@ analysis 3 boundaries
 }
 ```
 
-`runs/heart/intake/intake-receipt.json`（`llm_review` 字段原文）：
+`runs/heart/intake/intake-receipt.json`（`agent_standardization` 字段原文）：
 
 ```json
-
+{
+  "status": "applied",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_seconds": 3.511,
+  "applied_changes": [
+    "platform->multi_platform"
+  ],
+  "organ_reason": "Parenchymal co-expression anchors show 34.1% of cells co-expressing >=3 canonical cardiomyocyte genes (TNNT2, MYH7, MYBPC3, NPPA, NPPB, RYR2), and top expressed genes include cardiac/vascular markers VWF, ACTC1, MYL7, MYL6, TPM1, CAV1; a sm",
+  "platform_reason": "obs 'panel' has 2 complete levels explicitly naming chemistries: \"10x 3' v3\" and \"Smart-seq2\"; barcodes are anonymized 32-hex IDs with no single-chemistry grammar, so the cohort is a cross-platform integration (10x_3v3 + smart_seq2) -> mult",
+  "columns_reason": "obs 'donor' has 6 levels (D01-D06) representing biological subjects -> donor. 'panel' has 2 levels, 0 missing cells, and explicitly encodes assay chemistry (10x 3' v3 vs Smart-seq2) -> panel. 'author_batch' is a 2-level technical processing"
+}
 ```
 :::
 
@@ -99,6 +109,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ```{figure} ../_static/figures/case3_heart_inrun.png
 :name: fig-zh-heart-inrun
+:alt: 成人心脏 Stage 1 先验 UMAP、Stage 3 终审 19 簇 UMAP 与高线粒体心肌核基因复杂度散点图
 :width: 100%
 :align: center
 
@@ -1906,6 +1917,7 @@ scverity score --analysis runs/heart/analysis \
 
 ```{figure} ../_static/figures/case3_heart_eval.png
 :name: fig-zh-heart-eval
+:alt: 成人心脏三阶段方向准确率与逐细胞类型 F1 提升图
 :width: 100%
 :align: center
 

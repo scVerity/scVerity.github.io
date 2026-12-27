@@ -6,6 +6,7 @@
 
 ```{figure} ../_static/figures/three-stage-architecture-zh.svg
 :name: fig-zh-ch02-arch
+:alt: scVerity 三阶段闭环分析架构流程图
 :width: 96%
 :align: center
 
@@ -17,6 +18,7 @@
 
 ```{figure} ../_static/figures/tutorial_multiscale_clustering.png
 :name: fig-zh-ch02-multiscale
+:alt: 多分辨率 Leiden 聚类（12/13/15 簇）与批次过校正保护对比图
 :width: 98%
 :align: center
 

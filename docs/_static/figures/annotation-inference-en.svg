@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="500" viewBox="0 0 1340 500" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1340" height="500" viewBox="0 0 1340 500" role="img" aria-labelledby="ai-en-title ai-en-desc">
+  <title id="ai-en-title">Three-Stage Cell Identity Inference in scVerity</title>
+  <desc id="ai-en-desc">Stage 1 measures donor-replicated signals on initial clusters; Stage 2 separates core lineage from cell state; Stage 3 tests confounders, compares sibling types, and re-tests local splits or merges on raw counts.</desc>
   <defs>
     <style>
       text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#1e293b}

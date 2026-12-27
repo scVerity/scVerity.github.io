@@ -6,6 +6,7 @@
 
 ```{figure} ../_static/figures/three-stage-architecture-en.svg
 :name: fig-en-ch02-arch
+:alt: scVerity three-stage closed-loop architecture diagram
 :width: 96%
 :align: center
 
@@ -17,6 +18,7 @@
 
 ```{figure} ../_static/figures/tutorial_multiscale_clustering.png
 :name: fig-en-ch02-multiscale
+:alt: Multi-resolution Leiden clustering (12/13/15 clusters) and batch over-correction check
 :width: 98%
 :align: center
 

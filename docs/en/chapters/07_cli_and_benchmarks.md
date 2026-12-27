@@ -20,6 +20,7 @@ All methods are scored uniformly on the `Cell Ontology` (`CL`) directed acyclic 
 
 ```{figure} ../_static/figures/tutorial_nine_cohorts_baselines.png
 :name: fig-en-ch07-nine-baselines
+:alt: Joint Directional ACC and Macro-F1 benchmark across 9 human datasets and 8 methods
 :width: 100%
 :align: center
 
@@ -44,10 +45,11 @@ Joint `Directional ACC` and `Macro-F1` benchmark across 9 public human single-ce
 
 ```{figure} ../_static/figures/tutorial_three_cases_comparison.png
 :name: fig-en-ch07-three-cases
+:alt: Three-stage Directional ACC and Macro-F1 progression across the three representative case tutorials
 :width: 96%
 :align: center
 
-Joint three-stage `Directional ACC (%)` and `Macro-F1 (%)` progression across the three case tutorials (`Baron Islets`, `Articular Meniscus`, and `Adult Heart`).
+Joint three-stage `Directional ACC (%)` and `Macro-F1 (%)` progression across the three standalone case walkthrough runs in Chapters 4–6 (`Baron Islets` 8,569 cells; `Articular Meniscus` scored on the 27,953 single-lineage reference cells out of 34,962 working cells; and `Adult Heart` 25,832 cells; note `< 1 pp` LLM sampling variance relative to the unified 9-dataset benchmark sweep above).
 ```
 
 > See [Batch CLI, `scVerity TUI` & Command Reference](04b_interactive_cli.md) for CLI commands and [Three-Stage Workflow & I/O Specification](02_components.md) for the complete 16-column `annotated.h5ad` output schema.

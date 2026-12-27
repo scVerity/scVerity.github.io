@@ -20,6 +20,7 @@
 
 ```{figure} ../_static/figures/tutorial_nine_cohorts_baselines.png
 :name: fig-zh-ch07-nine-baselines
+:alt: 9 个人类公开单细胞数据集 8 种方法方向准确率与 Macro-F1 联合对比图
 :width: 100%
 :align: center
 
@@ -44,10 +45,11 @@
 
 ```{figure} ../_static/figures/tutorial_three_cases_comparison.png
 :name: fig-zh-ch07-three-cases
+:alt: 三大代表案例三阶段方向准确率与 Macro-F1 单调递进对比图
 :width: 96%
 :align: center
 
-教程三大代表案例（成人胰岛、关节半月板、成人心脏）在三阶段闭环中的方向准确率（Directional ACC）与 Macro-F1 同图单调递进。
+教程三大代表案例（第四至六章独立实跑的成人胰岛 `8,569` 细胞、关节半月板 `34,962` 输入细胞中的 `27,953` 单一谱系可评细胞、成人心脏 `25,832` 细胞）在三阶段闭环中的方向准确率（`Directional ACC`）与 `Macro-F1` 同图单调递进（上方 9 数据集总表来自统一多基线批次实跑，两次独立在线推理间存在 `< 1` 个百分点的正常采样波动）。
 ```
 
 > 命令行参数速查见[批处理、`scVerity TUI` 交互与命令速查](04b_interactive_cli.md)，导出文件与 `annotated.h5ad` 全部 16 列字段说明见[三阶段架构与输入输出规范](02_components.md)。

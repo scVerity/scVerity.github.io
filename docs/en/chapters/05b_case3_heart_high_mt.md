@@ -58,10 +58,20 @@ analysis 3 boundaries
 }
 ```
 
-`runs/heart/intake/intake-receipt.json` (`llm_review`):
+`runs/heart/intake/intake-receipt.json` (`agent_standardization`):
 
 ```json
-
+{
+  "status": "applied",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_seconds": 3.511,
+  "applied_changes": [
+    "platform->multi_platform"
+  ],
+  "organ_reason": "Parenchymal co-expression anchors show 34.1% of cells co-expressing >=3 canonical cardiomyocyte genes (TNNT2, MYH7, MYBPC3, NPPA, NPPB, RYR2), and top expressed genes include cardiac/vascular markers VWF, ACTC1, MYL7, MYL6, TPM1, CAV1; a sm",
+  "platform_reason": "obs 'panel' has 2 complete levels explicitly naming chemistries: \"10x 3' v3\" and \"Smart-seq2\"; barcodes are anonymized 32-hex IDs with no single-chemistry grammar, so the cohort is a cross-platform integration (10x_3v3 + smart_seq2) -> mult",
+  "columns_reason": "obs 'donor' has 6 levels (D01-D06) representing biological subjects -> donor. 'panel' has 2 levels, 0 missing cells, and explicitly encodes assay chemistry (10x 3' v3 vs Smart-seq2) -> panel. 'author_batch' is a 2-level technical processing"
+}
 ```
 :::
 
@@ -99,6 +109,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ```{figure} ../_static/figures/case3_heart_inrun.png
 :name: fig-en-heart-inrun
+:alt: Adult human heart Stage 1 prior UMAP, Stage 3 final 19-cluster UMAP, and high-MT nuclear complexity scatter
 :width: 100%
 :align: center
 
@@ -1906,6 +1917,7 @@ scverity score --analysis runs/heart/analysis \
 
 ```{figure} ../_static/figures/case3_heart_eval.png
 :name: fig-en-heart-eval
+:alt: Adult human heart three-stage Directional ACC, Macro-F1, and per-cell-type F1 progression
 :width: 100%
 :align: center
 

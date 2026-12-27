@@ -3,7 +3,7 @@
   <desc id="desc">常规路径先在初始分群测量差异，初判给出簇主名和成员判断。复核先查技术解释与争议成员。虚线表示局部试拆或试合时，重做相应测量与初判并复验。逐细胞判断与状态、技术疑点和未决原因分层报告。</desc>
   <defs>
     <style>
-      text {font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Droid Sans Fallback",sans-serif;fill:#14374b}
+      text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#14374b}
       .heading {font-size:36px;font-weight:700}
       .number {font-size:23px;fill:white;font-weight:600;text-anchor:middle}
       .stage {font-size:25px;fill:#19597e;font-weight:600}

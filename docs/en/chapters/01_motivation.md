@@ -8,6 +8,7 @@ Single-cell and single-nucleus transcriptomic annotation must reconcile **contin
 
 ```{figure} ../_static/figures/motivation-manifold-attributes-en.svg
 :name: fig-en-ch01-motivation
+:alt: Continuous local biological similarity and discrete ontology-constrained Cartesian basis space diagram
 :width: 96%
 :align: center
 
@@ -19,7 +20,9 @@ Continuous local biological fidelity and discrete Cartesian basis decomposition:
 In gene-expression space, terminally differentiated cells form compact high-density attractors whereas differentiating progenitors, immune activation states, and spatially zoned populations (such as mural pericyte–smooth muscle or meniscus fibrocartilage gradients) vary smoothly along continuous trajectories. To ensure that **local geometric neighborhoods faithfully reflect biological similarity**:
 
 - **Mixed-curvature product manifold metric**: `scManifold` (`scVerity`'s pretrained pan-organ human whole-transcriptome reference model) embeds sparse raw integer counts onto a Riemannian product manifold
+
   $$\mathcal{M} = \mathbb{H}_{-\kappa}^{128} \times \mathbb{S}_{\mathrm{sub}}^{255} \times \mathbb{S}_{\mathrm{id}}^{511}$$
+
   coupling Lorentz hyperbolic geodesic distance over `Cell Ontology` hierarchy cones ($\mathbb{H}_{-\kappa}^{128}$) with hyperspherical von Mises–Fisher substate ($\mathbb{S}_{\mathrm{sub}}^{255}$) and identity ($\mathbb{S}_{\mathrm{id}}^{511}$) angular kernels under molecular downsampling consistency—preserving local neighborhood anchors even for `< 0.2%` ultra-rare subsets across varying sequencing depths.
 - **Deconfounded nuclear neighborhood graph & continuum preservation**: On the query dataset, Stage 1 fits `SCTransform v2` residuals normalized by nuclear (`non-MT`) UMI depth, masks acute enzymatic dissociation stress (`FOS/JUN`), heat-shock (`HSPA1A`), ribosomal, and clonal receptor genes from distorting local distances, and applies a batch over-correction guard so rare local neighborhoods are never collapsed. Where clean singlets genuinely co-express adjacent sibling programs without a discrete jump, Stage 3 preserves them as a `transitional_continuum` anchored to their shared `Cell Ontology` parent rather than fabricating an artificial cut.
 

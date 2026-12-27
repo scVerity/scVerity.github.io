@@ -57,10 +57,20 @@ analysis 1 boundaries
 }
 ```
 
-`runs/meniscus/intake/intake-receipt.json`（`llm_review` 字段原文）：
+`runs/meniscus/intake/intake-receipt.json`（`agent_standardization` 字段原文）：
 
 ```json
-
+{
+  "status": "applied",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_seconds": 3.203,
+  "applied_changes": [
+    "platform->unspecified"
+  ],
+  "organ_reason": "Parenchymal co-expression anchors COL2A1, ACAN, COMP, PRG4, CHAD, FMOD (chondrocyte/cartilage matrix) in 46% of cells plus dominant fibroblast matrix transcripts COL1A1/COL1A2/COL3A1, DCN, LUM, FN1, SPARC, COMP, MGP — unambiguous articular ",
+  "platform_reason": "Barcodes are generic anonymized IDs (r000000...), uns_scalars empty, no assay/chemistry column, and 13 MT genes with raw integer counts does not allow discriminating among droplet chemistries; no ERCC/chemistry metadata present.",
+  "columns_reason": "donor_id (8 levels) is the biological subject and sample_id (12 levels) is the specimen nested within donor (finer sample_id in coarser donor_id); no physical capture/run column, no panel chemistry column, no separate author batch column, a"
+}
 ```
 :::
 
@@ -90,6 +100,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ```{figure} ../_static/figures/case2_meniscus_inrun.png
 :name: fig-zh-meniscus-inrun
+:alt: 关节半月板 Stage 1 先验 UMAP、Stage 3 终审拆簇 UMAP 与应激下基质基因点图
 :width: 100%
 :align: center
 
@@ -1753,6 +1764,7 @@ scverity score --analysis runs/meniscus/analysis \
 
 ```{figure} ../_static/figures/case2_meniscus_eval.png
 :name: fig-zh-meniscus-eval
+:alt: 关节半月板三阶段方向准确率与逐细胞类型 F1 提升图
 :width: 100%
 :align: center
 

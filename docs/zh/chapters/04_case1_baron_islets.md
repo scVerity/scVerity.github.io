@@ -57,10 +57,20 @@ Starting one native Provider export
 }
 ```
 
-`runs/baron/intake/intake-receipt.json`（`llm_review` 字段原文）：
+`runs/baron/intake/intake-receipt.json`（`agent_standardization` 字段原文）：
 
 ```json
-
+{
+  "status": "applied",
+  "model": "DeepSeek-V4.1-Flash",
+  "elapsed_seconds": 2.704,
+  "applied_changes": [
+    "platform->unspecified"
+  ],
+  "organ_reason": "Parenchymal co-expression anchors INS, GCG, SST, PPY, PRSS1, CPA1 detected in 84.4% of cells — canonical pancreatic islet (INS/GCG/SST/PPY) and exocrine acinar (PRSS1/CPA1/CTRB1/CTRB2/CELA3A/PLA2G1B/CLPS/REG1A) transcripts dominate top expr",
+  "platform_reason": "No assay/chemistry metadata (uns_scalars empty), no ERCC spike-in signal, barcodes are anonymized Bar-on style 'human1_lib1.final_cell_0001' identifiers rather than 10x GEM barcode grammar; only a single 'panel' level ('Released gene panel'",
+  "columns_reason": "donor (4 levels: human1-human4) matches subjects; sample (4 levels, same labels, one per donor) is the biological specimen/biopsy; author_batch (12 levels, nested finer-in-coarser within sample and donor, values like human3_lib1) is a techn"
+}
 ```
 :::
 
@@ -92,6 +102,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ```{figure} ../_static/figures/case1_baron_inrun.png
 :name: fig-zh-baron-inrun
+:alt: Baron 成人胰岛 Stage 1 先验 UMAP、Stage 3 终审 UMAP 与稀有细胞标志基因点图
 :width: 100%
 :align: center
 
@@ -2020,6 +2031,7 @@ scverity score --analysis runs/baron/analysis \
 
 ```{figure} ../_static/figures/case1_baron_eval.png
 :name: fig-zh-baron-eval
+:alt: Baron 成人胰岛三阶段方向准确率与逐细胞类型 F1 提升图
 :width: 100%
 :align: center
 

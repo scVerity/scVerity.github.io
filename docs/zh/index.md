@@ -4,6 +4,7 @@
 
 ```{figure} _static/figures/annotation-inference.svg
 :name: fig-zh-overview
+:alt: scVerity 三阶段闭环细胞身份推断总览图
 :width: 92%
 :align: center
 

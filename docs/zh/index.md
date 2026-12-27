@@ -17,8 +17,8 @@
 | :--- | :--- |
 | **物种与组织** | 人类（*Homo sapiens*）全身 15 大器官系统、57 类 `UBERON` 解剖组织（支持 `PDX` 人鼠嵌合样本自动提取纯人源细胞；详见[背景、核心动机与适用范围](chapters/01_motivation.md)）。 |
 | **模态与平台** | scRNA-seq 与 snRNA-seq（含 `10x Multiome` / `CITE-seq` 纯 RNA 矩阵），兼容液滴、微孔、组合索引与 `Smart-seq2/3` 等 5 大类 25 种平台。 |
-| **输入文件** | 单个 `.h5ad`（`>= 50` 细胞），含未经 `log1p` 缩放的原始非负整数计数与人类 HGNC 基因符号或 Ensembl ID，无需预做归一化或聚类。 |
-| **输出结果** | 100% 保留原始计数与全部细胞的 `annotated.h5ad`（新增 16 列标准注释与质控字段）+ `decision-tree.html` 网页报告 + 逐簇原始判断依据与过渡态假设（详见[架构与输入输出规范](chapters/02_components.md)）。 |
+| **输入文件** | 单个 `.h5ad`（不少于 50 个细胞），含未经 `log1p` 缩放的原始非负整数计数与人类 HGNC 基因符号或 Ensembl ID，无需预做归一化或聚类。 |
+| **输出结果** | 100% 保留原始计数与全部细胞的 `annotated.h5ad`（新增 16 列标准注释与质控字段）+ `decision-tree.html` 交互式网页报告 + 细胞簇汇总表与连续过渡态假设（详见[架构与输入输出规范](chapters/02_components.md)）。 |
 
 ## 快速导航
 
@@ -29,21 +29,21 @@
 :link: chapters/03_installation
 :link-type: doc
 
-一条脚本自动配置 Python/R 环境与预训练模型（自动识别 GPU / CPU），附全新隔离环境真实终端输出。
+一条脚本自动配置 Python/R 环境与预训练参考模型（自动识别 GPU / CPU），两分钟跑通示例数据。
 :::
 
 :::{grid-item-card} 2. 批处理与 TUI 交互界面
 :link: chapters/04b_interactive_cli
 :link-type: doc
 
-查看真实终端捕获的 `scVerity TUI` 分屏交互看板、自然语言元数据修订、标志物问答与过渡态假设。
+查看 `scVerity TUI` 分屏交互看板、自然语言元数据修订、标志物问答与连续过渡态假设裁决。
 :::
 
-:::{grid-item-card} 3. 三个端到端实战案例（原始未删改记录）
+:::{grid-item-card} 3. 三个端到端实战案例
 :link: chapters/04_case1_baron_islets
 :link-type: doc
 
-按真实命令复现成人胰岛、关节半月板与成人心脏，完整呈现未删改的 `study.json`、三阶段判词 JSON、假设与调用轨迹。
+复现成人胰岛、关节半月板与成人心脏三大代表场景，查看终审细胞簇表、UMAP 图谱演进与连续过渡态假设。
 :::
 
 :::{grid-item-card} 4. Scanpy 下游衔接与 9 数据集评测

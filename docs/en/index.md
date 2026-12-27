@@ -8,7 +8,7 @@
 :width: 92%
 :align: center
 
-`scVerity` three-stage closed-loop workflow: Stage 1 computes cross-donor statistical summaries; Stage 2 assigns anatomy-compatible initial `Cell Ontology` terms; Stage 3 verifies technical confounders, refines subclusters, and exports lossless `annotated.h5ad` plus an interactive report.
+`scVerity` three-stage closed-loop workflow: Stage 1 summarizes cross-donor differential signals; Stage 2 assigns anatomy-compatible initial `Cell Ontology` terms; Stage 3 evaluates technical confounders, refines subclusters, and exports lossless `annotated.h5ad` plus an interactive report.
 ```
 
 ## At a Glance
@@ -17,8 +17,8 @@
 | :--- | :--- |
 | **Species & Tissues** | Human (*Homo sapiens*) across 15 organ systems and 57 `UBERON` anatomical tissues (auto-extracts human cells from `PDX` human–mouse chimeras; see [Background, Motivation & Scope](chapters/01_motivation.md)). |
 | **Modalities & Assays** | scRNA-seq and snRNA-seq (including pure RNA matrices extracted from `10x Multiome` / `CITE-seq`) across 25 chemistries in 5 platform families. |
-| **Input** | Single `.h5ad` (`>= 50` cells) containing untransformed non-negative integer counts and human HGNC symbols or Ensembl IDs—no prior normalization or clustering required. |
-| **Output** | Lossless `annotated.h5ad` retaining 100% of raw counts and cells (adding 16 standardized identity and QC columns) + `decision-tree.html` + verbatim per-cluster rationales & transitional hypotheses (see [Workflow & I/O Specification](chapters/02_components.md)). |
+| **Input** | Single `.h5ad` (at least 50 cells) containing untransformed non-negative integer counts and human HGNC symbols or Ensembl IDs—no prior normalization or clustering required. |
+| **Output** | Lossless `annotated.h5ad` retaining 100% of raw counts and cells (adding 16 standardized identity and QC columns) + `decision-tree.html` + cluster summary tables & open transitional hypotheses (see [Workflow & I/O Specification](chapters/02_components.md)). |
 
 ## Quick Navigation
 
@@ -29,21 +29,21 @@
 :link: chapters/03_installation
 :link-type: doc
 
-Install isolated Python/R environments and pretrained weights with one script, with verbatim clean-room terminal logs.
+Install isolated Python/R environments and pretrained reference weights with one script and annotate a sample dataset in 2 minutes.
 :::
 
 :::{grid-item-card} 2. Batch CLI & Interactive TUI
 :link: chapters/04b_interactive_cli
 :link-type: doc
 
-Inspect real PTY-captured `scVerity TUI` split-pane screens, natural-language metadata overrides, Q&A, and open hypotheses.
+Use the split-pane `scVerity TUI` terminal interface for natural-language metadata confirmation, marker Q&A, and open hypothesis adjudication.
 :::
 
-:::{grid-item-card} 3. Three End-to-End Case Tutorials (Verbatim Records)
+:::{grid-item-card} 3. Three End-to-End Case Tutorials
 :link: chapters/04_case1_baron_islets
 :link-type: doc
 
-Reproduce real runs on pancreatic islets, articular meniscus, and adult heart with unmodified `study.json`, cluster JSON, hypotheses, and trajectories.
+Walk through real runs on pancreatic islets, articular meniscus, and adult heart with cluster tables, UMAP/marker visualizations, and open hypotheses.
 :::
 
 :::{grid-item-card} 4. Scanpy Handoff & 9-Dataset Benchmark

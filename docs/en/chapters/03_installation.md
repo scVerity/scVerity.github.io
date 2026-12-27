@@ -1,6 +1,6 @@
 # Installation, API Setup & Quickstart
 
-Run one unified installer (`scripts/install.sh`) on Linux servers, macOS, or Windows WSL2 Ubuntu terminals to auto-detect CPU/GPU hardware (configuring multi-core CPU inference automatically when no NVIDIA GPU is present), build isolated Python 3.11 and R 4.4 environments from scratch, and download pretrained weights for `scManifold` (`scVerity`'s pan-organ human reference classifier) and `Cell Ontology`. All terminal outputs below are verbatim captures from a fresh clean-room installation.
+Run one unified installer (`scripts/install.sh`) on Linux servers, macOS, or Windows WSL2 Ubuntu terminals to auto-detect CPU/GPU hardware (configuring multi-core CPU inference automatically when no NVIDIA GPU is present), build isolated Python 3.11 and R 4.4 environments from scratch, and download pretrained reference weights and `Cell Ontology` files.
 
 :::{dropdown} Need Conda/Mamba or GitHub CLI (gh) first? Click for 4-line user-space install
 No `sudo` privileges required:
@@ -26,29 +26,14 @@ export PATH="$HOME/.local/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc to persist
 
 ## 2. Configure Your Model API Once & Verify Health
 
-All normalization, differential expression, and QC count models execute locally—**raw count matrices are never uploaded**. Save any OpenAI-compatible API endpoint once (`~/.config/scverity/llm`, `0600` permissions) and run `scverity doctor --strict`:
+All normalization, differential expression, and QC count models execute locally—**raw count matrices are never uploaded**. Save any OpenAI-compatible API endpoint once (`~/.config/scverity/llm`, `0600` permissions, e.g., DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`, OpenAI, or local `vLLM`) and run `scverity doctor --strict`:
 
 ```bash
 scverity init-config -i
 scverity doctor --strict
 ```
 
-Verbatim `scverity doctor --strict` output (`provider_v3` points to `scmanifold_full39.pt`, and `kg407` points to the curated human marker index):
-
-```text
-scVerity runtime check (data_root: /workspace/scVerity/.scverity-runtime)
-  [Python 3.11.18] OK | Provider device: CUDA
-  [R runtime]   OK (/workspace/scVerity/.scverity-runtime/environments/managed/r-runtime/bin/Rscript)
-  [External assets]
-    - cl_obo            [OK      ] /workspace/scVerity/.scverity-runtime/models/manifold/cl.obo
-    - provider_v3       [OK      ] /workspace/scVerity/.scverity-runtime/models/manifold/scmanifold_full39.pt
-    - provider_genes    [OK      ] /workspace/scVerity/.scverity-runtime/models/manifold/gene_order.tsv
-    - provider_classes  [OK      ] /workspace/scVerity/.scverity-runtime/models/manifold/class_labels.tsv
-    - kg407             [OK      ] /workspace/scVerity/.scverity-runtime/data/reference/kg-curated-407/receipt.json
-    - msigdb_hallmark   [OK      ] /workspace/scVerity/.scverity-runtime/data/reference/gene-sets/msigdb_v2026.1_h.all.v2026.1.Hs.symbols.gmt
-    - sample_h5ad       [OK      ] /workspace/scVerity/.scverity-runtime/data/sample-h5ad
-    - cohort_h5ad       [OPTIONAL] data/cohorts/
-```
+Once every runtime and reference check reports `[OK]` (exit code `0`), your installation is ready.
 
 ## 3. Run Your First Annotation in 2 Minutes
 
@@ -61,21 +46,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-Verbatim `scverity annotate` terminal output (note: the CLI emits one bilingual summary line from the local marker retrieval check alongside the 5 resolved artifact paths):
-
-```text
-Projecting precalled RNA: counts and intrinsic metadata only
-Verified 420 working cells; preparing native Provider
-Starting one native Provider export
-知识库与本次表达共同支持 2/12 个群的候选，其中 2 个群在多位供者中方向一致。候选仍需鉴别。 另有 8 个群未列候选。共同检出的细胞太少，或不同供者间的变化方向缺少一致支持。 另有 2 个群未列候选。本群或其余细胞太少，无法比较标记组合。
-/workspace/scVerity/runs/quickstart/analysis/review/review.json
-/workspace/scVerity/runs/quickstart/check/review-summary.json
-/workspace/scVerity/runs/quickstart/result.json
-/workspace/scVerity/runs/quickstart/annotated.h5ad
-/workspace/scVerity/runs/quickstart/inspection.json
-```
-
-Verbatim `scverity tui clusters --output ./runs/quickstart` output (the CLI prints the bilingual table header exactly as shown below, listing cell counts, `confirmed` vs. `unresolved` status, `Cell Ontology` IDs, and top 5 raw-count `COSG` markers):
+Terminal output from `scverity tui clusters --output ./runs/quickstart` (listing cell counts, `confirmed` vs. `unresolved` status, `Cell Ontology` IDs, and top 5 specific markers):
 
 ```text
 ========================================================================================

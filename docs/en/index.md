@@ -1,14 +1,23 @@
 # scVerity
 
-`scVerity` is a closed-loop cell-type annotation tool for human single-cell and single-nucleus RNA-seq data. Starting directly from any raw-count `.h5ad` file, it integrates the `scManifold` reference prior, cross-donor differential statistics, and non-destructive biological QC to resolve rare subtypes and complex tissues—outperforming 7 mainstream annotation tools across 897,081 cells from 9 public cohorts.
+`scVerity` is a closed-loop cell-type identification and biological QC system for **human pan-organ single-cell and single-nucleus transcriptomics (scRNA-seq / snRNA-seq)**. Starting from a cell-called `.h5ad` file with raw integer counts, it maps cells onto the standardized **`Cell Ontology` (`CL`)** hierarchy—combining the `scManifold` reference prior, cross-donor differential statistics, and four-axis non-destructive QC to separate true cell identity from ambient RNA, doublets, dissociation stress, and high mitochondrial dilution—outperforming 7 mainstream annotation tools across 897,081 cells from 9 public human cohorts.
 
 ```{figure} _static/figures/annotation-inference-en.svg
 :name: fig-en-overview
 :width: 92%
 :align: center
 
-The `scVerity` three-stage closed-loop workflow: Stage 1 computes cross-donor marker statistics and biological summaries; Stage 2 assigns initial `Cell Ontology` identities and flags contested boundaries; Stage 3 verifies technical confounders, refines subclusters, and exports `annotated.h5ad` plus an interactive HTML report.
+The `scVerity` three-stage closed-loop workflow: Stage 1 computes cross-donor marker statistics and biological summaries; Stage 2 assigns anatomy-compatible initial `Cell Ontology` identities and flags contested boundaries; Stage 3 verifies technical confounders, refines subclusters, and exports `annotated.h5ad` plus an interactive HTML report.
 ```
+
+## Scope, Input & Output at a Glance
+
+| Dimension | Bioinformatics Specification |
+| :--- | :--- |
+| **Species & Tissues** | **Human (*Homo sapiens*) across 15 organ systems (57 UBERON tissues)**—healthy homeostasis, fetal/pediatric development, tumor/inflammatory clinical cohorts, and organoids (auto-extracts human cells from human–mouse `PDX` samples; resolves both `202` reference-covered `CL` terms and uncovered tissue-specific lineages). |
+| **Modalities & Platforms** | **scRNA-seq** and **snRNA-seq** (including auto-extracted RNA GEX from `10x Multiome` / `CITE-seq`); supports **25 platforms across 5 chemistry families** (droplet, microwell, combinatorial split-pool, plate full-length `Smart-seq2/3`, and multi-platform cohorts). |
+| **Input** | One cell-called `.h5ad` (`>= 50` single cells, transcriptome-wide gene axis) with **untransformed non-negative integer UMI / read counts** (`X`, `raw.X`, or `layers/*`) and human **HGNC symbols or Ensembl IDs (`ENSG...`)**, plus optional donor, sample, capture, panel, and batch columns. |
+| **Output** | **Lossless `annotated.h5ad` retaining raw counts and 100% of input cells** (appending 16 `adata.obs` columns—`Cell Ontology` IDs/labels, multi-scale Leiden clusters, `3-MAD`/`DecontX`/`scDblFinder` QC metrics, `confirmed`/`unresolved` status—plus `uns["scverity_export"]`) + **interactive `decision-tree.html`** + **per-cluster rationales & transitional hypotheses**. |
 
 ## Getting Started
 
@@ -48,7 +57,7 @@ Load `annotated.h5ad` in `Scanpy` for cell filtering and donor pseudobulk aggreg
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: Overview
+:caption: Background, Scope & I/O
 
 chapters/01_motivation
 chapters/02_components

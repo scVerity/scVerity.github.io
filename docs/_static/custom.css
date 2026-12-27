@@ -40,3 +40,17 @@ a.scv-lang-btn:hover {
   color: var(--pst-color-primary, #1e4e79) !important;
   border-color: var(--pst-color-primary, #1e4e79);
 }
+
+.scv-math-inline {
+  display: inline-block;
+  margin: 0 0.08em;
+  line-height: 1;
+}
+
+.scv-math-block {
+  margin: 1.15rem 0;
+  padding: 0.25rem 0;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

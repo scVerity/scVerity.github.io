@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "_ext"))
+
 project = "scVerity"
 copyright = "2026, scVerity Contributors"
 author = "scVerity Contributors"
@@ -12,7 +17,7 @@ extensions = [
     "sphinx_design",
     "sphinx_copybutton",
     "sphinx_tabs.tabs",
-    "sphinx.ext.mathjax",
+    "static_math_svg",
 ]
 
 myst_enable_extensions = [
@@ -25,12 +30,9 @@ myst_enable_extensions = [
 ]
 myst_heading_anchors = 3
 myst_dmath_double_inline = True
+myst_update_mathjax = False
+html_math_renderer = "static_math_svg"
 
-# Self-hosted offline TeX -> inline SVG MathJax (zero external CDN or .woff font dependency)
-mathjax_path = "vendor/mathjax/tex-svg-full.js"
-mathjax3_config = {
-    "svg": {"fontCache": "local"},
-}
 
 nb_execution_mode = "off"
 nb_merge_streams = True

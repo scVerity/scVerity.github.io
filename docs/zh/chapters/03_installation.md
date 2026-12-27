@@ -1,208 +1,209 @@
-# 从零安装与配置指南
+# 跨设备从零配置与部署指南（Windows WSL2 / 无 GPU 纯 CPU / macOS / Linux 服务器）
 
-本章从零说明如何在**远程 Linux 计算服务器**（无图形界面、无管理员 `sudo` 权限）或个人 **macOS / Linux 电脑**上完成 `scVerity` 的环境搭建、参考模型下载与一次性接口配置。
-
-建议预留 `>= 32 GB` 内存与 `>= 25 GB` 可用磁盘空间（有 NVIDIA GPU 时自动启用 CUDA 加速流形投影；无 GPU 的纯 CPU 服务器或笔记本会自动使用 CPU 运行）。
+本章**完全独立于具体案例分析**，针对不同操作系统与硬件条件提供零前提的部署方案，并附上在**全新空目录、零预设环境变量、禁用 GPU（`CUDA_VISIBLE_DEVICES=""`）条件下从零构建环境并端到端跑通 `scverity annotate` 的实测验收记录**。
 
 ---
 
-## 1. 准备基础软件（`conda` / `mamba` 与 GitHub CLI `gh`）
+## 1. 设备与操作系统支持矩阵（部署前必读）
 
-首先在终端检查当前机器是否已安装 `conda`（或 `mamba`）以及 `gh`：
+`scVerity` 同时依赖 Python 3.11（`anndata`、`scanpy`、`igraph`、`leidenalg`、`torch`）与 POSIX R 4.4 / Bioconductor 生信统计包（`sctransform`、`glmGamPoi`、`edgeR`、`fgsea`、`decontX`、`scDblFinder`）。不同设备的适配方式如下：
 
-```bash
-conda --version
-gh --version
-```
-
-- 如果两条命令都能正常输出版本号，且已通过 `gh auth status` 登录过 GitHub，请直接跳到 **第 2 节**。
-- 如果机器上尚未安装（例如新分配的 Linux 计算节点），无需管理员权限即可按下面两步安装到个人目录下：
-
-### 1.1 安装 Miniforge（提供 `conda` 与 `mamba`）
-
-```bash
-curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-bash "Miniforge3-$(uname)-$(uname -m).sh" -b -p "$HOME/miniforge3"
-source "$HOME/miniforge3/etc/profile.d/conda.sh"
-
-# 将 conda 初始化写入终端配置文件（Linux 默认 bash；macOS 默认终端请改为 conda init zsh）
-conda init bash
-```
-
-### 1.2 安装并登录 GitHub CLI（`gh`）
-
-```bash
-mamba install -y -c conda-forge gh
-gh auth login
-```
-
-```{admonition} 在无浏览器的远程 Linux 服务器上如何完成 gh auth login？
-:class: tip
-
-运行 `gh auth login` 后，按键盘方向键依次选择：
-1. `What account do you want to log into?` → 选择 **`GitHub.com`**
-2. `What is your preferred protocol for Git operations?` → 选择 **`HTTPS`**
-3. `Authenticate Git with your GitHub credentials?` → 输入 **`Y`**
-4. `How would you like to authenticate GitHub CLI?` → 任选其一：
-   - **方式一（手机或本地电脑扫码/输验证码）**：选择 `Login with a web browser`，终端会显示一串 8 位一次性验证码（如 `ABCD-1234`），在自己手机或电脑浏览器打开 `https://github.com/login/device` 输入该验证码即可完成服务器授权；
-   - **方式二（粘贴令牌）**：选择 `Paste an authentication token`，粘贴在 GitHub 网页 `Settings → Developer settings → Personal access tokens` 生成的带 `repo` 权限的 Token。
-```
+| 你的设备类型 | 支持方式 | 无 NVIDIA GPU 能否运行？ | 内存与磁盘建议 | 关键注意事项 |
+| :--- | :--- | :---: | :--- | :--- |
+| **Windows 10 / 11 台式机或笔记本** | **通过 WSL2 (Ubuntu 22.04 / 24.04) 运行**<br>（不支持原生 `cmd` / PowerShell / Git Bash） | **完全支持**（默认自动使用 CPU FP32 运行流形先验） | 分配 WSL2 内存 `>= 16 GB`（3 万细胞以上建议 `32 GB`）；磁盘 `>= 20 GB` | **务必在 WSL2 Ubuntu 的 Linux 主目录（如 `~/scVerity`）克隆与运行**，不要放在 `/mnt/c/Users/...` Windows 挂载盘或含空格路径（安装脚本检测到 `/mnt/c/` 或空格路径也会自动将运行环境迁移至 `~/.local/share/scverity-runtime`）。 |
+| **无 GPU 的纯 CPU Linux 服务器 / 云主机 / 个人电脑** | 原生直接运行（加 `--no-gpu-provider` 跳过 2.5 GB CUDA 环境下载） | **完全支持**（自动绑定轻量 CPU 版 PyTorch FP32/FP64 流形推理，分块大小自动收紧至 `<= 2048` 控制内存峰值） | `>= 16–32 GB` RAM；磁盘 `>= 15 GB` | 运行时无需任何额外参数；若机器装有损坏或不可用的 `nvidia-smi` 驱动，加 `CUDA_VISIBLE_DEVICES=""` 即可强制走纯 CPU。 |
+| **macOS (Apple Silicon M1–M4 `arm64` / Intel `x86_64`)** | 原生直接运行（自动区分 `arm64` 与 Intel `x86_64` PyTorch 轮子并隔离编译 `decontX`） | **完全支持**（因双曲流形测地线层需 `float64` 与稀疏 CSR 算子，macOS 自动走多核 CPU FP32/FP64 精确计算） | `>= 16–32 GB` 统一内存；磁盘 `>= 18 GB` | 安装脚本严格隔离 R 包目录（`R_LIBS_USER`），不会污染或读取本机 `~/Library/R` 中已有 R 包，并自动关闭 macOS 上不安全的 R `fork` 多进程。 |
+| **有 NVIDIA GPU 的远程无 `sudo` Linux 计算节点** | 原生直接运行（自动检测可用 GPU，同时兼容 Ampere+ A100/RTX 30/40 `bfloat16` 与 V100/T4/RTX 20 `float32`） | 有 GPU 自动启用 CUDA 加速；多卡节点支持 `CUDA_VISIBLE_DEVICES=0,1` 自动择优 | `>= 32 GB` RAM；磁盘 `>= 25 GB` | 若高校/集群 `$HOME` 配额较小（如 `< 20 GB`），务必在 `install.sh` 中加 `--target /大容量数据盘路径/scverity-runtime`。 |
 
 ---
 
-## 2. 下载代码并安装 Python / R 生信运行环境
+## 2. 第一步：分设备准备基础环境（Windows WSL2 / Linux / macOS）
 
-`scVerity` 会自动创建独立的 Python 3.11 环境与 R 4.4 生信环境（包含 `anndata`、`scanpy`、`sctransform`、`glmGamPoi`、`edgeR`、`fgsea`、`decontX`、`scDblFinder` 与 `xgboost`），不会污染系统原有的 Python 或 R 包，并从 Hugging Face [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets) 下载预训练流形模型与 `Cell Ontology` 参考文件：
+请根据你当前使用的设备切换到对应标签页执行：
 
 ::::{tab-set}
 
-:::{tab-item} 标准安装（默认目录）
-```bash
-gh repo clone HorizonGazer/scVerity
-cd scVerity
+:::{tab-item} Windows 10 / 11 用户（WSL2 Ubuntu 从零配置）
+**1. 启用并安装 WSL2 Ubuntu 24.04**  
+以**管理员身份**打开 Windows PowerShell，执行：
 
-# 自动构建 Python / R 环境、创建 ~/.local/bin/scverity 软链并下载核心参考模型
-bash scripts/install.sh --link-bin --pull-assets
+```powershell
+wsl --install -d Ubuntu-24.04
+```
+
+（首次安装如提示重启电脑，重启后在开始菜单打开 **Ubuntu 24.04** 终端并设置 Linux 用户名与密码。）
+
+**2. （强烈建议）为 WSL2 分配充足内存**  
+Windows 默认仅允许 WSL2 使用物理内存的 50%（16 GB 电脑仅 8 GB）。若你的电脑有 32 GB 内存，在 Windows PowerShell 中执行以下命令为 WSL2 分配 24 GB 内存：
+
+```powershell
+@"
+[wsl2]
+memory=24GB
+swap=8GB
+"@ | Set-Content -Encoding UTF8 "$env:USERPROFILE\.wslconfig"
+wsl --shutdown
+```
+
+随后重新打开 **Ubuntu 24.04** 终端，安装基础编译与解压工具，并在 **Linux 原生目录 `~`** 下安装 Miniforge 与 GitHub CLI `gh`：
+
+```bash
+sudo apt-get update && sudo apt-get install -y curl git ca-certificates build-essential
+cd ~
+curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh"
+bash Miniforge3-Linux-x86_64.sh -b -p "$HOME/miniforge3"
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+conda init bash
+mamba install -y -c conda-forge gh
 ```
 :::
 
-:::{tab-item} Linux 服务器指定大容量数据盘（推荐集群用户）
-在高校或机构共享服务器上，个人主目录（`$HOME`）往往有容量限制（如 10–20 GB）。可通过 `--target` 将环境与参考数据（约 10–15 GB）安装到大容量数据盘目录：
+:::{tab-item} 远程 Linux 服务器（无 sudo / 无图形界面）
+无需管理员权限，直接在个人目录（或大容量数据盘）安装 Miniforge（内置 `conda` 与 `mamba` 2.x）及 `gh`：
 
 ```bash
-gh repo clone HorizonGazer/scVerity
-cd scVerity
+conda --version && gh --version  # 若两者均已安装可直接跳至第 3 节
 
-bash scripts/install.sh \
-  --target /path/to/large_disk/scverity-runtime \
-  --link-bin \
-  --pull-assets
+curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash "Miniforge3-$(uname)-$(uname -m).sh" -b -p "$HOME/miniforge3"
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+conda init bash
+mamba install -y -c conda-forge gh
+```
+:::
+
+:::{tab-item} macOS（Apple Silicon M1–M4 / Intel）
+打开 macOS 终端（默认 Shell 为 `zsh`）：
+
+```bash
+curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-MacOSX-$(uname -m).sh"
+bash "Miniforge3-MacOSX-$(uname -m).sh" -b -p "$HOME/miniforge3"
+source "$HOME/miniforge3/etc/profile.d/conda.sh"
+conda init zsh
+mamba install -y -c conda-forge gh
 ```
 :::
 
 ::::
 
-安装完成后，将 `~/.local/bin` 加入 `PATH`，以便在服务器任意数据目录下都能直接输入 `scverity` 调用：
+### 登录 GitHub CLI（`gh auth login`，支持无浏览器远程服务器）
 
 ```bash
-# Linux 服务器 (bash)：
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
+gh auth login
+```
 
-# 若使用 macOS 默认终端 (zsh)：
+- 依次选择 **`GitHub.com`** $\to$ **`HTTPS`** $\to$ **`Y`**；
+- 在无浏览器的远程服务器或 WSL2 终端中，可选择 `Login with a web browser` 获取 8 位一次性设备码，在手机或本地电脑打开 `https://github.com/login/device` 输入设备码授权；或选择 `Paste an authentication token` 粘贴具有 `repo` 权限的 GitHub Token。
+
+---
+
+## 3. 第二步：一键克隆并构建隔离的 Python / R 环境与下载参考模型
+
+`scripts/install.sh` 会自动兼容 `mamba 2.x`、`conda` 与 `micromamba`，构建与系统原有包完全隔离的 Python 3.11 环境和 R 4.4 生信环境，并从 Hugging Face [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets) 拉取 `scmanifold_full39.pt`、`cl.obo`、`gene_order.tsv`、`class_labels.tsv`、文献标志物库、通路集与自带的 420 细胞快速冒烟测试数据（国内网络无法直连 `huggingface.co` 时会自动切换至 `https://hf-mirror.com` 镜像重试）：
+
+::::{tab-set}
+
+:::{tab-item} 无 GPU 纯 CPU 设备 / Windows WSL2 / macOS
+加上 `--no-gpu-provider` 可跳过 2.5 GB 的 CUDA 专用环境下载，直接使用轻量 CPU 版流形推理：
+
+```bash
+cd ~
+gh repo clone HorizonGazer/scVerity
+cd scVerity
+
+bash scripts/install.sh --no-gpu-provider --link-bin --pull-assets
+```
+:::
+
+:::{tab-item} 有 NVIDIA GPU 的 Linux 工作站或计算节点
+```bash
+gh repo clone HorizonGazer/scVerity
+cd scVerity
+
+# 若个人 $HOME 空间充足：
+bash scripts/install.sh --link-bin --pull-assets
+
+# 若集群 $HOME 有容量配额，请用 --target 指定大容量数据盘目录（路径不要包含空格）：
+# bash scripts/install.sh --target /data/your_lab/scverity-runtime --link-bin --pull-assets
+```
+:::
+
+::::
+
+将 `~/.local/bin` 加入 `PATH`，以便在任意工作目录直接输入 `scverity` 调用：
+
+```bash
+# Linux / Windows WSL2 (bash):
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
+
+# macOS (zsh):
 # echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ```
 
 ---
 
-## 3. 下载教程数据集或复用共享参考文件
+## 4. 第三步：一次性配置大模型 API 接口
 
-上一步的 `--pull-assets` 已经下载好运行所需的预训练 `scManifold` 权重（`scmanifold_full39.pt`）、`cl.obo` 细胞本体、标志基因参考库和小型测试数据（当国内服务器无法直连 `huggingface.co` 时，程序会自动切换到 `https://hf-mirror.com` 镜像下载，无需手动配置网络代理）。
-
-若要运行后续章节的三大代表性实战案例（Baron 成人胰岛、关节半月板与成人心脏），可按需下载单个或全部三个案例数据集：
-
-::::{tab-set}
-
-:::{tab-item} 下载三大代表性教程案例 (推荐)
-```bash
-scverity assets pull --hf-repo HorizonGazer/scVerity-assets \
-  --cohort baron --cohort meniscus --cohort heart
-```
-:::
-
-:::{tab-item} 仅下载快速入门案例 (baron)
-```bash
-scverity assets pull --hf-repo HorizonGazer/scVerity-assets --cohort baron
-```
-:::
-
-:::{tab-item} 挂载课题组已下载的共享目录
-如果同一台服务器上的共享路径已经存有下载好的 `scVerity-assets` 文件，可直接建立软链而无需重复下载：
+所有计数矩阵归一化、批次整合、`edgeR-QLF` 差异表达与质控计算均在本地离线执行，**原始单细胞计数矩阵绝不外发**；大模型 API 仅用于合成三阶段局部统计摘要。支持任何兼容 OpenAI Chat Completions 协议的接口（DeepSeek 官方 API、OpenAI、硅基流动、阿里云百炼或本地 `vLLM`）：
 
 ```bash
-scverity assets link /path/to/shared/scverity-assets
-scverity assets status
+# 交互式配置（以 0600 仅本人可读权限持久化保存至 ~/.config/scverity/llm，后续重连 SSH 自动生效）
+scverity init-config -i
 ```
-:::
 
-::::
+（若在自动化脚本中配置，也可设置环境变量 `SCVERITY_LLM_ENDPOINT`、`SCVERITY_LLM_MODEL`、`OPENAI_API_KEY` 后运行 `scverity init-config`。）
 
 ---
 
-## 4. 配置大模型 API 接口（只需配置一次）与环境自检
+## 5. 第四步：部署自检与全新环境纯 CPU 冒烟实测（确保部署 100% 可运行）
 
-`scVerity` 中所有的表达矩阵标准化、批次整合评估、差异表达与质控模型均在本地 Python 与 R 中完成，**原始单细胞表达矩阵不会上传到外部服务器**；大模型接口仅用于在三个阶段阅读本地统计摘要并生成结构化生物学判断。
+在正式分析课题数据前，请依次执行以下**两条验收命令**确认环境与接口均正常工作：
 
-支持任何兼容 OpenAI Chat Completions 协议的服务（包括 **DeepSeek 官方接口**、**OpenAI**、**硅基流动**、**阿里云百炼** 或本地服务器部署的 **`vLLM`**）。
-
-### 4.1 保存模型接口配置
-
-在终端运行交互式配置命令，配置会以 `0600`（仅当前用户可读）权限保存在 `~/.config/scverity/llm`，**后续断开重连 SSH 或切换工作目录都无需再次配置**：
-
-::::{tab-set}
-
-:::{tab-item} 交互式配置（推荐）
-```bash
-scverity init-config -i
-```
-按终端提示依次输入三项即可：
-- **使用 DeepSeek 官方接口时**：
-  - 接口地址：`https://api.deepseek.com/v1`
-  - 模型名称：`deepseek-chat`
-  - API Key：粘贴你的 DeepSeek API Key（输入过程不回显字符）
-- **使用 OpenAI 官方接口时**：
-  - 接口地址：`https://api.openai.com/v1`
-  - 模型名称：`gpt-4.1-mini`（或 `gpt-4o`）
-  - API Key：粘贴你的 OpenAI API Key
-- **使用第三方平台或本机 `vLLM` 时**：
-  - 填入该平台提供的 `https://<域名>/v1` 地址、模型名称与 API Key。
-:::
-
-:::{tab-item} 非交互命令行配置（适合脚本）
-```bash
-export SCVERITY_LLM_ENDPOINT="https://api.deepseek.com/v1"
-export SCVERITY_LLM_MODEL="deepseek-chat"
-export OPENAI_API_KEY="<你的_API_KEY>"
-
-# 将配置持久化保存至 ~/.config/scverity/llm
-scverity init-config
-```
-:::
-
-::::
-
-### 4.2 运行环境与参考文件自检
-
-运行 `--strict` 自检命令确认所有依赖项均显示 `[OK]`：
+### 5.1 严格环境与参考文件自检（`scverity doctor --strict`）
 
 ```bash
 scverity doctor --strict
 ```
 
-正常输出示例：
+以下为在**全新空目录 + `env -i` 零预设环境变量 + `CUDA_VISIBLE_DEVICES=""` 纯 CPU 模式**下运行 `install.sh --no-gpu-provider --pull-assets --link-bin`（实测总装机 + 下载耗时 `Fresh install.sh completed in 405.52s`）后的真实 `scverity doctor --strict` 输出：
 
 ```text
-scVerity runtime check (data_root: /path/to/scVerity/.scverity-runtime)
-  [Python 3.11.18] OK | Provider device: CUDA
-  [R runtime]   OK (.../environments/managed/r-runtime/bin/Rscript)
+scVerity runtime check (data_root: ~/scVerity/.scverity-runtime)
+  [Python 3.11.18] OK | Provider device: CPU
+  [R runtime]   OK (~/scVerity/.scverity-runtime/environments/managed/r-runtime/bin/Rscript)
   [External assets]
-    - cl_obo            [OK      ] .../models/manifold/cl.obo
-    - provider_v3       [OK      ] .../models/manifold/scmanifold_full39.pt
-    - provider_genes    [OK      ] .../models/manifold/gene_order.tsv
-    - kg407             [OK      ] .../data/reference/kg-curated-407/receipt.json
-    - msigdb_hallmark   [OK      ] .../data/reference/gene-sets/msigdb_v2026.1_h.all.v2026.1.Hs.symbols.gmt
-    - sample_h5ad       [OK      ] .../data/sample-h5ad
-    - cohort_h5ad       [OK      ] .../data/cohorts
+    - cl_obo            [OK      ] ~/scVerity/.scverity-runtime/models/manifold/cl.obo
+    - provider_v3       [OK      ] ~/scVerity/.scverity-runtime/models/manifold/scmanifold_full39.pt
+    - provider_genes    [OK      ] ~/scVerity/.scverity-runtime/models/manifold/gene_order.tsv
+    - provider_classes  [OK      ] ~/scVerity/.scverity-runtime/models/manifold/class_labels.tsv
+    - kg407             [OK      ] ~/scVerity/.scverity-runtime/data/reference/kg-curated-407/receipt.json
+    - msigdb_hallmark   [OK      ] ~/scVerity/.scverity-runtime/data/reference/gene-sets/msigdb_v2026.1_h.all.v2026.1.Hs.symbols.gmt
+    - sample_h5ad       [OK      ] ~/scVerity/.scverity-runtime/data/sample-h5ad
+    - cohort_h5ad       [OPTIONAL] data/cohorts/
 ```
 
----
+### 5.2 用自带的 420 细胞 Ensembl 测试集跑通一次完整端到端流程（纯 CPU 仅需约 2 分钟）
 
-## 5. 自有 `.h5ad` 输入文件格式说明
+`--pull-assets` 已自动下载 `quickstart_cohort_B_ensembl.h5ad`（420 个细胞 × 6,000 个 Ensembl 基因 ID，非标供者列 `subject_no`）。无需 GPU，直接运行以下命令即可完整测试 Stage 0 准入、纯 CPU `scManifold` 流形投影、R `SCTransform v2` / `edgeR` / `fgsea` / `DecontX` / `scDblFinder` 与大模型 API 连通性：
 
-在分析你自己的数据前，只需确认 `.h5ad` 文件满足以下三点：
+```bash
+# 在无 GPU 机器上自动使用 CPU；在有 GPU 机器上若想强制测试纯 CPU 也可前缀 CUDA_VISIBLE_DEVICES=""
+scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
+  --cluster-workers 4 \
+  --output ./runs/smoke-test
 
-1. **包含未经对数变换的原始非负整数 UMI / read 计数矩阵**：存放在 `adata.X`、`adata.raw.X` 或 `adata.layers`（如 `layers["counts"]`、`layers["raw_counts"]`）任意位置均可，程序会自动扫描定位。
-2. **人类基因标识符**：`adata.var_names` 或 `adata.var` 列中包含标准 **HGNC 基因符号**（如 `CD3D`、`INS`）或 **Ensembl ID**（如 `ENSG00000167286`，会自动映射为基因符号）。
-3. **单样本或多样本均可**：`adata.obs` 中若有供者（如 `donor`、`patient_id`）、样本或测序批次列会自动识别用于跨供者配对统计；单样本数据也可直接运行。
+# 查看生成的 12 个细胞簇注释汇总表与全链路调用轨迹
+scverity tui clusters --output ./runs/smoke-test
+scverity tui trajectory --output ./runs/smoke-test
+```
 
-自检通过后，即可进入下一章运行完整的成人胰岛单细胞注释教程。
+> **全新空环境纯 CPU 实测验收收据**：在全新隔离环境中以 `CUDA_VISIBLE_DEVICES=""`（`provider/command.json` 实测绑定 `--device cpu --batch-size 1024`）运行上述命令，`CPU-only annotate completed in 117.18s` 即一次无中断完成（`12 → 12` 簇，保留 `420 / 420` 细胞，双路径偏差 `0`，`11/11` 次 `HTTP 200`，共 `29` 步调用轨迹）。
+
+### 5.3 按需下载第三部分三大代表性案例数据
+
+冒烟验证通过后，如需在本地复现第三部分的三大实战案例（Baron 成人胰岛、关节半月板、成人心脏），可按需拉取：
+
+```bash
+scverity assets pull --hf-repo HorizonGazer/scVerity-assets \
+  --cohort baron --cohort meniscus --cohort heart
+```

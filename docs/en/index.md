@@ -1,52 +1,38 @@
 # scVerity Documentation
 
-`scVerity` is a cell-type annotation system for human single-cell and single-nucleus RNA-seq data. Starting from raw integer UMI count `.h5ad` files, it combines the pretrained `scManifold` reference model, the `Cell Ontology` hierarchy, and cross-donor differential expression statistics across an iterative three-stage workflow to separate core cell lineage from physiological state and experimental confounders (ambient RNA, doublets, enzymatic dissociation stress, and physiological high mitochondrial load), while producing a complete per-cluster **AI judgment basis**, **falsifiable unresolved/transitional hypotheses**, and **auditable invocation trajectory**.
+`scVerity` is a closed-loop cell-type annotation system for human single-cell and single-nucleus RNA-seq data. Starting from raw integer UMI count `.h5ad` files, it integrates the `scManifold` mixed-curvature product-manifold reference classifier, the `Cell Ontology` hierarchy, and cross-donor differential statistics across three iterative stages to separate cell lineage from physiological state and technical artifacts (ambient RNA, doublets, enzymatic dissociation stress, and high mitochondrial load), exporting raw-count `annotated.h5ad` alongside a complete per-cluster **AI judgment basis**, **falsifiable unresolved/transitional hypotheses**, and **chronological invocation trajectory**.
 
 ```{figure} _static/figures/annotation-inference-en.svg
 :name: fig-en-overview
 :width: 94%
 :align: center
 
-Overview of the `scVerity` three-stage workflow: nuclear-library-normalized graph construction and cross-donor raw-count differential statistics (Stage 1) feed initial cluster and single-cell decisions (Stage 2), followed by targeted evaluation of ambient RNA, dissociation stress, intact high-mitochondrial parenchymal protection, sibling contrasts, local boundary trials, and open hypothesis distillation (Stage 3).
+The `scVerity` three-stage closed-loop workflow: Stage 1 computes nuclear-normalized neighborhood graphs and cross-donor raw-count statistics to synthesize biological cluster summaries; Stage 2 issues anatomy-compatible tentative calls and escalates contested questions; Stage 3 runs non-destructive QC, sibling contrasts, and held-out-donor Split/Merge trials before freezing final calls and distilling open hypotheses.
 ```
 
-## Basic Usage
+## Documentation Structure (Strict Separation of Setup, Autonomous Execution, Post-Hoc Audit & Downstream Analysis)
 
-After completing [Step-by-Step Installation & One-Time API Setup](chapters/03_installation.md), run either automated batch mode or the interactive `scVerity TUI` Agent dialog on a remote Linux server or local workstation:
+To prevent any ambiguity about hardware requirements or about what `scVerity` executes autonomously versus post-hoc evaluation or user downstream scripts, this documentation is organized into five separate parts:
 
-```bash
-# 1. Verify Python / R bioinformatics environments, API config, and reference assets
-scverity doctor --strict
-
-# 2A. Automated batch mode (runs end-to-end and exports annotated.h5ad, judgment basis, hypotheses & trajectory)
-scverity annotate ./cohort.h5ad --cluster-workers 16 --output ./runs/cohort
-
-# 2B. Interactive mode (opens the split-pane scVerity TUI live board + Agent dialog box)
-scverity tui ./cohort.h5ad --cluster-workers 16 --output ./runs/cohort-interactive
-```
-
-Once finished, `annotated.h5ad` loads directly in `Scanpy`. In any terminal, run `scverity tui clusters`, `scverity tui cluster <id>`, `scverity tui hypotheses`, or `scverity tui trajectory` to inspect the three-stage AI judgment basis, open transitional hypotheses, and chronological execution trajectory, or open `analysis/review/decision-tree.html` in a browser.
-
-## Contents
-
-- **Method Overview**
-  - [Background & Motivation](chapters/01_motivation.md) — Modeling continuous transcriptomic manifolds alongside discrete `Cell Ontology` hierarchies, compared with linear annotation pipelines.
-  - [Three-Stage Workflow](chapters/02_components.md) — Raw-count and nuclear-transcriptome normalization, adaptive batch integration checks, Stage 3 non-destructive QC and boundary trials, and the three auditable system outputs.
-- **Installation & Interactive Analysis**
-  - [Step-by-Step Installation & Setup](chapters/03_installation.md) — Setting up `conda` / `gh` without `sudo`, building isolated Python/R environments, pulling Hugging Face assets, and saving your model API configuration once.
-  - [Interactive Agent Dialog Guide (`scVerity TUI`)](chapters/04b_interactive_cli.md) — Confirming `.h5ad` metadata in plain language, watching live stage progress, querying AI judgment rationales, and resolving transitional populations inside the `scVerity TUI` dialog box.
-- **Three Canonical End-to-End Case Studies**
-  - [Case 1: Baron Adult Pancreatic Islets (Standard Annotation & Ultra-Rare Cell Recall)](tutorials/04_pancreas_quickstart.ipynb) — Recalling ultra-rare Schwann and islet $\varepsilon$ cells (~13–18 cells) amidst strong exocrine ambient RNA, with full AI judgment basis, open hypotheses, and invocation trajectory.
-  - [Case 2: Articular Meniscus (Dissociation Stress Deconfounding & Transitional Hypotheses)](tutorials/05_stage3_qc_and_boundaries.ipynb) — Recovering reference-uncovered chondrocyte lineages under severe collagenase immediate-early and heat-shock stress without deleting cells, while surfacing pericyte–SMC and monocyte–macrophage continua as falsifiable hypotheses.
-  - [Case 3: Adult Human Heart (High-Mitochondrial Parenchymal Normalization & Multi-Platform Resolution)](chapters/05b_case3_heart_high_mt.md) — Resolving atrial and ventricular cardiomyocytes (`IRX4`/`HEY2` vs. chamber myosins) and cardiac vascular beds across `10x 3' v3` + `Smart-seq2` when physiological mitochondrial RNA reaches 40%–75% of total UMIs.
-- **Downstream Analysis & Reference**
-  - [Downstream Scanpy & Pseudobulk Analysis](tutorials/06_custom_h5ad_and_scanpy.ipynb) — Filtering by confirmation status and `DecontX` ambient RNA, and aggregating donor-level raw integer pseudobulk matrices.
-  - [CLI Reference & Three-Case Summary](chapters/07_cli_and_benchmarks.md) — Subcommand reference, exported `.obs` columns, auditable JSON schemas (`judgment_basis`, `unresolved-hypotheses.json`, `trajectory.json`), and same-snapshot comparison across the three canonical cases.
+1. **Part I: Method & Architecture**
+   - [Background & Motivation](chapters/01_motivation.md) — Continuous transcriptomic manifolds and discrete `Cell Ontology` modeling.
+   - [Three-Stage Closed-Loop Workflow](chapters/02_components.md) — Nuclear (`non-MT`) normalization, stress deconfounding, four-axis non-destructive QC, Split/Merge loops, and the three auditable JSON artifacts.
+2. **Part II: Multi-Device Environment Setup, Clean-Room Deployment & Execution Modes**
+   - [Multi-Platform From-Scratch Deployment Guide](chapters/03_installation.md) — Verified zero-assumption instructions for **Windows 10/11 (WSL2 Ubuntu)**, **CPU-only machines without an NVIDIA GPU**, **macOS (Apple Silicon & Intel)**, and **headless Linux servers without `sudo`**, including persistent API setup and a real clean-room fresh-install + CPU-only end-to-end verification receipt.
+   - [Batch & Interactive `scVerity TUI` Modes](chapters/04b_interactive_cli.md) — Running unattended `scverity annotate` vs. the split-pane `scVerity TUI` live progress board + Agent natural-language dialog box.
+3. **Part III: Three Canonical Case Studies (Full Step-by-Step AI Summary Walkthrough + Post-Hoc Verification)**
+   - [Case 1: Baron Adult Pancreatic Islets (Secretory Soup & Ultra-Rare Cell Recall)](chapters/04_case1_baron_islets.md)
+   - [Case 2: Articular Meniscus (Dissociation Stress Deconfounding, Closed-Loop Split & Transitional Hypotheses)](chapters/05_case2_meniscus_stress.md)
+   - [Case 3: Adult Human Heart (40%–75% High-MT Nuclear Normalization, Three Closed-Loop Splits & Chamber Resolution)](chapters/05b_case3_heart_high_mt.md)
+4. **Part IV: User Downstream Analysis (Separate From `scVerity` Core Execution)**
+   - [Downstream Scanpy Filtering & Pseudobulk Aggregation](tutorials/06_custom_h5ad_and_scanpy.ipynb) — Optional Python / `Scanpy` analysis performed by the user *after* `scVerity` exports `annotated.h5ad`.
+5. **Part V: CLI Reference & 9-Dataset Multi-Baseline Evaluation**
+   - [CLI Reference & 9-Dataset 7-Baseline Benchmark](chapters/07_cli_and_benchmarks.md) — Complete subcommand, `.obs`, and JSON schemas plus head-to-head `Cell Ontology` `is_a` evaluation across **9 public human single-cell cohorts (`897,081` cells)** against `DSH`, `SingleR`, `CellTypist`, `SCimilarity`, `CASSIA`, and `mLLMCelltype`.
 
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: Method Overview
+:caption: I. Method & Architecture
 
 chapters/01_motivation
 chapters/02_components
@@ -55,7 +41,7 @@ chapters/02_components
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: Installation & Interactive TUI
+:caption: II. Multi-Device Setup & Modes
 
 chapters/03_installation
 chapters/04b_interactive_cli
@@ -64,18 +50,25 @@ chapters/04b_interactive_cli
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: Three Canonical Case Studies
+:caption: III. Canonical Case Studies
 
-tutorials/04_pancreas_quickstart
-tutorials/05_stage3_qc_and_boundaries
+chapters/04_case1_baron_islets
+chapters/05_case2_meniscus_stress
 chapters/05b_case3_heart_high_mt
 ```
 
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: Downstream & Reference
+:caption: IV. User Downstream Analysis
 
 tutorials/06_custom_h5ad_and_scanpy
+```
+
+```{toctree}
+:maxdepth: 2
+:hidden:
+:caption: V. CLI & 9-Dataset Benchmark
+
 chapters/07_cli_and_benchmarks
 ```

@@ -16,11 +16,11 @@ scverity annotate .scverity-runtime/data/cohorts/baron/input.h5ad \
 scverity tui clusters --output runs/baron
 ```
 
-`scVerity` automatically detects `human / pancreas`, the `inDrop` assay, and the 4-donor / 12-batch structure, producing the 13-cluster summary table below:
+`scVerity` automatically detects human pancreatic tissue, the `inDrop` assay, and the 4-donor / 12-batch structure, producing the 13-cluster summary table below (`Status = confirmed` indicates a verified single `Cell Ontology` lineage, as opposed to `unresolved` for transitional continua or tied competing identities; `Top COSG Markers` lists cluster-specific markers ranked on raw counts by `COSG` cosine marker specificity scoring):
 
 ```text
 ========================================================================================
-全部细胞簇演进总表 (共 13 簇)
+Final Cluster Summary Table (13 clusters)
 ----------------------------------------------------------------------------------------
 Cluster      Cells  Status      Final Identity (CL ID)                Top COSG Markers
 ----------------------------------------------------------------------------------------
@@ -41,6 +41,8 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 ```
 
 ## 2. Three-Stage Biological Walkthrough
+
+In Panel **A** below, initial clusters are colored by the Stage 1 prior from **`scManifold`** (`scVerity`'s built-in pretrained pan-organ human whole-transcriptome reference classifier that assigns initial `Cell Ontology` prior probabilities):
 
 ```{figure} ../_static/figures/case1_baron_inrun.png
 :name: fig-en-baron-inrun
@@ -73,7 +75,7 @@ Stage 3 (Final Verdict)    | pancreatic stellate cell (CL:0002410)
 
 ### Highlight 2: Overriding a Misleading Reference Prior With Cross-Donor Raw Counts (`Cluster 7`)
 
-Although `scManifold` initially labels most of cluster `7` (`259` cells) as $\alpha$ cells, Stage 1 measures `153` exclusive `PPY` barcodes versus `0` $\alpha$-only barcodes (`+59.4 pp` across 4/4 donors). Stages 2 and 3 override the prior to recover **pancreatic PP cells (`CL:0002275`)** (while `GHRL+` **islet $\varepsilon$ cells** are similarly rescued from endocrine neighbors):
+Although `scManifold` initially labels most of cluster `7` (`259` cells) as $\alpha$ cells, Stage 1 measures `153` exclusive `PPY` barcodes versus `0` $\alpha$-only barcodes (`+59.4` percentage points [`pp`] across 4/4 donors). Stages 2 and 3 override the prior to recover **pancreatic PP cells (`CL:0002275`)** (while `GHRL+` **islet $\varepsilon$ cells** are similarly rescued from endocrine neighbors):
 
 :::{dropdown} View three-stage reasoning for Cluster 7 (pancreatic PP cell)
 ```text
@@ -113,6 +115,10 @@ Stage 3 (Final Verdict)    | pancreatic acinar cell (CL:0002064)
 
 ## 3. Accuracy Against Published Reference Labels
 
+Evaluate `runs/baron` against the published reference labels along the `Cell Ontology` hierarchy using `scverity score`, which computes two primary metrics:
+- **Directional Accuracy (`Directional ACC`)**: Evaluated along the `Cell Ontology` `is_a` hierarchy—a cell prediction counts as **correct** if it matches the ground-truth `Cell Ontology` term or a valid finer `is_a` subtype descendant, whereas an overly broad ancestor term or cross-branch call counts as **incorrect**.
+- **`Macro-F1`**: The unweighted arithmetic mean of per-class F1 scores across all ground-truth `Cell Ontology` classes present in the dataset (under the same `is_a` directional hit criterion), giving ultra-rare populations equal weight alongside abundant lineages.
+
 ```bash
 scverity score --analysis runs/baron/analysis \
   --reference .scverity-runtime/data/cohorts/baron/reference.tsv \
@@ -124,10 +130,10 @@ scverity score --analysis runs/baron/analysis \
 :width: 100%
 :align: center
 
-Baron adult islets benchmark evaluation: (left) three-stage directional ACC and Macro-F1 progression; (right) per-cell-type F1 comparing Stage 1 prior (gray) vs. Stage 3 final calls (green).
+Baron adult islets benchmark evaluation: (left) joint three-stage Directional ACC and Macro-F1 progression; (right) per-cell-type F1 comparing Stage 1 prior (gray) vs. Stage 3 final calls (green).
 ```
 
-- Overall directional accuracy rises from `90.4%` to **`95.2%`**, while **Macro-F1 jumps from `68.7%` to `92.7%` (`+24.0 pp`)**;
+- Overall `Directional ACC` rises from `90.4%` to **`95.2%`**, while **`Macro-F1` jumps from `68.7%` to `92.7%` (`+24.0 pp`)**;
 - All three subsets completely missed (`0%`) by the initial prior—**PP cells (`97.1%`), Schwann cells (`96.0%`), and $\varepsilon$ cells (`84.8%`)**—are recovered with high precision.
 
 > **Next**: In [Downstream Analysis in Scanpy](../tutorials/06_custom_h5ad_and_scanpy.ipynb), we load `runs/baron/annotated.h5ad` directly to filter cells and build donor pseudobulk matrices.

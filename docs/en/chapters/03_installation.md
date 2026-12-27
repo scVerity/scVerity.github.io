@@ -1,6 +1,6 @@
 # One-Command Installation & Quickstart
 
-`scVerity` ships a unified installer (`scripts/install.sh`) for Linux servers, macOS, and Windows WSL2 Ubuntu terminals. Running a single command automatically detects your OS, CPU/GPU hardware (configuring multi-core CPU inference automatically if no NVIDIA GPU is present), builds isolated Python 3.11 and R 4.4 environments, and downloads the pretrained `scManifold` weights and `Cell Ontology` reference files.
+`scVerity` ships a unified installer (`scripts/install.sh`) for Linux servers, macOS, and Windows WSL2 Ubuntu terminals. Running a single command automatically detects your OS and CPU/GPU hardware (configuring multi-core CPU inference automatically if no NVIDIA GPU is present), builds isolated Python 3.11 and R 4.4 environments, and downloads pretrained weights for **`scManifold`** (`scVerity`'s pan-organ human whole-transcriptome reference classifier) alongside the **`Cell Ontology`** reference files.
 
 :::{dropdown} Need Conda/Mamba or GitHub CLI (gh) first? Click for 4-line user-space install
 No `sudo` privileges are required:
@@ -39,7 +39,7 @@ scverity init-config -i
 
 ## 3. Run Your First Annotation in 2 Minutes
 
-Verify the installation with `doctor --strict`, then annotate the bundled 420-cell human bone-marrow dataset (Ensembl gene IDs + custom `subject_no` donor column):
+Verify the installation with `doctor --strict`, annotate the bundled 420-cell human bone-marrow dataset (Ensembl gene IDs + custom `subject_no` donor column), and print the cluster summary table via `scverity tui clusters`:
 
 ```bash
 scverity doctor --strict
@@ -50,11 +50,11 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-You will see the resolved 12-cluster bone-marrow summary table below (alongside `./runs/quickstart/annotated.h5ad` and `analysis/review/decision-tree.html`):
+You will see the resolved 12-cluster bone-marrow summary table below—where `Status` indicates `confirmed` (verified single `Cell Ontology` lineage) vs. `unresolved` (transitional continuum or tied competing identity), and `Top COSG Markers` lists cluster-specific marker genes ranked on raw counts by `COSG` cosine marker specificity scoring (alongside `./runs/quickstart/annotated.h5ad` and `analysis/review/decision-tree.html`):
 
 ```text
 ========================================================================================
-全部细胞簇演进总表 (共 12 簇)
+Final Cluster Summary Table (12 clusters)
 ----------------------------------------------------------------------------------------
 Cluster      Cells  Status      Final Identity (CL ID)                Top COSG Markers
 ----------------------------------------------------------------------------------------

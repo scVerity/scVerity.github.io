@@ -1,6 +1,6 @@
 # 一键安装与快速上手
 
-`scVerity` 提供统一的自动安装脚本 `scripts/install.sh`：在 Linux 服务器、macOS（以及 Windows 下的 WSL2 Ubuntu 终端）中执行同一条命令，脚本就会自动识别系统架构与 GPU / CPU 环境（没有 NVIDIA GPU 也会自动配置多核 CPU 模式），创建独立的 Python 3.11 与 R 4.4 生信环境，并下载预训练流形模型与细胞本体库。
+`scVerity` 提供统一的自动安装脚本 `scripts/install.sh`：在 Linux 服务器、macOS（以及 Windows 下的 WSL2 Ubuntu 终端）中执行同一条命令，脚本就会自动识别系统架构与 GPU / CPU 环境（没有 NVIDIA GPU 也会自动配置多核 CPU 模式），创建独立的 Python 3.11 与 R 4.4 生信环境，并下载内置的人类跨器官预训练单细胞参考分类模型 **`scManifold`** 权重与 **`Cell Ontology`** 细胞本体库。
 
 :::{dropdown} 机器上尚未安装 Conda/Mamba 或 GitHub CLI (gh)？点此展开 4 行安装命令
 无需管理员 `sudo` 权限，在终端执行以下命令即可在个人目录安装 Miniforge 与 `gh` 并完成登录：
@@ -41,7 +41,7 @@ scverity init-config -i
 
 ## 3. 两分钟跑通首个示例数据
 
-先检查环境与模型文件是否就绪，再用随安装下载的 420 细胞骨髓示例数据（含 Ensembl 基因 ID 与自定义供者列 `subject_no`）跑通一次完整注释：
+先检查环境与参考文件是否就绪，再用随安装下载的 420 细胞骨髓示例数据（含 Ensembl 基因 ID 与自定义供者列 `subject_no`）跑通一次完整注释，并用终端查询接口 `scverity tui clusters` 打印结果汇总表：
 
 ```bash
 scverity doctor --strict
@@ -52,7 +52,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-终端将输出如下 12 个细胞簇的注释结果表（输出目录 `./runs/quickstart/` 中同时生成了 `annotated.h5ad` 与 `analysis/review/decision-tree.html`）：
+终端将输出如下 12 个细胞簇的注释结果表——其中 `Status` 列为终审确认状态（`confirmed` 表示多源证据确认的单一 `Cell Ontology` 身份，`unresolved` 表示连续分化过渡态或竞争身份待定群），`Top COSG Markers` 为在原始计数上按 `COSG`（余弦空间特异性标志基因算法）筛选出的各簇代表标志基因（输出目录 `./runs/quickstart/` 中同时生成了 `annotated.h5ad` 与 `analysis/review/decision-tree.html`）：
 
 ```text
 ========================================================================================

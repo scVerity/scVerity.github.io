@@ -52,12 +52,14 @@ Stage 3 resolves targeted biological questions raised in Stage 2 through closed-
    - Adjacent clusters sharing the same identity are merged when equivalent across at least 3 independent donors (`±10%` TOST equivalence, residual `AUC < 0.64`).
 4. **Falsifiable hypotheses for genuine biological continua and masked states**: cells occupying continuous developmental or mural/myeloid transitions (e.g., pericyte `RGS5/NOTCH3` $\leftrightarrow$ vascular smooth muscle `MYH11` continua, monocyte $\leftrightarrow$ macrophage continua), mitotic proliferation-masked states, or unresolved statistical ties are never forced into arbitrary narrow labels; instead they are marked `annotation_status = "unresolved"` and surfaced as structured, falsifiable hypotheses for expert review.
 
-## Three Auditable System Outputs
+## Key Output Files
 
-Alongside `annotated.h5ad` (preserving raw counts) and the standalone `decision-tree.html` report, every run produces three verbatim-verifiable JSON artifacts:
+Every run writes a clean set of output files ready for inspection and downstream analysis:
 
-| Output Artifact | Path & Terminal Inspection Command | Contents |
+| File Path | Quick Terminal Command | Purpose |
 | :--- | :--- | :--- |
-| **Three-Stage AI Judgment Basis** | `inspection.json` (`clusters[*].judgment_basis`)<br>`scverity tui cluster <id> --output <dir>` | Per-cluster trace linking Stage 1 evidence summary (primary hypothesis, competing alternatives, interpretation) $\to$ Stage 2 tentative `CL` call and rationale $\to$ Stage 3 Reviewer final rationale, quantitative marker basis, and within-cluster member adjudications. |
-| **Falsifiable Unresolved Hypotheses** | `analysis/review/unresolved-hypotheses.json`<br>`scverity tui hypotheses --output <dir>` | Structured list of continuous transitional states, proliferation-masked populations, member disputes, and provisional clusters with competing `CL` options (`H1` / `H2` / shared `parent`), supporting markers, exact cell counts, and biological questions for `scVerity TUI` adjudication. |
-| **Chronological Invocation Trajectory** | `trajectory.json`<br>`scverity tui trajectory --output <dir>` | Complete read-only execution trace joining Stage 0 intake, manifold prior inference, Stage 1–3 Python/R bioinformatic steps, `Split/Merge` trial acceptances or rollbacks, and per-request wire SHA-256 digests, `HTTP 200` counts, and prompt/completion token ledgers. |
+| `annotated.h5ad` | Load directly in `Scanpy` | Preserves raw integer counts and original metadata while adding 16 standardized cluster, `Cell Ontology`, and QC columns in `adata.obs`. |
+| `analysis/review/decision-tree.html` | Open in any web browser | Standalone interactive HTML report summarizing per-cluster markers, QC checks, and Split/Merge decisions. |
+| `inspection.json` | `scverity tui cluster <id> --output <dir>` | Stores the three-stage biological reasoning chain (Stage 1 summary $\to$ Stage 2 tentative call $\to$ Stage 3 final verdict) for every cluster. |
+| `analysis/review/unresolved-hypotheses.json` | `scverity tui hypotheses --output <dir>` | Lists transitional continua and mitotic-masked cell subsets with competing `Cell Ontology` options and supporting markers. |
+| `trajectory.json` | `scverity tui trajectory --output <dir>` | Chronological log of data intake, Python/R bioinformatic steps, Split/Merge trials, and model calls. |

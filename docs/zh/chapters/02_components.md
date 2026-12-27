@@ -52,12 +52,14 @@
    - 相邻同身份簇在 `>= 3` 名独立供者上满足 `±10%` 等效检验（残余 `AUC < 0.64`）时予以合并。
 4. **未决与连续过渡态可证伪假设蒸馏**：当单细胞处于真实生物学连续过渡态（如周细胞 `RGS5/NOTCH3` $\leftrightarrow$ 血管平滑肌 `MYH11` 壁细胞连续体、单核 $\leftrightarrow$ 巨噬分化连续体）、有丝分裂周期遮蔽态或证据平局时，系统绝不强行涂抹单一窄亚型，而是将其标记为 `annotation_status = "unresolved"` 并向专家抛出携带竞争 `CL` 假设、支持基因与覆盖细胞数的结构化可证伪假设清单。
 
-## 三项可审计核心输出
+## 运行生成的核心文件
 
-每一次运行除导出保留原始计数的 `annotated.h5ad` 与交互式 `decision-tree.html` 外，还自动生成三份 100% 真实、逐字节可核验的结构化文件：
+每次分析结束后，输出目录中会生成以下方便查阅与复用的结果文件：
 
-| 输出产物 | 文件路径与终端查看命令 | 核心内容 |
+| 文件路径 | 终端快捷查看命令 | 用途说明 |
 | :--- | :--- | :--- |
-| **三阶段 AI 判断依据** | `inspection.json`（`clusters[*].judgment_basis`）<br>`scverity tui cluster <簇号> --output <目录>` | 逐簇完整记录 Stage 1 跨供者证据摘要（主假设、竞争备选与统计解读）$\to$ Stage 2 初判结论与模型推理判词 $\to$ Stage 3 复审最终命名判词、定量指标依据与簇内单细胞成员改判明细。 |
-| **未决与过渡态竞争假设** | `analysis/review/unresolved-hypotheses.json`<br>`scverity tui hypotheses --output <目录>` | 汇总所有未决簇、单细胞身份争议、跨器官守恒连续分化过渡态与增殖周期遮蔽群的竞争 `CL` 选项（`H1` / `H2` / 共同上位谱系 `parent`）、排他标志基因、覆盖细胞数及待核实生物学问题，支持在 `scVerity TUI` 中一键专家裁决。 |
-| **全链路真实调用轨迹** | `trajectory.json`<br>`scverity tui trajectory --output <目录>` | 按时间顺序完整串联 Stage 0 准入、流形先验推理、Stage 1–3 Python/R 生信计算步骤、每次 `Split/Merge` 试改采纳或回滚记录，以及每笔大模型请求的报文 SHA-256、`HTTP 200` 状态与输入/输出 Token 精确账本。 |
+| `annotated.h5ad` | 可直接用 `Scanpy` 读取 | 保留输入文件的原始整数计数矩阵与原有元数据，在 `adata.obs` 新增分簇、细胞类型与质控指标共 16 列。 |
+| `analysis/review/decision-tree.html` | 浏览器直接双击打开 | 单文件交互式网页报告，可视化展示每个细胞簇的标志基因、质控指标与分合簇过程。 |
+| `inspection.json` | `scverity tui cluster <簇号> --output <目录>` | 记录每个细胞簇从 Stage 1 统计摘要、Stage 2 初判到 Stage 3 终审定名的完整推理依据。 |
+| `analysis/review/unresolved-hypotheses.json` | `scverity tui hypotheses --output <目录>` | 汇总处于连续分化过渡态或增殖期的细胞群及其竞争身份选项，便于研究者结合课题背景进一步取舍。 |
+| `trajectory.json` | `scverity tui trajectory --output <目录>` | 按时间顺序记录从数据读取、生信工具计算、拆簇/合簇尝试到大模型调用的完整运行步骤。 |

@@ -85,7 +85,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 Staying in the exact same **Agent Dialog Box**, you can:
 
 - **Ask bioinformatics questions in natural language**: e.g., `"Compare specific markers and mitochondrial fractions between monocyte clusters 1 and 2"` or `"Do any clusters show elevated ambient RNA or doublet scores?"`—all answers are strictly grounded in the dataset's measured statistics;
-- **Inspect single-cluster details and three-stage AI judgment basis**: type `cluster 0` for full `COSG` specificity scores, donor coverage, QC metrics, and the Stage 1 $\to$ Stage 2 $\to$ Stage 3 AI rationale chain (`judgment_basis`), or type `trajectory` to inspect the full execution trace and token ledger;
+- **Inspect single-cluster details and three-stage AI judgment basis**: type `cluster 0` for full `COSG` specificity scores, donor coverage, QC metrics, and the Stage 1 $\to$ Stage 2 $\to$ Stage 3 AI rationale chain, or type `trajectory` to inspect the full execution trace and token ledger;
 - **Adjudicate transitional or contested populations and export an updated `.h5ad`**:
   - Assign a continuous differentiation trajectory to its shared parent lineage: `resolve HYP-001 parent Continuous B-to-plasmablast transition; assign to lymphocyte of B lineage`
   - Select a competing subtype: `resolve HYP-003 H2 Consistent CD14 and VCAN enrichment across donors`

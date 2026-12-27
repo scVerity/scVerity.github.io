@@ -73,7 +73,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 5               10  confirmed   megakaryocyte (CL:0000556)            ARPC2, ATP5MC2, TAGLN2, LDHB, SRGN
 ========================================================================================
 
-[scVerity · Stage 3 Open Hypotheses] 共 3 项可证伪未决/过渡态假设 (覆盖 37 个细胞)
+[scVerity · Stage 3 Open Hypotheses] 共 3 项待确认过渡态假设 (覆盖 37 个细胞)
   * HYP-001-b_cell_plasmablast_different [transitional_continuum] clusters=4,7 cells=14
       - H1: B cell (CL:0000236) [markers: MS4A1, CD19, BANK1, CD79B]
       - H2: antibody secreting cell (CL:0000946) [markers: MZB1, JCHAIN, SDC1, XBP1]
@@ -85,7 +85,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 此时你依然停留在同一个 **Agent 对话框** 中，可以继续输入任意问题或复核意见：
 
 - **自然语言追问生信证据**：直接输入 `"比较单核细胞簇 1 和簇 2 的特异标志基因与线粒体占比差异"` 或 `"簇 0 的环境游离 RNA 和双细胞评分高吗？"`，Agent 会严格依据本数据集的实测统计量作答；
-- **查看单簇详细报告与三阶段 AI 判断依据**：输入 `cluster 0` 查看第 0 簇的完整 `COSG` 特异度评分、供者分布、质控读数及 Stage 1 $\to$ Stage 2 $\to$ Stage 3 的 AI 判词链（`judgment_basis`）；输入 `trajectory` 查看全流程生信步骤与大模型调用账本；
+- **查看单簇详细报告与三阶段 AI 判断依据**：输入 `cluster 0` 查看第 0 簇的完整 `COSG` 特异度评分、供者分布、质控读数及 Stage 1 $\to$ Stage 2 $\to$ Stage 3 的 AI 判词链；输入 `trajectory` 查看全流程生信步骤与大模型调用账本；
 - **对连续过渡态或增殖期细胞群做出专家裁定并更新 `.h5ad`**：
   - 将连续分化过渡群归入共同上位谱系：`resolve HYP-001 parent 连续 B 细胞向浆母细胞分化过渡态，归入 B 谱系淋巴细胞`
   - 采纳某一具体亚型：`resolve HYP-003 H2 跨供者一致富集 CD14 与 VCAN`

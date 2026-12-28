@@ -2,9 +2,9 @@
 
 ## 1. 评测数据集与对比方法（897,081 个细胞）
 
-我们在涵盖泛癌与非小细胞肺癌肿瘤浸润 T 细胞图谱、成人脾脏、小肠、前列腺、肺、发育期胸腺、成人胰岛与膝关节半月板的 9 个人类公开单细胞转录组数据集（共 897,081 个输入细胞，其中 890,072 个细胞具有明确的单一谱系参考标签，其余 7,009 个半月板细胞在原论文中为跨谱系复合或细胞周期标签；评测数据托管于 [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，将非交互批处理模式下的 `scVerity` 与 7 种代表性单细胞注释方法进行了统一对比：
+我们在涵盖泛癌与非小细胞肺癌肿瘤浸润 T 细胞图谱、成人脾脏、小肠、前列腺、肺、发育期胸腺、成人胰岛与膝关节半月板的 9 个人类公开单细胞转录组数据集（共 897,081 个输入细胞，其中 890,072 个细胞具有明确的单一谱系参考标签，其余 7,009 个半月板细胞在原论文中为跨谱系复合或细胞周期标签；评测数据托管于 [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，将搭载 **DeepSeek-V4.1-Flash** 的非交互批处理 `scVerity` 与 7 种代表性单细胞注释方法进行了统一对比：
 
-1. **通用生信分析智能体（同基座大模型）**：由同一底层大语言模型驱动的通用代码智能体，调用开源单细胞分析脚本工具链（Scanpy 预处理、聚类、差异标志基因注释与 Cell Ontology 术语映射）自主编写并执行分析代码；完成全部 9 个数据集总耗时 10.03 h，`scVerity` 总耗时为 3.30 h（约 3.04 倍速度提升）。
+1. **DSH（DeepSeek Harness + DeepSeek-V4.1-Flash + 开源单细胞 Skills）**：基于官方 [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness)（`@deepseek-ai/dsh` `v0.3.0-rc.4`）编程智能体框架，搭载与 `scVerity` 相同的 **DeepSeek-V4.1-Flash** 模型，并挂载未经修改的 6 项主流开源单细胞生物信息学 Skills（来自 [`GPTomics/bioSkills`](https://github.com/GPTomics/bioSkills) 的 `bio-single-cell-preprocessing`、`bio-single-cell-clustering`、`bio-single-cell-markers-annotation`、`bio-single-cell-cell-annotation`，以及来自 [`K-Dense-AI/scientific-agent-skills`](https://github.com/K-Dense-AI/scientific-agent-skills) 的 `scanpy` 与 `ontology-term-resolution`），在禁用外网检索的零泄漏隔离工作区中自主编写并执行分析代码。完成全部 9 个数据集总耗时 10.03 h，`scVerity` 总耗时为 3.30 h（约 3.04 倍速度提升）。
 2. **SingleR（标准内置参考集）**：基于非参数 Spearman 秩相关的参考转录组映射工具，采用官方 `celldex` 人类标准参考表达集。
 3. **SingleR（跨器官统一参考图谱）**：为控制参考集覆盖范围的影响，使用与预训练 `scManifold` 相同的人类跨器官单细胞参考语料构建参考表达谱运行的 SingleR。
 4. **CellTypist（跨器官统一参考图谱）**：在同一人类跨器官单细胞参考语料上训练的 L2 正则化逻辑回归分类器（开启 Leiden 簇多数投票平滑）。
@@ -27,7 +27,7 @@
 9 个人类公开单细胞数据集（897,081 个细胞）上的 Directional ACC 与 Macro-F1 联合对比：（左）各方法在 9 个数据集上的 Macro-F1（实心柱）与 Directional ACC（◆ / ○ 标记点）；（右）9 数据集等权平均 Directional ACC 与 Macro-F1。
 ```
 
-| 数据集 | 组织类型 | 细胞数（可评数） | **scVerity** | 通用生信分析智能体（同模型） | SingleR（标准参考集） | SingleR（跨器官图谱） | CellTypist（跨器官图谱） | SCimilarity v1.1 | CASSIA v1.4.0 | mLLMCelltype v2.0.8 |
+| 数据集 | 组织类型 | 细胞数（可评数） | **scVerity** | DSH（DeepSeek-V4.1-Flash + bioSkills） | SingleR（标准参考集） | SingleR（跨器官图谱） | CellTypist（跨器官图谱） | SCimilarity v1.1 | CASSIA v1.4.0 | mLLMCelltype v2.0.8 |
 | :--- | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `gse156728` | 泛癌浸润 T 细胞 | 368,852 | **65.02 / 58.16** | 42.48 / 32.77 | 32.29 / 29.61 | 21.89 / 21.22 | 19.22 / 13.88 | 10.84 / 15.89 | 19.47 / 11.16 | 16.89 / 12.45 |
 | `gse179994` | 肺癌浸润 T 细胞 | 118,362 | **75.94 / 62.67** | 67.00 / 43.16 | 52.43 / 30.51 | 43.94 / 23.85 | 44.75 / 21.59 | 33.53 / 17.02 | 49.63 / 22.00 | 43.30 / 24.10 |
@@ -41,6 +41,6 @@
 | **9 数据集等权平均** | **各数据集算术均值** | **897,081** (890,072) | **75.40 / 70.13** | 63.32 / 53.04 | 48.88 / 38.47 | 39.02 / 40.07 | 41.96 / 37.86 | 39.55 / 38.13 | 48.11 / 32.28 | 38.75 / 26.97 |
 | **9 数据集细胞加权平均** | **按可评细胞数加权** | **897,081** (890,072) | **70.37 / 64.90** | 54.46 / 44.03 | 42.05 / 34.43 | 32.94 / 32.71 | 33.47 / 28.62 | 31.35 / 30.78 | 35.73 / 23.22 | 31.15 / 21.34 |
 
-在全部 9 个数据集上，`scVerity` 的等权平均 Directional ACC 为 75.40%、等权平均 Macro-F1 为 70.13%（按可评细胞数加权平均为 70.37% / 64.90%）。在包含大量近缘功能亚群的肿瘤浸润 T 细胞队列（`gse156728`、`gse179994`）、发育期胸腺（`gse249684_thymus`）以及兼具强酶解应激与参考外软骨细胞类型的膝半月板（`meniscus`）中，结合原始计数跨供体差异检验与第三阶段质控细化的流程，相比一步式静态参考映射（SingleR、CellTypist、SCimilarity）以及仅依赖簇级 Top 差异基因提示词的 LLM 注释方法（CASSIA、mLLMCelltype）表现出更稳定的跨组织泛化能力与稀有类别召回率。
+在全部 9 个数据集上，`scVerity` 的等权平均 Directional ACC 为 75.40%、等权平均 Macro-F1 为 70.13%（按可评细胞数加权平均为 70.37% / 64.90%），较同为 DeepSeek-V4.1-Flash 驱动且挂载 `GPTomics/bioSkills` 与 `K-Dense-AI/scientific-agent-skills` 的 DSH 基线（等权 63.32% / 53.04%，细胞加权 54.46% / 44.03%）同时提高了跨队列注释精度与执行效率。尤其在包含大量近缘功能亚群的肿瘤浸润 T 细胞队列（`gse156728`、`gse179994`）、发育期胸腺（`gse249684_thymus`）以及兼具强酶解应激与参考外软骨细胞类型的膝半月板（`meniscus`）中，结合原始计数跨供体差异检验与第三阶段质控细化的流程，相比一步式静态参考映射（SingleR、CellTypist、SCimilarity）以及仅依赖簇级 Top 差异基因提示词的 LLM 注释方法（CASSIA、mLLMCelltype）表现出更稳定的跨组织泛化能力与稀有类别召回率。
 
 *注：上表汇报的是统一冻结基准评测批次结果；前文单案例教程中的实时运行数值（如 `baron` 95.2% / 92.7%、`meniscus` 86.7% / 74.4%）来自独立端到端实跑，两者之间 `<0.6` 个百分点的细微差别源于大语言模型在线推理采样的正常波动。命令行参数说明见[批处理与交互式 TUI](04b_interactive_cli.md)，输出字段定义见[三阶段工作流与数据规范](02_components.md)。*

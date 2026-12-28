@@ -1,20 +1,20 @@
-# Three-Stage Workflow & I/O Specification
+# Three-Stage Workflow & Data Schema
 
-## 1. Three-Stage Closed-Loop Workflow
+## 1. Three-Stage Annotation Workflow
 
-`scVerity` builds local-similarity-preserving neighborhood graphs while executing differential marker and QC assessments on **raw integer counts**—orthogonally decoupling technical confounders across the Cartesian attribute basis space and retaining **100% of input cells**.
+`scVerity` constructs local cell-to-cell neighborhood graphs in a confounder-adjusted feature space while performing all differential marker statistics and QC modeling directly on **raw non-negative integer counts**. Throughout annotation, `scVerity` applies soft cell-level QC flagging rather than hard cell filtering, ensuring that `annotated.h5ad` remains aligned cell-for-cell with the input `.h5ad`.
 
 ```{figure} ../_static/figures/three-stage-architecture-en.svg
 :name: fig-en-ch02-arch
-:alt: scVerity three-stage closed-loop architecture diagram
+:alt: scVerity three-stage annotation workflow diagram
 :width: 96%
 :align: center
 
-`scVerity` three-stage closed-loop workflow: automated data standardization and pan-organ manifold mapping feed cross-donor marker summaries (Stage 1), anatomy-compatible initial calls (Stage 2), and four-axis non-destructive QC plus Split/Merge boundary refinement (Stage 3).
+`scVerity` three-stage workflow: input validation and pan-organ reference projection feed neighborhood graph construction and cross-donor marker statistics (Stage 1), anatomy-compatible initial Cell Ontology annotation (Stage 2), and cell-level QC evaluation with iterative cluster refinement (Stage 3).
 ```
 
-1. **Automated Intake & Reference Mapping**: Locates raw integer counts, unifies HGNC / Ensembl gene symbols, detects tissue context and donor/sample design columns, and computes per-cell initial reference distributions via the built-in pan-organ pretrained classifier `scManifold`.
-2. **Multi-Scale Neighborhood Graph & Cross-Donor Summaries** (Stage 1): Removes high-mitochondrial dilution and dissociation-stress distortion from local cell-to-cell distances, retains coarse, baseline, and fine Leiden clusterings simultaneously, and summarizes cross-donor marker specificity and cellular state programs on raw integer counts.
+- **Input validation and reference projection**: Locates the raw integer count layer in `.h5ad`, maps Ensembl IDs or legacy aliases to canonical human HGNC symbols, detects sampled tissue context and experimental design columns (donor, sample, microfluidic capture channel, batch), and computes per-cell reference priors with the pretrained pan-organ classifier `scManifold`.
+- **Stage 1 (Multi-scale neighborhood graph and cross-donor marker summary)**: Builds a local kNN graph controlling for high mitochondrial RNA dilution and acute dissociation stress, stores coarse, baseline (`selected`), and fine Leiden partitions simultaneously (Figure 2), and computes cross-donor marker specificity and cellular state scores on raw integer counts.
 
 ```{figure} ../_static/figures/tutorial_multiscale_clustering.png
 :name: fig-en-ch02-multiscale
@@ -22,34 +22,55 @@
 :width: 96%
 :align: center
 
-Multi-resolution Leiden clustering views: coarse, baseline, and fine partitions are preserved simultaneously in `annotated.h5ad` for downstream inspection and subcluster verification.
+Multi-resolution Leiden partitions: coarse, stability-plateau baseline (`selected`), and fine cluster assignments are saved together in `annotated.h5ad` for subtype boundary checks and downstream multi-scale analyses.
 ```
 
-3. **Anatomy-Compatible Initial Calls** (Stage 2): Integrates cross-donor marker evidence, `UBERON` anatomical tissue compatibility, and manifold reference priors to assign initial `Cell Ontology` terms, forwarding contested sibling subtypes, mixed-signal clusters, and reference-uncovered lineages to Stage 3.
-4. **Four-Axis Non-Destructive QC & Boundary Refinement** (Stage 3):
-   - **Four-axis QC vector** ($\mathcal{T}_{\mathrm{QC}}$): combines within-batch depth/MT outlier screening (`3-MAD`, protecting high-MT parenchymal cells with intact nuclear complexity), `DecontX` ambient RNA quantification, `scDblFinder` doublet scoring, and `UCell` dissociation-stress scoring;
-   - **Local Split/Merge & single-cell rare recall**: refines clusters carrying mutually exclusive lineage programs when replicated across donors, and identifies embedded rare populations at single-cell resolution;
-   - **Confirmation status & open hypotheses**: marks verified single-lineage cells as `confirmed`, while labeling genuine developmental/spatial continua (`transitional_continuum`), mitotic-masked subsets (`proliferation_state_masked`), and tied sibling subtypes as `unresolved` with structured competing `Cell Ontology` hypotheses.
+- **Stage 2 (Anatomy-compatible initial ontology annotation)**: Combines cross-donor marker specificity, UBERON anatomical compatibility constraints, and reference manifold priors to assign initial Cell Ontology terms, flagging clusters with ambiguous sibling subtypes, mixed lineage programs, or out-of-reference cell types for Stage 3 refinement.
+- **Stage 3 (Cell-level QC evaluation and iterative cluster refinement)**:
+  - *Cell-level QC flagging*: combines within-batch library-depth and mitochondrial outlier screening (3-MAD, incorporating nuclear gene complexity so intact high-mitochondrial parenchymal cells are distinguished from lysed droplets), DecontX ambient RNA estimation, scDblFinder doublet scoring, and UCell dissociation-stress scoring;
+  - *Iterative subclustering/merging and within-cluster rare subset resolution*: performs local subclustering on mixed clusters or merging on over-fragmented clusters when verified on raw counts across donors, and detects rare subpopulations embedded inside larger clusters at single-cell resolution;
+  - *Confirmation status and candidate hypotheses*: labels verified single-lineage cells as `"confirmed"`, while marking continuous developmental or spatial gradients (`transitional_continuum`), mitotic-masked subsets (`proliferation_state_masked`), and unresolved sibling boundaries as `"unresolved"` with structured competing Cell Ontology hypotheses.
 
 ---
 
-## 2. Input Specification (`.h5ad`)
+## 2. Input `.h5ad` Specification
 
-Pass a single cell-called `.h5ad` file (e.g., Cell Ranger `filtered_feature_bc_matrix`) directly—no prior normalization, HVG selection, batch integration, or clustering is needed (existing cell-type or cluster columns are automatically isolated from inference):
+Pass a single cell-called `.h5ad` file (such as a Cell Ranger `filtered_feature_bc_matrix`) directly. Prior normalization, highly variable gene selection, batch integration, or clustering is unnecessary, and any pre-existing cell-type or cluster columns in `adata.obs` are isolated from inference:
 
-| Component | Required? | Format & Auto-Detection Rules |
+| Input Element | Required | Format and Automatic Handling |
 | :--- | :---: | :--- |
-| **Raw Integer Count Matrix** | **Required** | Untransformed **non-negative integer UMI or read counts** (`adata.X`, `adata.raw.X`, or `adata.layers/*`; co-stored `ADT/HTO`, ATAC peak, or `ERCC` channels are stripped automatically; **files storing only `log1p`, CPM/TPM, or Z-score floats are rejected**). |
-| **Human Gene Identifiers** | **Required** | Canonical **HGNC gene symbols** (`PTPRC`, `INS`, `MYL2`) or **Ensembl Gene IDs** (`ENSG...`, automatically stripping version suffixes and mapping to HGNC symbols) in `adata.var_names` or `adata.var`. |
-| **Design Metadata** (`adata.obs`) | Recommended | **No column renaming required**—donor (`donor_id`), biological specimen (`sample_id`), physical microfluidic capture lane, assay platform, and processing batch columns are auto-detected.<br>*Single-sample files without `.obs` columns run directly; metadata can also be confirmed in plain language inside the `scVerity TUI` terminal interface.* |
+| **Raw integer count matrix** | **Required** | Untransformed **non-negative integer UMI or read counts** stored in `adata.X`, `adata.raw.X`, or `adata.layers/*` (co-stored ADT/HTO, ATAC peak, or ERCC features are separated automatically; files containing only `log1p`, CPM/TPM, or Z-score floats are rejected). |
+| **Human gene identifiers** | **Required** | Human **HGNC gene symbols** (e.g., *PTPRC*, *INS*, *MYL2*) or **Ensembl gene IDs** (`ENSG...`, with version suffixes stripped and mapped to HGNC symbols) in `adata.var_names` or an `adata.var` column. |
+| **Study design metadata** (`adata.obs`) | Recommended | No fixed column names are required; donor (`donor_id`), sample (`sample_id`), microfluidic capture lane, assay chemistry, and batch columns are detected automatically. Single-sample files without extra `.obs` columns run directly, and metadata can also be confirmed interactively in `scVerity TUI`. |
 
 ---
 
-## 3. Output Specification
+## 3. Output Artifacts and `adata.obs` Schema
 
-| Output Artifact / Command | Contents & Downstream Usage |
+Completed runs write the following files under `--output` and can be inspected from the CLI:
+
+| Artifact / Command | Contents and Downstream Role |
 | :--- | :--- |
-| `annotated.h5ad` | Preserves raw integer counts, 100% of input cells, and all original `.obs`/`.var`/`.layers`/`.obsm`, appending **16 standardized columns** to `adata.obs`:<br>• **Final identity** (3 cols): `final_reviewed_cl` (`CL:XXXXXXX`), `final_reviewed_label`, `annotation_status` (`confirmed` verified single lineage vs. `unresolved` transitional continuum/tie);<br>• **Stage provenance** (2 cols): initial reference and intermediate `Cell Ontology` IDs;<br>• **Multi-scale partitions** (3 cols): `scverity_leiden_coarser`, `scverity_leiden_selected`, `scverity_leiden_finer`;<br>• **Four-axis QC** (8 cols): `qc_outlier_3mad`, `qc_decontx_contamination`, `qc_doublet_score`, `qc_doublet_percentile`, `qc_doublet_call`, `qc_doublet_status`, `qc_doublet_scope`, `qc_technical_class`. |
-| `analysis/review/decision-tree.html` | Standalone interactive HTML report displaying per-cluster markers, donor concordance, QC distributions, and cluster revision rationales. |
-| `scverity tui clusters` | Prints the complete cluster summary table (cell counts, confirmation status, final `Cell Ontology` terms, and top specific markers) in the terminal. |
-| `analysis/review/unresolved-hypotheses.json`<br>(`scverity tui hypotheses`) | Structured competing `Cell Ontology` options, supporting markers, and cell counts for transitional continua and cycling subsets, ready for adjudication in `scVerity TUI`. |
+| `annotated.h5ad` | Retains the input count matrix, all cells, and existing `.obs` / `.var` / `.layers` / `.obsm` entries while appending 16 standardized annotation, clustering, and QC columns to `adata.obs` (detailed below). |
+| `analysis/review/decision-tree.html` | Standalone interactive HTML report showing per-cluster marker specificity, cross-donor concordance, QC distributions, and local subclustering/merging rationales. |
+| `scverity tui clusters` | Prints the cluster summary table (cell counts, confirmation status, final Cell Ontology labels/IDs, and top 5 specific markers) in the terminal. |
+| `analysis/review/unresolved-hypotheses.json`<br>(`scverity tui hypotheses`) | Lists competing Cell Ontology candidates, supporting marker genes, and cell counts for transitional continua, cycling subsets, and boundary disputes for review in `scVerity TUI`. |
+
+### Standardized `adata.obs` Columns in `annotated.h5ad`
+
+| `adata.obs` Column | Type | Biological and QC Meaning |
+| :--- | :--- | :--- |
+| `final_reviewed_cl` | `string` | Final per-cell Cell Ontology identifier after Stage 3 review (e.g., `CL:0000169`). |
+| `final_reviewed_label` | `string` | Canonical Cell Ontology term name corresponding to `final_reviewed_cl` (e.g., `type B pancreatic cell`). |
+| `annotation_status` | `string` | Confirmation status: `confirmed` (verified single lineage), `unresolved` (transitional continuum, cell-cycle masked, or boundary tie), or `excluded` (non-human chimeric barcodes excluded from the human working set). |
+| `scverity_leiden_coarser` | `string` | Coarse-resolution Leiden cluster assignment. |
+| `scverity_leiden_selected` | `string` | Baseline stability-plateau initial Leiden cluster assignment. |
+| `scverity_leiden_finer` | `string` | Fine-resolution Leiden cluster assignment. |
+| `qc_outlier_3mad` | `boolean` | Within-batch stratified 3-MAD outlier flag across $\log_2$ UMI depth, $\log_2$ detected genes, and mitochondrial fraction. |
+| `qc_decontx_contamination` | `float64` | DecontX cell-level ambient RNA contamination estimate (`0–1`). |
+| `qc_doublet_score` | `float64` | Continuous doublet score (fitted per physical capture lane with scDblFinder by default). |
+| `qc_doublet_percentile` | `float64` | Within-capture percentile rank of `qc_doublet_score`. |
+| `qc_doublet_call` | `boolean` | Binary doublet call when a verified physical capture lane is available. |
+| `qc_doublet_status` / `qc_doublet_scope` | `string` | Doublet model fit status (e.g., `observed` vs. missing-capture status) and grouping scope (2 columns). |
+| `qc_technical_class` | `string` | Summary cell-level QC disposition (e.g., putative multiplet, elevated ambient RNA, 3-MAD outlier, or unflagged singlet). |
+| *Intermediate stage CL IDs (2 cols)* | `string` | Initial reference projection and intermediate stage Cell Ontology IDs retained for provenance and diagnostics. |

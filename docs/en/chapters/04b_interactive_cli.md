@@ -1,24 +1,24 @@
-# Batch CLI, `scVerity TUI` & Command Reference
+# Batch CLI & Interactive TUI
 
-`scVerity` provides two interfaces backed by the exact same three-stage annotation workflow:
+`scVerity` exposes both an unattended command-line runner and an interactive terminal interface backed by the same three-stage annotation workflow and output schema:
 
-| Running Mode | Command | Best For |
+| Interface | Command | Typical Use Case |
 | :--- | :--- | :--- |
-| **Unattended Batch CLI** | `scverity annotate data.h5ad --output runs/out` | Automated server runs; executes end-to-end without prompts and writes `annotated.h5ad` + `decision-tree.html`. |
-| **`scVerity TUI` Dialog** | `scverity tui data.h5ad --output runs/out`<br>(or `scverity annotate ... -i`) | **Split-pane Terminal User Interface** (`scVerity TUI`): pairs a live stage progress board with a natural-language dialog box over SSH or locally. |
+| **Batch CLI** | `scverity annotate data.h5ad --output runs/out` | Unattended server or cluster jobs; runs end-to-end without prompts and writes `annotated.h5ad` and `decision-tree.html`. |
+| **Interactive `scVerity TUI`** | `scverity tui data.h5ad --output runs/out`<br>(or `scverity annotate ... -i`) | Split-pane Terminal User Interface pairing a live stage progress board with an interactive dialog box for confirming study metadata, querying markers, and reviewing transitional cell populations. |
 
 ## 1. Interactive `scVerity TUI` Walkthrough
 
-Launch an interactive session:
+Start an interactive session on the bundled bone-marrow dataset:
 
 ```bash
 scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
   --output ./runs/bonemarrow-interactive
 ```
 
-### Step 1: Checkpoint 1 Metadata Confirmation & Natural-Language Override
+### Step 1: Review and Override Study Metadata (Checkpoint 1)
 
-Below is the `140×42` terminal frame at **Checkpoint 1** (the left pane displays the auto-detected `.h5ad` metadata card and bottom input box, while the right pane tracks stage progress):
+At startup, `scVerity` inspects the `.h5ad` count layers, gene identifier namespace, and `adata.obs` candidate columns, pausing at **Checkpoint 1** to display the detected study metadata. Below is the captured 140×42 terminal frame (the TUI chrome displays bilingual Chinese/English labels while accepting either `set key=value` commands or English/Chinese natural-language instructions):
 
 ```text
  scVerity TUI · 交互式单细胞分析对话框  |  工作目录: bonemarrow-interactive  |  Ctrl+B 切换看板 · PgUp/PgDn 翻页 · /finish 完成
@@ -53,9 +53,9 @@ Below is the `140×42` terminal frame at **Checkpoint 1** (the left pane display
 ┌─ Agent 对话框 (输入自然语言或指令，Enter 发送) ────────────────────────────────────────────────────────────────────────────────────────┐
 ```
 
-Typing plain language (here setting `platform="10x 3' v3"` and confirming `donor="subject_no"`) updates the metadata card live; pressing `Enter` launches Stages 1–3 asynchronously in the background so the dialog box remains responsive throughout execution:
+Entering a natural-language note or `set platform="10x 3' v3" donor=subject_no` updates the metadata card in place; pressing `Enter` (or typing `confirm`) then launches Stages 1–3 asynchronously in the background while keeping the dialog responsive:
 
-:::{dropdown} View terminal frame immediately after natural-language metadata override
+:::{dropdown} View terminal frame after updating metadata
 ```text
  scVerity TUI · 交互式单细胞分析对话框  |  工作目录: bonemarrow-interactive  |  Ctrl+B 切换看板 · PgUp/PgDn 翻页 · /finish 完成
  ● Intake Agent                                                                     │scVerity TUI · 等待确认元数据 (Waiting for you)
@@ -89,9 +89,9 @@ Typing plain language (here setting `platform="10x 3' v3"` and confirming `donor
 ```
 :::
 
-### Step 2: Checkpoint 2 Final Cluster Table & Open Biological Hypotheses
+### Step 2: Inspect Final Cluster Annotations and Candidate Hypotheses (Checkpoint 2)
 
-Once Stage 3 completes and exports `annotated.h5ad`, `scVerity` displays the final cluster summary table and all **open unresolved / transitional hypotheses**:
+After Stage 3 finishes and writes `annotated.h5ad`, the terminal prints the final cluster summary table followed by candidate hypotheses flagged for interactive review:
 
 ```text
 ========================================================================================
@@ -144,30 +144,31 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 ====================================================================================
 ```
 
-Each open hypothesis offers at least two anatomically compatible competing `Cell Ontology` options across three recurring biological scenarios:
-- **Transitional continuum** (`HYP-001`, `transitional_continuum`): Clean singlets co-expressing mature B-cell (`MS4A1/CD19`) and antibody-secreting plasmablast (`MZB1/JCHAIN/SDC1/XBP1`) programs within `lymphocyte of B lineage (CL:0000945)`;
-- **Mitotic state masking** (`HYP-002`, `proliferation_state_masked`): Actively cycling S/G2/M singlets (`MKI67/TOP2A/CDK1/UBE2C/BIRC5`) whose mitotic program masks fine subtype markers;
-- **Sibling precursor boundary** (`HYP-003`, `member_identity_dispute`): Boundary subset between `classical monocyte (CL:0000860)` and `promonocyte (CL:0000559)`.
+These three items illustrate recurring sources of biological ambiguity in single-cell datasets:
+- **Transitional differentiation continuum** (`HYP-001`, `transitional_continuum`): QC-passing singlets within `lymphocyte of B lineage` (`CL:0000945`) co-expressing mature B-cell transcripts (*MS4A1*, *CD19*, *BANK1*, *CD79B*) and plasmablast antibody-secretion transcripts (*MZB1*, *JCHAIN*, *SDC1*, *XBP1*) at balanced levels;
+- **Cell-cycle state masking** (`HYP-002`, `proliferation_state_masked`): Actively cycling S/G2/M cells (*MKI67*, *TOP2A*, *CDK1*, *UBE2C*, *BIRC5*) lacking definitive fine myeloid subtype receptors;
+- **Sibling precursor boundary** (`HYP-003`, `member_identity_dispute`): Boundary cells in cluster 0 spanning `classical monocyte` (`CL:0000860`) and `promonocyte` (`CL:0000559`).
 
-### Step 3: Natural-Language Q&A and Expert Hypothesis Adjudication
+### Step 3: Evidence-Grounded Q&A and Interactive Hypothesis Resolution
 
-During or after a run, you can query per-cluster marker and QC evidence in natural language or adjudicate open hypotheses directly from the dialog box or CLI:
+You can query measured marker and QC statistics for any cluster with `scverity tui ask`, or resolve candidate hypotheses in the TUI dialog via `resolve` followed by `apply` to write an updated iteration file:
 
 ```bash
-# Query measured markers or QC metrics for any cluster
-scverity tui ask --output ./runs/bonemarrow-interactive "What are the top markers and QC status of cluster 0?"
+# Query measured markers and QC statistics for a specific cluster
+scverity tui ask --output ./runs/bonemarrow-interactive "What are the top markers and QC metrics of cluster 0?"
 
-# Or resolve an open continuum inside the TUI dialog:
-# resolve HYP-001 parent Continuous differentiation trajectory without discrete jump; keep shared parent lineage
+# Resolve a transitional continuum to its shared parent lineage and export an updated h5ad inside TUI:
+# resolve HYP-001 parent Continuous differentiation trajectory without discrete boundary; retain shared parent lineage
+# apply
 ```
 
-## 2. CLI Quick Reference
+## 2. CLI Subcommand Reference
 
 | Command | Description |
 | :--- | :--- |
-| `scverity annotate <input.h5ad> --output <dir>` | Run unattended three-stage annotation and export `annotated.h5ad` + `decision-tree.html` (add `-i` to enter `scVerity TUI`). |
-| `scverity tui [<input.h5ad>] --output <dir>` | Open the split-pane `scVerity TUI` dialog (pass `--output <dir>` alone to reconnect after an SSH drop). |
-| `scverity tui clusters \| hypotheses` | Print cluster summary tables or open transitional hypotheses directly in a standard terminal. |
-| `scverity tui ask --output <dir> "<question>"` | Ask natural-language questions grounded in measured cluster and QC results. |
-| `scverity init-config -i` / `doctor --strict` / `assets pull` | Save model API settings, verify Python/R runtime health, and pull public datasets (e.g., `--cohort baron`). |
-| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` integer pseudobulk counts, or compute `Cell Ontology` metrics against `--reference`. |
+| `scverity annotate <input.h5ad> --output <dir>` | Run the three-stage annotation workflow in batch mode and export `annotated.h5ad` and `decision-tree.html` (add `-i` to launch `scVerity TUI`). |
+| `scverity tui [<input.h5ad>] --output <dir>` | Launch the split-pane `scVerity TUI` interface; pass `--output <dir>` alone to resume an existing session after an SSH disconnect. |
+| `scverity tui clusters \| hypotheses` | Print the cluster annotation table or candidate hypotheses directly in a standard terminal. |
+| `scverity tui ask --output <dir> "<question>"` | Query measured differential expression and QC evidence for a completed run directory. |
+| `scverity init-config -i` / `doctor --strict` / `assets pull` | Configure LLM API credentials, check Python/R runtime and reference assets, or download public datasets (e.g., `--cohort baron`). |
+| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk matrices, or evaluate predictions against `--reference` on the Cell Ontology hierarchy. |

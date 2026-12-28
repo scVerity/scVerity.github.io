@@ -1,6 +1,6 @@
-# 案例三：成人心脏 — 高线粒体实质细胞保护、跨平台整合与亚群拆分
+# 成人跨平台心脏（Tabula Sapiens）：高线粒体心肌质控与心腔/血管亚群细分
 
-心脏、肾小管、肝实质等高耗能器官富含氧化磷酸化线粒体，健康成年心肌细胞的**线粒体 UMI 占比常达 40%–75%**。在人类成人心脏跨平台数据集（Tabula Sapiens Heart，`25,832` 个细胞，混合 `10x 3' v3` 与 `Smart-seq2` 双平台及 Ensembl 基因 ID）中，传统 `>20%` 线粒体硬阈值会误删大批正常心肌细胞，同时高丰度线粒体 RNA 会稀释细胞核谱系基因信号。
+心肌、肾近端小管与肝实质等高耗能组织的健康实质细胞富含氧化磷酸化线粒体，单细胞测序中线粒体 UMI 占比常达 40%–75%。在混合 10x Chromium 3' v3 与 Smart-seq2 双平台且采用 Ensembl 基因 ID 的 Tabula Sapiens 成人心脏数据集（25,832 个细胞）中，直接套用常规 `>20%` 线粒体硬阈值会误删大量正常心肌细胞，而高丰度线粒体转录本也会稀释细胞核谱系基因的相对丰度。
 
 ## 1. 下载数据并运行注释
 
@@ -14,7 +14,7 @@ scverity annotate .scverity-runtime/data/cohorts/heart/input.h5ad \
 scverity tui clusters --output runs/heart
 ```
 
-`scverity tui clusters --output runs/heart` 终端输出（Stage 3 自动完成 3 次跨供者复现局部拆簇，将初始 `16` 簇细化为最终 `19` 簇）：
+`scverity tui clusters --output runs/heart` 输出结果如下（Stage 3 经跨供体差异复验完成 3 次局部拆分，将初始 16 簇细化为 19 簇）：
 
 ```text
 ========================================================================================
@@ -44,22 +44,22 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 ========================================================================================
 ```
 
-## 2. 高线粒体心肌保护、解剖腔室细分与闭环拆簇
+## 2. 高线粒体心肌细胞质控鉴别与局部亚群拆分
 
 ```{figure} ../_static/figures/case3_heart_inrun.png
 :name: fig-zh-heart-inrun
-:alt: 成人心脏初始无监督 16 簇 UMAP、终审 19 簇 UMAP 与高线粒体心肌核基因复杂度散点图
+:alt: 成人心脏初始无监督 16 簇 UMAP、最终 19 簇 UMAP 与高线粒体心肌细胞核基因复杂度散点图
 :width: 100%
 :align: center
 
-成人心脏跨平台分析结果：（A）初始无监督 16 簇 UMAP（`C0–C15`）；（B）Stage 3 经 3 次局部拆簇后的 19 簇终审 UMAP（细分心房肌与心室肌，拆出血管平滑肌与 NK 细胞）；（C）线粒体占比与细胞核检出基因复杂度 $\log_{10}(\mathrm{Nuclear\ Genes\ Detected})$ 散点图（`20%` 虚线右侧高线粒体心肌细胞核复杂度完整，获 100% 保护保留）。
+成人心脏跨平台注释结果：（A）初始无监督 16 簇 UMAP（C0–C15）；（B）Stage 3 经 3 次局部拆簇后的 19 簇最终 UMAP（区分心房肌与心室肌，拆出血管平滑肌细胞与 NK 细胞）；（C）线粒体 UMI 占比与细胞核检出基因复杂度 $\log_{10}(\mathrm{Nuclear\ Genes\ Detected})$ 联合分布（20% 虚线右侧的心肌细胞具有完整的细胞核转录本复杂度）。
 ```
 
-1. **保护高线粒体健康心肌细胞并细分心房/心室腔室**：观察图 **C**，红色散点（心肌细胞）虽大量位于 `20%` 线粒体过滤线右侧，但纵轴**细胞核检出基因数**与常规细胞相当。系统在生理状态轴 $\mathcal{S}_{\mathrm{state}}$ 与质控轴 $\mathcal{T}_{\mathrm{QC}}$ 上将其识别为高氧化代谢负荷而非细胞破裂，消除线粒体稀释后按心室特异（`MYL2/MYL3/MYH7/IRX4/HEY2`）与心房特异（`NPPA/MYL7/MYL4`）标志物解析出**心室心肌细胞**（`CL:2000046`）与**心房心肌细胞**（`CL:0002129`）。
-2. **局部拆簇分离血管平滑肌与自然杀伤（NK）细胞**：Stage 3 在壁细胞混合簇 `C5` 内跨供者拆出 `700` 个 `MYH11+` **血管平滑肌细胞**（`5 split 1`，`CL:0000359`）与 `2,807` 个 `RGS5/ABCC9+` **周细胞**（`5 split 2`，`CL:0000669`）；在细胞毒淋巴簇 `C10` 内拆出 `50` 个 `KLRD1/KIR3DL2+` TCR 阴性 **NK 细胞**（`10 split 1`，`CL:0000623`）与 `460` 个 **`CD8+` 细胞毒性 T 细胞**（`10 split 2`）。
-3. **输出微血管与心腔过渡态假设**：通过 `scverity tui hypotheses --output runs/heart` 可进一步查看周细胞—平滑肌壁细胞连续群、动静脉—毛细血管内皮分带连续群及双心腔肌小节共表达过渡群的结构化竞争假设。
+图 **C** 展示了单细胞线粒体转录本占比与细胞核检出基因复杂度 $\log_{10}(\mathrm{Nuclear\ Genes\ Detected})$ 的二维分布。20% 虚线右侧的红色心肌细胞点群尽管线粒体占比高达 40%–75%，其纵轴细胞核检出基因数仍与非心肌细胞相当，符合完整高代谢实质细胞的特征，而非胞质外泄导致核转录本匮乏的破损液滴。`scVerity` 结合组织生理特征避免将这些正常心肌细胞误标为低质量离群点，并在校正线粒体丰度稀释后，依据心室肌标志物（*MYL2*、*MYL3*、*MYH7*、*IRX4*、*HEY2*）与心房肌标志物（*NPPA*、*MYL7*、*MYL4*）区分出心室心肌细胞（`CL:2000046`）与心房心肌细胞（`CL:0002129`）。
 
-## 3. 与作者参考标签的准确性对比
+在血管壁与免疫细胞群中，Stage 3 通过跨供体差异复验拆解了两个典型的混合簇（图 **B**）：将壁细胞簇 C5 拆分为 700 个 *MYH11*<sup>+</sup> 血管平滑肌细胞（`5 split 1`，`CL:0000359`）与 2,807 个 *RGS5*<sup>+</sup>/*ABCC9*<sup>+</sup> 周细胞（`5 split 2`，`CL:0000669`）；将细胞毒淋巴细胞簇 C10 拆分为 50 个 TCR 阴性自然杀伤（NK）细胞（`10 split 1`，`CL:0000623`，表达 *KLRD1*、*KIR3DL2*）与 460 个 CD8<sup>+</sup> $\alpha\beta$ 细胞毒性 T 细胞（`10 split 2`）。运行 `scverity tui hypotheses --output runs/heart` 可进一步查看壁细胞连续群、动静脉—毛细血管内皮分带及双心腔肌小节共表达细胞的待复核假设。
+
+## 3. 与 Tabula Sapiens 参考标签对比及本体命名轴讨论
 
 ```bash
 scverity score --analysis runs/heart/analysis \
@@ -73,8 +73,9 @@ scverity score --analysis runs/heart/analysis \
 :width: 100%
 :align: center
 
-成人心脏跨平台队列参考真值评估（25,832 个细胞，`10x 3' v3` + `Smart-seq2`）：（左）`Directional ACC` 与 `Macro-F1` 汇总；（右）主要细胞类型 `F1` 得分。
+成人心脏跨平台队列参考标签评估（25,832 个细胞，10x Chromium 3' v3 + Smart-seq2）：（左）全队列 Directional ACC 与 Macro-F1；（右）主要参考细胞类型的 F1 得分。
 ```
 
-- 在 100% 保留全部高线粒体心肌细胞并跨 `10x 3' v3` 与 `Smart-seq2` 双平台自动整合的条件下，全队列 `Macro-F1` 达 **`70.1%`**（`Directional ACC` 为 `46.3%`）；
-- 心脏成纤维细胞（`96.3%`）、周细胞（`86.3%`）、巨噬细胞（`79.0%`）、`CD8+` T 细胞（`70.3%`）与血管平滑肌细胞（`67.4%`）均保持高精度（注：原参考表将心脏血管统一标为按器官命名的 `cardiac endothelial cell CL:0010008`，而 `scVerity` 进一步细分出 `CA4/RGCC+` 毛细血管内皮与 `ACKR1+` 静脉内皮亚型，在严格 `Cell Ontology` `is_a` 分支下二者属正交命名轴）。
+在完整保留高线粒体心肌细胞并跨 10x 3' v3 与 Smart-seq2 双平台联合分析的条件下，全队列 Macro-F1 为 70.1%（其中占比较高的心脏成纤维细胞 F1 为 96.3%、周细胞 86.3%、巨噬细胞 79.0%、CD8<sup>+</sup> T 细胞 70.3%、血管平滑肌细胞 67.4%），而按冻结参考轴严格计算的 `is_a` 方向准确率（Directional ACC）为 46.3%。
+
+Macro-F1 与 Directional ACC 之间的差异主要源于血管内皮细胞（占全队列细胞总数逾 38%）在 Cell Ontology 中的多轴分类结构：Tabula Sapiens 参考集按**所属解剖器官**将心脏血管内皮统一标注为 `cardiac endothelial cell`（`CL:0010008`），而 `scVerity` 依据 *CA4*/*RGCC* 与 *ACKR1* 等血管床标志基因将其中部分亚群按**血管口径类型**细分为毛细血管内皮细胞（`capillary endothelial cell`，`CL:0002144`）或静脉内皮细胞（`vein endothelial cell`，`CL:0002543`）。在 Cell Ontology 的 `is_a` 有向无环图中，按血管床划分的内皮子类并不位于 `cardiac endothelial cell` 子树之下，因此在严格单轴 `is_a` 计分规则下被记为跨分支差异。下游分析时可根据课题关注的是器官特异内皮还是动静脉/毛细血管分带选择相应粒度。

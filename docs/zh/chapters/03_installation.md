@@ -1,8 +1,8 @@
-# 安装配置与快速上手
+# 安装与快速上手
 
-在 Linux 服务器、macOS 或 Windows WSL2 Ubuntu 终端中执行同一条安装脚本，即可自动识别 GPU / CPU 环境（无 NVIDIA GPU 时自动配置多核 CPU 模式），从零创建独立的 Python 3.11 与 R 4.4 生信环境，并下载预训练参考模型与 `Cell Ontology` 本体文件。
+在 Linux 服务器、macOS 或 Windows WSL2（Ubuntu）终端中运行仓库自带的 `scripts/install.sh`，即可自动检测 GPU / CPU 硬件（无 NVIDIA GPU 时自动配置多核 CPU 推理），创建隔离的 Python 3.11 与 R 4.4 环境，并拉取预训练参考模型与 Cell Ontology 本体资源。
 
-:::{dropdown} 机器尚未安装 Conda/Mamba 或 GitHub CLI (gh)？点此展开 4 行免 sudo 安装命令
+:::{dropdown} 尚未安装 Conda/Mamba 或 GitHub CLI (gh)？展开免 sudo 用户态安装步骤
 ```bash
 curl -fsSL --connect-timeout 8 -o Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh" \
   || curl -fsSL -o Miniforge3.sh "https://mirrors.tuna.tsinghua.edu.cn/github-release/conda-forge/miniforge/LatestRelease/Miniforge3-$(uname)-$(uname -m).sh"
@@ -12,31 +12,31 @@ gh auth login
 ```
 :::
 
-## 1. 一键安装环境与参考模型
+## 1. 安装运行环境与参考资源
 
-克隆仓库并执行安装脚本（国内网络受限时自动切换镜像源；若集群 `$HOME` 配额较小，可追加 `--target /数据盘路径/scverity-runtime`）：
+克隆仓库并执行安装脚本。国内网络访问受限时脚本会自动回退至镜像源；若共享集群的 `$HOME` 目录配额有限，可附加 `--target /数据盘路径/scverity-runtime` 将环境与模型权重存放至数据盘：
 
 ```bash
 gh repo clone HorizonGazer/scVerity
 cd scVerity
 bash scripts/install.sh --link-bin --pull-assets
-export PATH="$HOME/.local/bin:$PATH"   # 写入 ~/.bashrc 或 ~/.zshrc 长期生效
+export PATH="$HOME/.local/bin:$PATH"   # 建议写入 ~/.bashrc 或 ~/.zshrc
 ```
 
-## 2. 配置模型 API 并自检环境（仅需一次）
+## 2. 配置模型接口与环境自检
 
-所有表达矩阵归一化、差异统计与质控计算均在本地完成，**不上传原始单细胞表达矩阵**。运行 `scverity init-config -i` 保存任意兼容 OpenAI 接口的模型服务（如 DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`、OpenAI 或本地 `vLLM`，配置以 `0600` 权限保存在 `~/.config/scverity/llm`），随后运行 `scverity doctor --strict` 确认 Python、R 运行时与参考资产全部就绪：
+归一化、差异表达统计与单细胞质控均在本地计算，原始单细胞计数矩阵不会外发。首次使用时运行 `scverity init-config -i` 配置任意兼容 OpenAI 接口的模型服务（例如 DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`、OpenAI 或本地部署的 vLLM 服务；凭据以 `0600` 权限保存在 `~/.config/scverity/llm`），随后通过 `scverity doctor --strict` 检查运行依赖：
 
 ```bash
 scverity init-config -i
 scverity doctor --strict
 ```
 
-当终端各项检查均显示 `[OK]` 且退出码为 `0` 时，运行环境即配置完成。
+当各项检查均显示 `[OK]` 且退出码为 0 时，安装即已完成。
 
-## 3. 两分钟跑通首个示例数据
+## 3. 运行示例数据
 
-使用随安装下载的 420 细胞人类骨髓 Ensembl ID 示例数据运行批处理注释，并打印细胞簇汇总表：
+使用随资产包拉取的人类骨髓示例数据（420 个细胞，Ensembl 基因 ID）执行批处理注释，并在终端查看细胞簇注释汇总表：
 
 ```bash
 scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
@@ -45,7 +45,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-`scverity tui clusters --output ./runs/quickstart` 终端输出（`Status = confirmed` 表示已确认单一 `Cell Ontology` 身份，`Top COSG Markers` 为原始计数上特异度最高的前 5 个标志基因）：
+`scverity tui clusters --output ./runs/quickstart` 输出结果如下（其中 `Status = confirmed` 表示标志基因与质控检验支持单一 Cell Ontology 类型，`Top COSG Markers` 列出在原始计数上特异度最高的前 5 个标志基因）：
 
 ```text
 ========================================================================================

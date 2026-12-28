@@ -1,9 +1,9 @@
-# Installation, API Setup & Quickstart
+# Installation & Quickstart
 
-Run one unified installer (`scripts/install.sh`) on Linux servers, macOS, or Windows WSL2 Ubuntu terminals to auto-detect CPU/GPU hardware (configuring multi-core CPU inference automatically when no NVIDIA GPU is present), build isolated Python 3.11 and R 4.4 environments from scratch, and download pretrained reference weights and `Cell Ontology` files.
+Run `scripts/install.sh` on Linux servers, macOS, or Windows WSL2 (Ubuntu) to detect available GPU/CPU hardware (automatically configuring multi-core CPU inference when no NVIDIA GPU is present), create isolated Python 3.11 and R 4.4 environments, and download pretrained reference weights and Cell Ontology resources.
 
-:::{dropdown} Need Conda/Mamba or GitHub CLI (gh) first? Click for 4-line user-space install
-No `sudo` privileges required:
+:::{dropdown} Need Conda/Mamba or GitHub CLI (gh) first? Expand user-space bootstrap commands
+No `sudo` privileges are required:
 
 ```bash
 curl -fsSL --connect-timeout 8 -o Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh" \
@@ -14,9 +14,9 @@ gh auth login
 ```
 :::
 
-## 1. Clone and Run the One-Line Installer
+## 1. Install Runtime Environments and Reference Assets
 
-On shared clusters with small `$HOME` quotas, append `--target /path/to/scratch/scverity-runtime` to store environments and weights on a larger volume:
+Clone the repository and execute the installer. On shared HPC systems with small `$HOME` quotas, append `--target /path/to/scratch/scverity-runtime` to place environments and weights on a scratch or data volume:
 
 ```bash
 gh repo clone HorizonGazer/scVerity
@@ -25,20 +25,20 @@ bash scripts/install.sh --link-bin --pull-assets
 export PATH="$HOME/.local/bin:$PATH"   # Add to ~/.bashrc or ~/.zshrc to persist
 ```
 
-## 2. Configure Your Model API Once & Verify Health
+## 2. Configure an LLM Endpoint and Check Environment Health
 
-All normalization, differential expression, and QC count models execute locally—**raw count matrices are never uploaded**. Save any OpenAI-compatible API endpoint once (`~/.config/scverity/llm`, `0600` permissions, e.g., DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`, OpenAI, or local `vLLM`) and run `scverity doctor --strict`:
+Normalization, differential expression, and cell-level QC models all run locally—raw single-cell count matrices are never sent over the network. Configure any OpenAI-compatible API endpoint once with `scverity init-config -i` (saved under `~/.config/scverity/llm` with `0600` permissions; supports DeepSeek `https://api.deepseek.com/v1` + `deepseek-chat`, OpenAI, or a self-hosted vLLM server), then verify the installation with `scverity doctor --strict`:
 
 ```bash
 scverity init-config -i
 scverity doctor --strict
 ```
 
-Once every runtime and reference check reports `[OK]` (exit code `0`), your installation is ready.
+When all runtime and asset checks print `[OK]` and exit with status 0, setup is complete.
 
-## 3. Run Your First Annotation in 2 Minutes
+## 3. Run the Bundled Sample Dataset
 
-Annotate the bundled 420-cell human bone-marrow Ensembl-ID dataset and print the cluster summary table:
+Annotate the bundled 420-cell human bone-marrow dataset (indexed by Ensembl gene IDs) and inspect the cluster summary table:
 
 ```bash
 scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
@@ -47,7 +47,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-Terminal output from `scverity tui clusters --output ./runs/quickstart` (listing cell counts, `confirmed` vs. `unresolved` status, `Cell Ontology` IDs, and top 5 specific markers):
+`scverity tui clusters --output ./runs/quickstart` prints the per-cluster cell counts, confirmation status (`confirmed` vs. `unresolved`), canonical Cell Ontology labels and IDs, and the top 5 COSG-ranked specific marker genes computed on raw counts (note: the top title line in captured CLI tables reflects the default bilingual banner):
 
 ```text
 ========================================================================================

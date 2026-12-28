@@ -1,8 +1,10 @@
-# Case 1: Adult Pancreatic Islets — Ambient RNA Deconfounding & Ultra-Rare Cell Recall
+# Adult Pancreatic Islets (Baron et al.): Ambient RNA Background & Within-Cluster Rare Subsets
 
-Baron *et al.* adult human pancreatic islets (`8,569` cells across 4 donors and 12 `inDrop` libraries) illustrate two classic challenges in routine single-cell annotation: (1) high-abundance exocrine enzymes (`PRSS1/CTRB1`) and endocrine hormones (`INS/GCG`) bleed into ambient RNA across droplets; and (2) ultra-rare **Schwann cells** and **pancreatic $\varepsilon$ cells** (roughly a dozen cells in the entire dataset) sit embedded inside larger neighboring clusters where cluster-level majority voting erases them.
+The Baron *et al.* (*Cell Systems*, 2016) human pancreatic islet dataset profiles 8,569 cells across 4 donors and 12 inDrop libraries. It highlights two common challenges in secretory-tissue annotation: first, ultra-abundant endocrine hormones (*INS*, *GCG*, *SST*) and acinar digestive enzymes (*PRSS1*, *CTRB1*) contribute pervasive ambient RNA contamination across droplets; second, rare **Schwann cells** and **pancreatic $\varepsilon$ cells** (roughly a dozen cells each in the entire dataset) co-cluster within larger neighboring populations where standard cluster-level majority voting masks them.
 
 ## 1. Download Data and Run Annotation
+
+Pull the dataset and run batch annotation:
 
 ```bash
 scverity assets pull --cohort baron
@@ -14,7 +16,7 @@ scverity annotate .scverity-runtime/data/cohorts/baron/input.h5ad \
 scverity tui clusters --output runs/baron
 ```
 
-Cluster summary table from `scverity tui clusters --output runs/baron` (13 baseline clusters):
+`scverity tui clusters --output runs/baron` prints the summary table across the 13 baseline clusters (with the default bilingual table title line):
 
 ```text
 ========================================================================================
@@ -38,7 +40,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 ========================================================================================
 ```
 
-## 2. UMAP Progression, Ultra-Rare Recall & Open Transitional Hypotheses
+## 2. Endocrine/Exocrine Resolution, Within-Cluster Rare Subsets, and Vascular Continua
 
 ```{figure} ../_static/figures/case1_baron_inrun.png
 :name: fig-en-baron-inrun
@@ -46,12 +48,14 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 :width: 100%
 :align: center
 
-Baron adult pancreatic islets walkthrough: (A) initial unsupervised baseline clusters (`C0–C12`); (B) final `scVerity` `Cell Ontology` annotation UMAP (outlined points highlight single-cell recalled PP cells, $\varepsilon$ cells, and Schwann cells); (C) endocrine, exocrine, and ultra-rare glial (`SOX10/PLP1`) & $\varepsilon$-cell (`GHRL`) marker verification.
+Baron adult pancreatic islets analysis: (A) initial unsupervised baseline clusters (C0–C12); (B) final `scVerity` Cell Ontology annotation UMAP (outlined points highlight pancreatic PP cells alongside within-cluster detected $\varepsilon$ cells and Schwann cells); (C) marker gene expression across endocrine, exocrine, glial (*SOX10*, *PLP1*), and $\varepsilon$-cell (*GHRL*) populations.
 ```
 
-1. **Single-cell recall of ultra-rare populations inside larger clusters**: Stromal cluster `C4` (`466` cells) predominantly expresses `PDGFRB/COL6A2` and is annotated as **pancreatic stellate cell** (`CL:0002410`). Rather than painting the entire cluster uniformly, `scVerity` detects an embedded neural-crest glial subpopulation co-expressing `SOX10/PLP1/S100B/NGFR` across donors, recalling **12 Schwann cells** (`CL:0002573`) alongside **15 `GHRL+` pancreatic $\varepsilon$ cells** (`CL:0005019`).
-2. **Ambient hormone and enzyme deconfounding**: Even though ambient `INS`, `GCG`, and exocrine transcripts appear across droplets (faint dots in columns 1–2 of Panel **C**), combining exclusive multi-gene lineage programs with `DecontX` contamination estimates cleanly separates $\alpha$, $\beta$, $\delta$, `PP` (`CL:0002275`), acinar (`CL:0002064`), and ductal (`CL:0002079`) populations.
-3. **Preserving microvascular and stromal continua**: Running `scverity tui hypotheses --output runs/baron` prints 5 structured `transitional_continuum` hypotheses (209 clean singlets) spanning mural pericyte–smooth muscle, monocyte–macrophage, arterio/veno–capillary zonation, and fibroblast–myofibroblast axes:
+As shown in columns 1–2 of Panel **C**, low-level background detection of *INS*, *GCG*, and acinar protease transcripts is visible across non-endocrine clusters, consistent with ambient RNA release during islet dissociation. By combining multi-gene lineage signatures (*GCG* and *IRX2* in $\alpha$ cells; *INS*, *IAPP*, and *HADH* in $\beta$ cells; *SST* and *RBP4* in $\delta$ cells; *PPY* in cluster C7 PP cells; *PRSS1*, *CTRB1*, and *SPINK1* in acinar cells; *KRT19* in ductal epithelium) with DecontX cell-level contamination estimates, `scVerity` resolves all major endocrine and exocrine populations cleanly.
+
+For low-frequency populations that do not form standalone baseline clusters, mesenchymal cluster C4 (466 cells, predominantly expressing *PDGFRB* and *COL6A2* as `pancreatic stellate cell`, `CL:0002410`) contains a small subset of cells co-expressing neural-crest glial markers (*SOX10*, *PLP1*, *S100B*, *NGFR*) across donors. Rather than assigning a single majority-vote label to the entire cluster, Stage 3 resolves these **12 Schwann cells** (`CL:0002573`) at single-cell resolution, and similarly identifies **15 *GHRL*<sup>+</sup> pancreatic $\varepsilon$ cells** (`CL:0005019`) along the endocrine cluster boundary (outlined points in Panel **B** and right columns of Panel **C**).
+
+In parallel, running `scverity tui hypotheses --output runs/baron` lists 5 candidate `transitional_continuum` populations (209 QC-passing singlets) spanning vascular mural pericyte–smooth muscle transition (`HYP-001`), monocyte–macrophage differentiation (`HYP-002`), arterial/venous-to-capillary endothelial zonation (`HYP-003`, `HYP-004`), and fibroblast–myofibroblast activation (`HYP-005`):
 
 ```text
 ====================================================================================
@@ -90,9 +94,9 @@ Baron adult pancreatic islets walkthrough: (A) initial unsupervised baseline clu
 ------------------------------------------------------------------------------------
 ```
 
-## 3. Accuracy Against Published Reference Labels
+## 3. Comparison Against Author Reference Labels
 
-Score the exported annotations against the published reference labels along the `Cell Ontology` `is_a` hierarchy:
+Evaluate the exported predictions against the published author annotations along the Cell Ontology `is_a` hierarchy:
 
 ```bash
 scverity score --analysis runs/baron/analysis \
@@ -106,10 +110,7 @@ scverity score --analysis runs/baron/analysis \
 :width: 100%
 :align: center
 
-Baron adult pancreatic islets evaluation (100% of 8,569 cells retained): (left) overall `Directional ACC` and `Macro-F1`; (right) per-cell-type `F1` across all 13 reference populations.
+Baron adult pancreatic islets evaluation across all 8,569 cells: (left) cohort-wide Directional ACC and Macro-F1; (right) per-class F1 scores across all 13 reference cell populations.
 ```
 
-- Retaining 100% of all `8,569` cells, `scVerity` achieves **`95.2%` Directional ACC** and **`92.7%` Macro-F1**;
-- Rare **Schwann cells** (`n=13`, F1 `96.0%`), **pancreatic PP cells** (`n=255`, F1 `97.1%`), and **pancreatic $\varepsilon$ cells** (`n=18`, F1 `84.8%`) are all recovered with high precision.
-
-> **Next Step**: In [Downstream Analysis in Scanpy](../tutorials/06_custom_h5ad_and_scanpy.ipynb), we load `runs/baron/annotated.h5ad` directly into `Scanpy` for cell filtering and donor pseudobulk construction.
+Across all 8,569 profiled cells, `scVerity` reaches 95.2% Directional ACC and 92.7% Macro-F1, recovering rare Schwann cells (reference $n=13$, F1 96.0%), pancreatic $\varepsilon$ cells ($n=18$, F1 84.8%), and pancreatic PP cells ($n=255$, F1 97.1%) in close agreement with the published annotations. In [Scanpy & Pseudobulk](../tutorials/06_custom_h5ad_and_scanpy.ipynb), we load `runs/baron/annotated.h5ad` directly into Scanpy to demonstrate QC-based subsetting and donor-level pseudobulk aggregation.

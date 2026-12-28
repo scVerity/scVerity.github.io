@@ -1,56 +1,59 @@
 # scVerity
 
-`scVerity` 是面向**人类跨器官单细胞与单核转录组**（scRNA-seq / snRNA-seq）的三阶段闭环细胞类型鉴定与质控系统。它在**连续表达流形图谱**上保持细胞间的局部生物学相似性，在**离散命名层面**沿谱系、解剖微环境、发育阶段与生理状态构成的笛卡尔属性基空间正交分解单细胞表型（并与实验技术混杂解耦），将全部细胞锚定至国际标准 `Cell Ontology`（`CL`）层级树，在 9 个人类公开基准数据集（`897,081` 个细胞）上全面优于 7 种主流单细胞注释工具。
+`scVerity` 是面向人类单细胞与单核转录组（scRNA-seq / snRNA-seq）的细胞类型注释与单细胞质控工具。它在构建局部表达近邻图的同时回到原始整数计数矩阵检验跨供体特异标志基因，将细胞身份映射至标准 Cell Ontology（CL）层级，并在保留全部输入细胞的 `annotated.h5ad` 中分开记录细胞谱系、多尺度分簇与单细胞技术质控指标。
+
+```bash
+scverity annotate query.h5ad --output runs/query
+scverity tui clusters --output runs/query
+```
 
 ```{figure} _static/figures/annotation-inference.svg
 :name: fig-zh-overview
-:alt: scVerity 三阶段闭环细胞身份推断总览图
+:alt: scVerity 三阶段细胞类型注释与分簇细化流程图
 :width: 92%
 :align: center
 
-`scVerity` 三阶段闭环流程：Stage 1 提取跨供者差异统计摘要；Stage 2 给出解剖相容的初始 `Cell Ontology` 类型；Stage 3 执行四维非破坏性质控、近缘亚型对比与局部拆合簇，输出无损 `annotated.h5ad` 与交互式报告。
+`scVerity` 三阶段分析流程：Stage 1 构建校正应激与线粒体干扰的近邻图并统计跨供体标志基因；Stage 2 给出解剖相容的初始 Cell Ontology 注释；Stage 3 评估单细胞质控指标、鉴别近缘与低频亚群，并对混合簇或过分簇在原始计数上复验局部拆分与合并。
 ```
 
-## 系统速览
+## 输入与输出概览
 
-| 维度 | 核心规范 |
-| :--- | :--- |
-| **物种与组织** | 人类（*Homo sapiens*）全身 15 大器官系统、57 类 `UBERON` 解剖组织（支持 `PDX` 人鼠嵌合样本自动提取纯人源细胞；详见[背景、核心动机与适用范围](chapters/01_motivation.md)）。 |
-| **模态与平台** | scRNA-seq 与 snRNA-seq（含 `10x Multiome` / `CITE-seq` 纯 RNA 矩阵），兼容液滴、微孔、组合索引与 `Smart-seq2/3` 等 5 大类 25 种平台。 |
-| **输入文件** | 单个 `.h5ad`（不少于 50 个细胞），含未经 `log1p` 缩放的原始非负整数计数与人类 HGNC 基因符号或 Ensembl ID，无需预做归一化或聚类。 |
-| **输出结果** | 100% 保留原始计数与全部细胞的 `annotated.h5ad`（新增 16 列标准注释与质控字段）+ `decision-tree.html` 交互式网页报告 + 细胞簇汇总表与连续过渡态假设（详见[架构与输入输出规范](chapters/02_components.md)）。 |
+- **适用物种与组织**：人类（*Homo sapiens*）15 个器官系统、57 类 UBERON 解剖组织，支持从人源肿瘤异种移植（PDX）嵌合样本中自动提取人源细胞（适用边界见[设计原理与适用范围](chapters/01_motivation.md)）。
+- **测序模态与平台**：scRNA-seq 与 snRNA-seq（自动分离 10x Multiome 或 CITE-seq 中的 RNA 计数矩阵），兼容液滴微流控、微孔阵列、分池组合索引及 Smart-seq2/3 等建库平台。
+- **输入文件要求**：单个已完成空液滴过滤的 `.h5ad` 文件（至少 50 个细胞），包含未经对数变换的非负整数 UMI / Read 计数与人类 HGNC 基因符号或 Ensembl ID，无需预先执行归一化、批次整合或聚类。
+- **主要输出结果**：保留原始计数与全部细胞的 `annotated.h5ad`（写入 16 列标准注释、多尺度分簇与单细胞质控字段）、`decision-tree.html` 交互式报告，以及待复核的连续过渡态细胞群清单（字段定义见[三阶段工作流与数据规范](chapters/02_components.md)）。
 
-## 快速导航
+## 文档导航
 
 ::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card} 1. 安装配置与快速上手
+:::{grid-item-card} 安装与快速上手
 :link: chapters/03_installation
 :link-type: doc
 
-一条脚本自动配置 Python/R 环境与预训练参考模型（自动识别 GPU / CPU），两分钟跑通示例数据。
+通过安装脚本自动配置独立的 Python/R 运行环境与预训练参考权重，使用示例骨髓数据集完成首次注释。
 :::
 
-:::{grid-item-card} 2. 批处理与 TUI 交互界面
+:::{grid-item-card} 批处理与交互式 TUI
 :link: chapters/04b_interactive_cli
 :link-type: doc
 
-查看 `scVerity TUI` 分屏交互看板、自然语言元数据修订、标志物问答与连续过渡态假设裁决。
+了解后台批处理模式与终端分屏界面 `scVerity TUI`，支持实验元数据核对、标志基因查询及过渡态亚群交互复核。
 :::
 
-:::{grid-item-card} 3. 三个端到端实战案例
+:::{grid-item-card} 真实数据集实战案例
 :link: chapters/04_case1_baron_islets
 :link-type: doc
 
-复现成人胰岛、关节半月板与成人心脏三大代表场景，查看终审细胞簇表、UMAP 图谱演进与连续过渡态假设。
+复现成人胰岛、膝关节半月板与跨平台成人心脏三组公开数据分析，涵盖环境游离 RNA、解离应激与高线粒体心肌质控场景。
 :::
 
-:::{grid-item-card} 4. Scanpy 下游衔接与 9 数据集评测
+:::{grid-item-card} Scanpy 下游衔接与基准评测
 :link: tutorials/06_custom_h5ad_and_scanpy
 :link-type: doc
 
-在 `Scanpy` 中直接筛选细胞与构建伪批量矩阵，并查看 9 个人类公开数据集 × 7 种对比方法的联合评测。
+在 AnnData / Scanpy 工作流中按质控字段筛选细胞、聚合供体级 pseudobulk 计数矩阵，并查看 9 个公开数据集的多基线对比结果。
 :::
 
 ::::
@@ -58,19 +61,10 @@
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 背景、架构与规范
+:caption: 快速开始
 
-chapters/01_motivation
-chapters/02_components
-```
-
-```{toctree}
-:maxdepth: 2
-:hidden:
-:caption: 安装与运行模式
-
-chapters/03_installation
-chapters/04b_interactive_cli
+安装与快速上手 <chapters/03_installation>
+批处理与交互式 TUI <chapters/04b_interactive_cli>
 ```
 
 ```{toctree}
@@ -78,17 +72,19 @@ chapters/04b_interactive_cli
 :hidden:
 :caption: 实战教程
 
-chapters/04_case1_baron_islets
-chapters/05_case2_meniscus_stress
-chapters/05b_case3_heart_high_mt
+成人胰岛（Baron） <chapters/04_case1_baron_islets>
+关节半月板（Fu） <chapters/05_case2_meniscus_stress>
+成人心脏（Tabula Sapiens） <chapters/05b_case3_heart_high_mt>
+Scanpy 下游与 Pseudobulk <tutorials/06_custom_h5ad_and_scanpy>
 ```
 
 ```{toctree}
 :maxdepth: 2
 :hidden:
-:caption: 下游分析
+:caption: 方法与数据规范
 
-tutorials/06_custom_h5ad_and_scanpy
+设计原理与适用范围 <chapters/01_motivation>
+工作流与数据规范 <chapters/02_components>
 ```
 
 ```{toctree}
@@ -96,5 +92,5 @@ tutorials/06_custom_h5ad_and_scanpy
 :hidden:
 :caption: 基准评测
 
-chapters/07_cli_and_benchmarks
+公开数据集评测 <chapters/07_cli_and_benchmarks>
 ```

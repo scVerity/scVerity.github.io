@@ -1,24 +1,24 @@
-# 批处理、`scVerity TUI` 交互与命令速查
+# 批处理与交互式 TUI
 
-`scVerity` 提供两种运行入口，底层三阶段闭环算法与导出产物完全一致：
+`scVerity` 提供批处理命令行与终端交互界面两种运行方式，二者调用相同的三阶段注释流程并生成一致的输出目录结构：
 
-| 运行模式 | 启动命令 | 适用场景 |
+| 运行方式 | 启动命令 | 适用场景 |
 | :--- | :--- | :--- |
-| **自动批处理** | `scverity annotate data.h5ad --output runs/out` | 服务器后台无人值守批量分析，一键产出 `annotated.h5ad` 与 `decision-tree.html` 网页报告。 |
-| **`scVerity TUI` 交互界面** | `scverity tui data.h5ad --output runs/out`<br>（或 `scverity annotate ... -i`） | **终端分屏交互界面**（Terminal User Interface）：同屏展示实时阶段进度看板与自然语言对话框，适合首次核对实验元数据、交互追问疑难亚群与裁决连续过渡态假设。 |
+| **批处理模式** | `scverity annotate data.h5ad --output runs/out` | 服务器后台批量作业，无需人工交互即可输出 `annotated.h5ad` 与 `decision-tree.html`。 |
+| **交互式 `scVerity TUI`** | `scverity tui data.h5ad --output runs/out`<br>（或 `scverity annotate ... -i`） | 终端分屏交互界面（Terminal User Interface），左侧为元数据确认与问答对话框、右侧为阶段任务进度面板，适合核对实验设计列、查询簇标志基因及复核连续过渡态亚群。 |
 
-## 1. `scVerity TUI` 终端交互流程
+## 1. `scVerity TUI` 交互分析流程
 
-启动交互会话：
+以人类骨髓示例数据启动交互会话：
 
 ```bash
 scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad \
   --output ./runs/bonemarrow-interactive
 ```
 
-### 第一步：Checkpoint 1 元数据确认与自然语言修订
+### 第一步：核对与修改实验元数据（Checkpoint 1）
 
-下方为 `140×42` Linux 终端在 **Checkpoint 1** 捕获的分屏画面（左侧为自动扫描生成的实验元数据卡片与底部对话框，右侧为实时状态看板）：
+启动后，系统自动扫描 `.h5ad` 中的整数计数层、基因标识符格式与 `adata.obs` 候选列，并在 **Checkpoint 1** 展示实验元数据摘要（下方为 140×42 终端实测画面）：
 
 ```text
  scVerity TUI · 交互式单细胞分析对话框  |  工作目录: bonemarrow-interactive  |  Ctrl+B 切换看板 · PgUp/PgDn 翻页 · /finish 完成
@@ -53,9 +53,9 @@ scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad
 ┌─ Agent 对话框 (输入自然语言或指令，Enter 发送) ────────────────────────────────────────────────────────────────────────────────────────┐
 ```
 
-在底部对话框输入 `"这是人骨髓 10x 3v3 单细胞数据，确认按 subject_no 作为供者列"` 并按回车后，系统即时解析自然语言并刷新 `platform="10x 3' v3"`、`donor="subject_no"`；再按回车即在后台异步启动三阶段分析（运行期间底部对话框保持可交互状态，不阻塞终端）：
+在底部输入框可以通过 `set` 键值对或自然语言补充实验信息。例如输入 `"这是人骨髓 10x 3v3 单细胞数据，确认按 subject_no 作为供者列"` 并回车，界面会即时更新 `platform="10x 3' v3"` 与 `donor="subject_no"`；再次按回车即在后台异步启动 Stage 1–3 计算（分析运行期间底部输入框仍可随时查询进度）：
 
-:::{dropdown} 查看输入自然语言修改后的终端刷新画面
+:::{dropdown} 查看自然语言更新元数据后的终端画面
 ```text
  scVerity TUI · 交互式单细胞分析对话框  |  工作目录: bonemarrow-interactive  |  Ctrl+B 切换看板 · PgUp/PgDn 翻页 · /finish 完成
  ● Intake Agent                                                                     │scVerity TUI · 等待确认元数据 (Waiting for you)
@@ -89,9 +89,9 @@ scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad
 ```
 :::
 
-### 第二步：Checkpoint 2 查看终审簇表与连续过渡态假设
+### 第二步：查看细胞簇注释表与待复核过渡态假设（Checkpoint 2）
 
-后台完成第三阶段并导出 `annotated.h5ad` 后，终端自动呈现全部细胞簇汇总表以及**可证伪未决/连续过渡态假设**：
+Stage 3 完成并写出 `annotated.h5ad` 后，界面自动输出细胞簇注释汇总表以及标记出的待复核过渡态与边界亚群假设：
 
 ```text
 ========================================================================================
@@ -144,30 +144,31 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 ====================================================================================
 ```
 
-每项未决假设均提供至少 2 个解剖相容的竞争 `Cell Ontology` 选项，分别对应三类常见生物学情形：
-- **连续分化过渡态**（`HYP-001`，`transitional_continuum`）：B 细胞谱系（`CL:0000945`）内平衡共表达成熟 B 细胞（`MS4A1/CD19`）与抗体分泌浆母细胞（`MZB1/JCHAIN/SDC1/XBP1`）程序的过渡细胞；
-- **有丝分裂周期状态遮蔽**（`HYP-002`，`proliferation_state_masked`）：高表达 `MKI67/TOP2A/CDK1/UBE2C/BIRC5` 有丝分裂核心程序、细粒度亚型受体被周期状态掩蔽的增殖单细胞；
-- **近缘前体争议**（`HYP-003`，`member_identity_dispute`）：经典单核细胞（`CL:0000860`）与前单核细胞（`CL:0000559`）之间的边界亚群。
+这三项待复核条目分别对应单细胞注释中常见的三类模糊边界：
+- **连续分化过渡态**（`HYP-001`，`transitional_continuum`）：在 B 淋巴谱系（`CL:0000945`）内同时表达成熟 B 细胞基因（*MS4A1*、*CD19*、*BANK1*、*CD79B*）与浆母细胞抗体分泌程序（*MZB1*、*JCHAIN*、*SDC1*、*XBP1*）的质控达标单细胞；
+- **细胞周期状态掩蔽**（`HYP-002`，`proliferation_state_masked`）：处于活跃 S/G2/M 期（高表达 *MKI67*、*TOP2A*、*CDK1*、*UBE2C*、*BIRC5*）、细粒度髓系亚型特异受体尚不显著的增殖细胞；
+- **近缘前体边界亚群**（`HYP-003`，`member_identity_dispute`）：簇 0 中位于经典单核细胞（`CL:0000860`）与前单核细胞（`CL:0000559`）转录边界的细胞子集。
 
-### 第三步：自然语言问答与专家假设裁决
+### 第三步：基于实测证据问答与交互确认
 
-运行期间或完成后，可直接在对话框内（或通过命令行 `scverity tui ask` / `scverity hypotheses`）基于实测证据追问任意细胞簇的标志基因与质控情况，或对过渡态假设给出裁决：
+分析完成后，既可以通过 `scverity tui ask` 查询特定细胞簇的差异标志基因与质控指标，也可以在 TUI 对话框中通过 `resolve` + `apply` 将专家复核结论写入新的迭代注释文件：
 
 ```bash
-# 基于实测结果追问任意细胞簇的标志物或质控指标
+# 查询任意细胞簇的特异标志基因与质控统计
 scverity tui ask --output ./runs/bonemarrow-interactive "簇 0 的特异标志基因与质控情况如何？"
 
-# 若专家确认连续过渡态应保留在共同父级谱系，可在 TUI 对话框内直接执行：
+# 在 TUI 对话框内确认将连续过渡态保留在共同父级谱系并导出更新后的 h5ad：
 # resolve HYP-001 parent 连续分化过渡谱系无离散边界，保留共同父级谱系
+# apply
 ```
 
-## 2. 常用命令速查
+## 2. 常用 CLI 子命令速查
 
-| 命令 | 功能说明 |
+| 命令 | 说明 |
 | :--- | :--- |
-| `scverity annotate <input.h5ad> --output <dir>` | 非交互式一键完成三阶段注释并导出 `annotated.h5ad` 与 `decision-tree.html`（加 `-i` 进入 `scVerity TUI`）。 |
-| `scverity tui [<input.h5ad>] --output <dir>` | 打开 `scVerity TUI` 分屏交互对话框（若 SSH 断连，仅传 `--output <dir>` 即可重连会话）。 |
-| `scverity tui clusters \| hypotheses` | 在普通终端直接打印全部细胞簇汇总表或未决连续过渡态假设清单。 |
-| `scverity tui ask --output <dir> "<问题>"` | 对已完成目录开展基于实测证据的自然语言问答。 |
-| `scverity init-config -i` / `doctor --strict` / `assets pull` | 保存模型 API 配置、自检 Python/R 环境与参考文件、按需下载公开评测数据集（如 `--cohort baron`）。 |
-| `scverity pseudobulk` / `score` | 按 `供者 × 细胞类型` 聚合原始整数伪批量计数矩阵，或对照外部 `--reference` 计算 `Cell Ontology` 评测指标。 |
+| `scverity annotate <input.h5ad> --output <dir>` | 批处理运行三阶段注释流程，输出 `annotated.h5ad` 与 `decision-tree.html`（附加 `-i` 可进入 `scVerity TUI`）。 |
+| `scverity tui [<input.h5ad>] --output <dir>` | 启动 `scVerity TUI` 分屏交互界面；SSH 断开后仅传入 `--output <dir>` 即可恢复已有会话。 |
+| `scverity tui clusters \| hypotheses` | 在标准终端直接打印细胞簇注释汇总表或待复核假设清单。 |
+| `scverity tui ask --output <dir> "<问题>"` | 基于当前运行目录的实测统计与质控结果进行问答查询。 |
+| `scverity init-config -i` / `doctor --strict` / `assets pull` | 配置模型接口、检查 Python/R 环境与参考资产完整性、按需拉取公开测试数据集（如 `--cohort baron`）。 |
+| `scverity pseudobulk` / `score` | 按 `供体 × 细胞类型` 聚合原始整数 pseudobulk 计数矩阵，或对照外部 `--reference` 计算 Cell Ontology 层级评测指标。 |

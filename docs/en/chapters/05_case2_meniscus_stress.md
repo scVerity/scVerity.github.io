@@ -1,6 +1,6 @@
-# Case 2: Articular Meniscus — Dissociation Stress, Myeloid Split & Continua
+# Articular Meniscus (Fu et al.): Dissociation Stress & Myeloid Subclustering
 
-Dense fibrocartilage requires prolonged collagenase digestion that triggers widespread **immediate-early and heat-shock stress** (`FOS/JUN/HSPA1A`) across the human knee articular meniscus dataset (Fu *et al.*, *eLife* 2022; `34,962` cells). At the same time, the tissue contains articular chondrocytes outside standard reference vocabularies alongside continuous mural (`PCL.1/2`) and mononuclear phagocyte (`Mac.Mo`) gradients.
+Dissociating dense fibrocartilage requires prolonged collagenase digestion. In the human knee articular meniscus atlas (Fu *et al.*, *eLife*, 2022; 34,962 cells), enzymatic digestion induces tissue-wide immediate-early and heat-shock gene expression (*FOS*, *JUN*, *HSPA1A*); moreover, articular chondrocytes are absent from blood- and viscus-centric reference datasets, while the tissue naturally harbors continuous vascular mural and mononuclear phagocyte gradients.
 
 ## 1. Download Data and Run Annotation
 
@@ -14,7 +14,7 @@ scverity annotate .scverity-runtime/data/cohorts/meniscus/input.h5ad \
 scverity tui clusters --output runs/meniscus
 ```
 
-Cluster summary table from `scverity tui clusters --output runs/meniscus` (Stage 3 refines `10` initial clusters into `11` clusters by splitting a mixed myeloid cluster):
+`scverity tui clusters --output runs/meniscus` shows how Stage 3 refines the 10 initial baseline clusters into 11 clusters by subclustering mixed myeloid cluster C7 (`7 split 1` and `7 split 2`):
 
 ```text
 ========================================================================================
@@ -36,24 +36,24 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 ========================================================================================
 ```
 
-## 2. Stress Deconfounding, Myeloid Subcluster Split & Spatial Continua
+## 2. Chondrocyte Annotation Under Dissociation Stress and Myeloid Subclustering
 
 ```{figure} ../_static/figures/case2_meniscus_inrun.png
 :name: fig-en-meniscus-inrun
-:alt: Articular meniscus initial unsupervised clusters UMAP, final split annotation UMAP, and matrix under stress dotplot
+:alt: Articular meniscus initial unsupervised clusters UMAP, final subclustered annotation UMAP, and matrix vs stress marker dotplot
 :width: 100%
 :align: center
 
-Articular meniscus walkthrough: (A) initial unsupervised 10-cluster UMAP (`C0–C9`); (B) final `scVerity` `Cell Ontology` UMAP (identifying chondrocytes and fibroblasts, splitting myeloid cluster `C7` into `CD1c+ cDC2` and macrophages, and marking the mural continuum as `unresolved`); (C) endogenous cartilage matrix (`COMP/ACAN/PRG4`) and `C1QA`/`CD1C` split verification amidst ubiquitous `FOS/HSPA1A` stress.
+Articular meniscus analysis: (A) initial unsupervised 10-cluster UMAP (C0–C9); (B) final `scVerity` Cell Ontology UMAP (annotating chondrocytes and fibroblasts, subclustering myeloid cluster C7 into CD1c<sup>+</sup> myeloid dendritic cells and macrophages, and marking the mural continuum as `unresolved`); (C) endogenous cartilage extracellular-matrix genes (*COMP*, *ACAN*, *PRG4*) and myeloid subclustering markers (*C1QA*, *CD1C*) amidst ubiquitous *FOS* and *HSPA1A* expression.
 ```
 
-1. **Orthogonal decoupling of dissociation stress from core chondrocyte identity**: As Panel **C** (columns 4–5) shows, `FOS` and `HSPA1A` are ubiquitous across cell types—hard stress filtering would discard most of the tissue. Decoupling the technical confounder vector $\mathcal{T}_{\mathrm{QC}}$ from the core lineage axis $\mathcal{L}_{\mathrm{CL}}$ allows `scVerity` to identify **chondrocytes** (`CL:0000138`) from intact `COMP/ACAN/PRG4` extracellular-matrix expression across donors.
-2. **Closed-loop subcluster split separating `CD1c+` cDC2s from macrophages**: Initial cluster `C7` mixes antigen-presenting dendritic cells with tissue macrophages. Stage 3 verifies donor-replicated separability and splits `C7` into `124` **`CD1c+` myeloid dendritic cells** (`7 split 1`, `CL:0002399`, `CD1C/FCER1A/CLEC10A+`) and `2,154` **macrophages** (`7 split 2`, `CL:0000235`, `C1QA/C1QC/MRC1+`).
-3. **Preserving continuous tissue gradients as open hypotheses**: Running `scverity tui hypotheses --output runs/meniscus` surfaces structured hypotheses matching the tissue's true continuous biology—including the pericyte $\leftrightarrow$ vascular smooth muscle mural continuum (`HYP-001`, corresponding to the authors' composite `PCL.1/2` label), the monocyte $\leftrightarrow$ macrophage continuum (`HYP-002`, matching `Mac.Mo`), the inner-to-outer zone fibroblast–chondrocyte gradient (`HYP-006`), and `MKI67/TOP2A+` mitotic leukocytes (`HYP-008`, matching `Cycling`).
+Columns 4–5 of Panel **C** show that *FOS* and *HSPA1A* are highly expressed across chondrocytes, fibroblasts, endothelial cells, and immune cells alike; filtering cells by a hard stress-score threshold would discard the majority of viable tissue cells. By controlling for acute dissociation-stress genes during kNN graph construction and differential testing—recording stress activity as a QC metric rather than letting it drive lineage calls—`scVerity` identifies three chondrocyte clusters (`chondrocyte`, `CL:0000138`) from their donor-replicated cartilage extracellular-matrix transcripts (*COMP*, *ACAN*, *PRG4*, *CILP*). Meanwhile, initial myeloid cluster C7 combines antigen-presenting dendritic cells with tissue macrophages; after verifying cross-donor separability on raw integer counts, Stage 3 splits C7 into 124 CD1c<sup>+</sup> myeloid dendritic cells (`7 split 1`, `CL:0002399`, expressing *CD1C*, *FCER1A*, *CLEC10A*) and 2,154 macrophages (`7 split 2`, `CL:0000235`, expressing *C1QA*, *C1QC*, *MRC1*).
 
-## 3. Accuracy Against Published Reference Labels
+Continuous microenvironmental gradients within the meniscus are likewise captured by `scverity tui hypotheses --output runs/meniscus`. The candidate hypotheses flagged for review—spanning the vascular mural pericyte–smooth muscle continuum (`HYP-001`), the infiltrating monocyte–macrophage continuum (`HYP-002`), the inner-to-outer zone fibroblast–chondrocyte spatial gradient (`HYP-006`), and *MKI67*<sup>+</sup>/*TOP2A*<sup>+</sup> mitotic leukocytes (`HYP-008`)—correspond directly to the composite or cell-cycle labels defined manually in Fu *et al.* (`PCL.1/2` pericyte-like mural cells, `Mac.Mo`, and `Cycling`).
 
-All `34,962` working cells are retained in `annotated.h5ad`; `27,953` cells carry single-lineage reference labels (while the remaining `7,009` carry composite `PCL.1/2`, `Mac.Mo`, or `Cycling` author labels):
+## 3. Comparison Against Author Reference Labels
+
+All 34,962 cells in the dataset are retained in `annotated.h5ad`. Among them, 27,953 cells carry unambiguous single-lineage reference labels in the original publication, whereas the remaining 7,009 cells carry composite cross-lineage (`PCL.1/2`, `Mac.Mo`) or cell-cycle-only (`Cycling`) author annotations that do not map to a single terminal Cell Ontology lineage:
 
 ```bash
 scverity score --analysis runs/meniscus/analysis \
@@ -67,8 +67,7 @@ scverity score --analysis runs/meniscus/analysis \
 :width: 100%
 :align: center
 
-Articular meniscus evaluation (`27,953` single-lineage reference cells): (left) overall `Directional ACC` and `Macro-F1`; (right) per-cell-type `F1` scores.
+Articular meniscus evaluation across 27,953 cells with single-lineage reference labels: (left) overall Directional ACC and Macro-F1; (right) per-class F1 scores.
 ```
 
-- Retaining 100% of stressed cells, `scVerity` reaches **`86.7%` Directional ACC** and **`74.4%` Macro-F1**;
-- **Chondrocytes** (`23,790` cells) achieve **`93.1%` F1** and split **dendritic cells** reach **`92.0%` F1**, alongside mast cells (`100.0%`), vascular endothelial cells (`99.4%`), and T cells (`98.8%`).
+Across the 27,953 single-lineage reference cells, `scVerity` achieves 86.7% Directional ACC and 74.4% Macro-F1, reaching 93.1% F1 on chondrocytes ($n=23,790$) and 92.0% F1 on subclustered dendritic cells, alongside high concordance on mast cells (100.0%), vascular endothelial cells (99.4%), and T cells (98.8%).

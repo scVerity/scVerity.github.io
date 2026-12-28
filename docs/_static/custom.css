@@ -7,6 +7,20 @@
     "Liberation Mono", monospace;
 }
 
+.bd-article-container p,
+.bd-article-container li {
+  line-height: 1.68;
+}
+
+.bd-article-container table.table {
+  font-size: 0.91rem;
+}
+
+.bd-article-container table.table thead th {
+  background-color: var(--pst-color-surface, #f8fafc);
+  font-weight: 600;
+}
+
 figure.align-center {
   margin: 1.5rem auto;
 }
@@ -15,7 +29,7 @@ figure.align-center figcaption {
   margin-top: 0.5rem;
   font-size: 0.88rem;
   color: var(--pst-color-text-muted, #475569);
-  line-height: 1.55;
+  line-height: 1.58;
   text-align: left;
 }
 

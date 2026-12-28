@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1292" height="404" viewBox="0 0 1292 404" role="img" aria-labelledby="arch-en-title arch-en-desc">
-  <title id="arch-en-title">scVerity Three-Stage Closed-Loop Architecture</title>
-  <desc id="arch-en-desc">Input and reference priors feed Stage 1 graph and paired DE, Stage 2 initial annotation, and Stage 3 iterative QC and boundary refinement with feedback verification.</desc>
+  <title id="arch-en-title">scVerity Three-Stage Annotation Workflow</title>
+  <desc id="arch-en-desc">Input validation and reference projection feed Stage 1 graph and cross-donor DE, Stage 2 initial ontology annotation, and Stage 3 cell-level QC and iterative cluster refinement.</desc>
   <style>
     text {font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif}
   </style>
   <rect width="1292" height="404" fill="#ffffff"/>
-  <rect x="24" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="44" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Input &amp; Reference Mapping</text><text x="44" y="86" font-size="13.5" fill="#334155">• Raw integer count matrix &amp; gene symbols</text><text x="44" y="114" font-size="13.5" fill="#334155">• Pan-organ manifold prior + Cell Ontology markers</text>
+  <rect x="24" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="44" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Input Validation &amp; Reference Projection</text><text x="44" y="86" font-size="13.5" fill="#334155">• Raw integer count check &amp; gene symbol unification</text><text x="44" y="114" font-size="13.5" fill="#334155">• Pan-organ manifold prior + Cell Ontology markers</text>
   <path d="M420 83 H444 M437 77 L444 83 L437 89" fill="none" stroke="#335c81" stroke-width="2.2"/>
-  <rect x="452" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="472" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Stage 1 · Graph &amp; Marker Summary</text><text x="472" y="86" font-size="13.5" fill="#334155">• Deconfounded local graph &amp; multi-scale clusters</text><text x="472" y="114" font-size="13.5" fill="#334155">• Cross-donor marker specificity on raw counts</text>
+  <rect x="452" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="472" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Stage 1 · Graph &amp; Marker Statistics</text><text x="472" y="86" font-size="13.5" fill="#334155">• Deconfounded kNN graph &amp; multi-scale clusters</text><text x="472" y="114" font-size="13.5" fill="#334155">• Cross-donor marker specificity on raw counts</text>
   <path d="M848 83 H872 M865 77 L872 83 L865 89" fill="none" stroke="#335c81" stroke-width="2.2"/>
-  <rect x="880" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="900" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Stage 2 · Initial Annotation</text><text x="900" y="86" font-size="13.5" fill="#334155">• Integrate cross-donor markers with organ niche</text><text x="900" y="114" font-size="13.5" fill="#334155">• Assign initial Cell Ontology terms &amp; flag ties</text>
+  <rect x="880" y="24" width="388" height="118" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/><text x="900" y="56" font-size="15.8" font-weight="700" fill="#1e3a5f">Stage 2 · Initial Ontology Annotation</text><text x="900" y="86" font-size="13.5" fill="#334155">• Combine cross-donor markers with organ context</text><text x="900" y="114" font-size="13.5" fill="#334155">• Assign initial Cell Ontology terms &amp; flag ambiguities</text>
 
   <path d="M1074 146 V174 M1068 167 L1074 174 L1080 167" fill="none" stroke="#0f766e" stroke-width="2.4"/>
   <rect x="24" y="180" width="1244" height="132" rx="9" fill="#f4fbf9" stroke="#99d5c9" stroke-width="1.4"/>
-  <text x="46" y="210" font-size="16.2" font-weight="700" fill="#0f766e">Stage 3 · Iterative QC &amp; Boundary Refinement</text>
-  <text x="46" y="239" font-size="13.5" fill="#1e293b">• Technical confounders: orthogonal evaluation of depth/MT outliers, ambient RNA, doublets, and dissociation stress</text>
-  <text x="46" y="266" font-size="13.5" fill="#1e293b">• Lineage resolution: sibling-subtype comparisons and single-cell identification of rare populations (e.g., Schwann, epsilon)</text>
-  <text x="46" y="293" font-size="13.5" fill="#1e293b">• Cluster boundary check (feedback loop): donor-replicated local split/merge revisions and open transitional hypotheses</text>
+  <text x="46" y="210" font-size="16.2" font-weight="700" fill="#0f766e">Stage 3 · Cell-Level QC &amp; Cluster Refinement</text>
+  <text x="46" y="239" font-size="13.5" fill="#1e293b">• Cell-level QC evaluation: within-batch depth/MT screening (3-MAD), DecontX ambient RNA, scDblFinder doublets, and stress scores</text>
+  <text x="46" y="266" font-size="13.5" fill="#1e293b">• Subtype &amp; rare subset resolution: sibling-subtype comparisons and within-cluster detection of rare cells (e.g., Schwann, epsilon)</text>
+  <text x="46" y="293" font-size="13.5" fill="#1e293b">• Iterative subclustering &amp; merging: verified on raw counts across donors, flagging genuine transitional cell continua</text>
 
   <path d="M646 180 V150" fill="none" stroke="#0f766e" stroke-width="2.1" stroke-dasharray="5 4"/>
   <path d="M640 156 L646 147 L652 156" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 
   <rect x="24" y="332" width="1244" height="50" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
-  <text x="646" y="362" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Outputs: annotated.h5ad (preserving raw counts with multi-scale clusters, Cell Ontology labels &amp; QC metrics) + decision-tree.html</text>
+  <text x="646" y="362" font-size="14" font-weight="600" fill="#0f172a" text-anchor="middle">Outputs: annotated.h5ad (preserving raw counts with multi-scale clusters, Cell Ontology labels &amp; cell-level QC metrics) + decision-tree.html</text>
 </svg>

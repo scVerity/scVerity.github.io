@@ -6,9 +6,10 @@ Run one unified installer (`scripts/install.sh`) on Linux servers, macOS, or Win
 No `sudo` privileges required:
 
 ```bash
-curl -fsSL -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-bash "Miniforge3-$(uname)-$(uname -m).sh" -b -p "$HOME/miniforge3"
-source "$HOME/miniforge3/etc/profile.d/conda.sh" && conda activate && "$HOME/miniforge3/bin/conda" init && mamba install -y -c conda-forge gh
+curl -fsSL --connect-timeout 8 -o Miniforge3.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh" \
+  || curl -fsSL -o Miniforge3.sh "https://mirrors.tuna.tsinghua.edu.cn/github-release/conda-forge/miniforge/LatestRelease/Miniforge3-$(uname)-$(uname -m).sh"
+bash Miniforge3.sh -b -p "$HOME/miniforge3"
+source "$HOME/miniforge3/etc/profile.d/conda.sh" && conda activate && "$HOME/miniforge3/bin/conda" init && mamba install -y -c conda-forge gh git
 gh auth login
 ```
 :::

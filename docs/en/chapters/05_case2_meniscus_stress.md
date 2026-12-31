@@ -71,4 +71,4 @@ scverity score --cohort meniscus \
 Articular meniscus evaluation across 27,953 cells with single-lineage reference labels: (left) overall ACC and Macro-F1; (right) per-class F1 scores.
 ```
 
-Across the 27,953 single-lineage reference cells, `scVerity` achieves 86.8% ACC and 73.7% Macro-F1, reaching 93.1% F1 on chondrocytes ($n=23,790$) and 88.9% F1 on subclustered dendritic cells, alongside high concordance on mast cells (100.0%), vascular endothelial cells (99.9%), and T cells (96.2%).
+Across the 27,953 single-lineage reference cells, `scVerity` achieves 86.7% ACC and 73.7% Macro-F1, reaching 93.1% F1 on chondrocytes ($n=23,790$) and 88.9% F1 on subclustered dendritic cells, alongside high concordance on mast cells (100.0%), vascular endothelial cells (99.4%), and T cells (96.4%).

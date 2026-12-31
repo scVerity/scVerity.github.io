@@ -96,21 +96,22 @@ In parallel, running `scverity tui hypotheses --output runs/baron` lists 5 candi
 
 ## 3. Comparison Against Author Reference Labels
 
-Evaluate the exported predictions against the published author annotations along the Cell Ontology `is_a` hierarchy:
+Evaluate the exported predictions against the published author annotations via the unified audited label-mapping table (`configs/benchmark/label_mapping.csv`, accepting exact biological matches and valid finer subtypes):
 
 ```bash
-scverity score --analysis runs/baron/analysis \
+scverity score --cohort baron \
+  --analysis runs/baron/analysis \
   --reference .scverity-runtime/data/cohorts/baron/reference.tsv \
   --output runs/baron/scores.json
 ```
 
 ```{figure} ../_static/figures/case1_baron_eval.png
 :name: fig-en-baron-eval
-:alt: Baron adult pancreatic islets overall Directional ACC, Macro-F1, and per-cell-type F1 evaluation
+:alt: Baron adult pancreatic islets overall ACC, Macro-F1, and per-cell-type F1 evaluation
 :width: 100%
 :align: center
 
-Baron adult pancreatic islets evaluation across all 8,569 cells: (left) cohort-wide Directional ACC and Macro-F1; (right) per-class F1 scores across all 13 reference cell populations.
+Baron adult pancreatic islets evaluation across all 8,569 cells: (left) cohort-wide ACC and Macro-F1; (right) per-class F1 scores across all 13 reference cell populations.
 ```
 
-Across all 8,569 profiled cells, `scVerity` reaches 95.2% Directional ACC and 92.7% Macro-F1, recovering rare Schwann cells (reference $n=13$, F1 96.0%), pancreatic $\varepsilon$ cells ($n=18$, F1 84.8%), and pancreatic PP cells ($n=255$, F1 97.1%) in close agreement with the published annotations. In [Scanpy & Pseudobulk](../tutorials/06_custom_h5ad_and_scanpy.ipynb), we load `runs/baron/annotated.h5ad` directly into Scanpy to demonstrate QC-based subsetting and donor-level pseudobulk aggregation.
+Across all 8,569 profiled cells, `scVerity` reaches 95.2% ACC and 92.6% Macro-F1, recovering rare Schwann cells (reference $n=13$, F1 96.0%), pancreatic $\varepsilon$ cells ($n=18$, F1 84.8%), and pancreatic PP cells ($n=255$, F1 97.1%) in close agreement with the published annotations. In [Scanpy & Pseudobulk](../tutorials/06_custom_h5ad_and_scanpy.ipynb), we load `runs/baron/annotated.h5ad` directly into Scanpy to demonstrate QC-based subsetting and donor-level pseudobulk aggregation.

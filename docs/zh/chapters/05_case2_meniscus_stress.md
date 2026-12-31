@@ -56,18 +56,19 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 全部 34,962 个细胞均保留在 `annotated.h5ad` 中参与建图与导出。原文献参考标签中有 27,953 个细胞具有明确的单一 Cell Ontology 谱系对应关系（其余 7,009 个细胞在原文中标注为跨谱系复合标签 `PCL.1/2`、`Mac.Mo` 或纯细胞周期标签 `Cycling`，不强行赋予单一终端谱系真值）：
 
 ```bash
-scverity score --analysis runs/meniscus/analysis \
+scverity score --cohort meniscus \
+  --analysis runs/meniscus/analysis \
   --reference .scverity-runtime/data/cohorts/meniscus/reference.tsv \
   --output runs/meniscus/scores.json
 ```
 
 ```{figure} ../_static/figures/case2_meniscus_eval.png
 :name: fig-zh-meniscus-eval
-:alt: 膝关节半月板整体方向准确率、Macro-F1 与逐细胞类型 F1 评估图
+:alt: 膝关节半月板整体准确率 ACC、Macro-F1 与逐细胞类型 F1 评估图
 :width: 100%
 :align: center
 
-膝关节半月板参考标签评估（27,953 个具单一谱系参考标签的细胞）：（左）全队列 Directional ACC 与 Macro-F1；（右）各参考细胞类型的 F1 得分。
+膝关节半月板参考标签评估（27,953 个具单一谱系参考标签的细胞）：（左）全队列 ACC 与 Macro-F1；（右）各参考细胞类型的 F1 得分。
 ```
 
-在这 27,953 个单一谱系参考细胞上，`scVerity` 的 Directional ACC 为 86.7%，Macro-F1 为 74.4%。其中 23,790 个软骨细胞的 F1 达到 93.1%，经局部拆分得到的树突状细胞 F1 达到 92.0%，肥大细胞（100.0%）、血管内皮细胞（99.4%）与 T 细胞（98.8%）也均保持高一致性。
+在这 27,953 个单一谱系参考细胞上，`scVerity` 的 ACC 为 86.8%，Macro-F1 为 73.7%。其中 23,790 个软骨细胞的 F1 达到 93.1%，经局部拆分得到的树突状细胞 F1 达到 88.9%，肥大细胞（100.0%）、血管内皮细胞（99.9%）与 T 细胞（96.2%）也均保持高一致性。

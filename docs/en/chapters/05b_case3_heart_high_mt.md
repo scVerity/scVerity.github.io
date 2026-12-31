@@ -59,23 +59,22 @@ Panel **C** plots each cell's mitochondrial transcript fraction against its nucl
 
 Among vascular and immune populations, Stage 3 resolves two mixed baseline clusters via cross-donor differential testing on raw counts (Panel **B**): mural cluster C5 is split into 700 *MYH11*<sup>+</sup> vascular smooth muscle cells (`5 split 1`, `CL:0000359`) and 2,807 *RGS5*<sup>+</sup>/*ABCC9*<sup>+</sup> pericytes (`5 split 2`, `CL:0000669`), while cytotoxic lymphocyte cluster C10 is split into 50 TCR-negative natural killer (NK) cells (`10 split 1`, `CL:0000623`, expressing *KLRD1* and *KIR3DL2*) and 460 CD8<sup>+</sup> $\alpha\beta$ cytotoxic T cells (`10 split 2`). Running `scverity tui hypotheses --output runs/heart` further displays candidate hypotheses for mural pericyte–smooth muscle continua, arterio/veno–capillary endothelial zonation, and cardiomyocytes co-expressing atrial and ventricular sarcomere genes.
 
-## 3. Comparison Against Tabula Sapiens Reference Labels and Multi-Axial Ontology Structure
+## 3. Comparison Against Tabula Sapiens Reference Labels
 
 ```bash
-scverity score --analysis runs/heart/analysis \
+scverity score --cohort heart \
+  --analysis runs/heart/analysis \
   --reference .scverity-runtime/data/cohorts/heart/reference.tsv \
   --output runs/heart/scores.json
 ```
 
 ```{figure} ../_static/figures/case3_heart_eval.png
 :name: fig-en-heart-eval
-:alt: Adult human heart overall Directional ACC, Macro-F1, and major cell-type F1 evaluation
+:alt: Adult human heart overall ACC, Macro-F1, and major cell-type F1 evaluation
 :width: 100%
 :align: center
 
-Adult human heart multi-platform evaluation (25,832 cells across 10x Chromium 3' v3 and Smart-seq2): (left) overall Directional ACC and Macro-F1; (right) F1 scores across major reference cell types.
+Adult human heart multi-platform evaluation (25,832 cells across 10x Chromium 3' v3 and Smart-seq2): (left) overall ACC and Macro-F1; (right) F1 scores across major reference cell types.
 ```
 
-Across all 25,832 cells spanning 10x 3' v3 and Smart-seq2 without discarding high-mitochondrial cardiomyocytes, `scVerity` achieves a Macro-F1 of 70.1% (including 96.3% F1 on cardiac fibroblasts, 86.3% on pericytes, 79.0% on macrophages, 70.3% on CD8<sup>+</sup> T cells, and 67.4% on vascular smooth muscle cells), while strict single-axis `is_a` Directional ACC is 46.3%.
-
-The gap between Macro-F1 and strict Directional ACC reflects a classic multi-axial classification distinction in Cell Ontology for vascular endothelium (which comprises more than 38% of this dataset). The Tabula Sapiens reference groups all cardiac vascular endothelium by **anatomical organ** under `cardiac endothelial cell` (`CL:0010008`), whereas `scVerity` assigns subsets with clear vascular-bed signatures (*CA4*/*RGCC* or *ACKR1*) by **vessel caliber** to `capillary endothelial cell` (`CL:0002144`) or `vein endothelial cell` (`CL:0002543`). Because vessel-caliber terms sit on a parallel `is_a` branch rather than beneath `cardiac endothelial cell` in the Cell Ontology DAG, strict frozen-axis `is_a` scoring counts those vascular-bed predictions as cross-branch mismatches. Depending on whether a downstream study focuses on organ-specific endothelium or arteriovenous/capillary zonation, users can select the appropriate granularity from the exported annotations.
+Across all 25,832 cells spanning 10x 3' v3 and Smart-seq2 without discarding high-mitochondrial cardiomyocytes, direct reference-label mapping evaluation—recognizing coronary arterial, capillary, venous, and endocardial endothelial predictions as valid finer vascular-bed subtypes of Tabula Sapiens `cardiac endothelial cell` while charging false positives strictly across all 22 cardiac reference classes—yields 68.2% overall ACC (+21.9 percentage points over disconnected single-axis Cell Ontology `is_a` scoring) and 52.6% unweighted Macro-F1 across the 22 classes. Major vascular, stromal, neural, and myeloid populations achieve high concordance, including cardiac endothelial cells ($n=10,092$, 95.7% F1), cardiac fibroblasts ($n=1,947$, 95.1%), erythrocytes (88.8%), pericytes ($n=2,029$, 86.3%), intrinsic cardiac neurons (86.3%), neutrophils (84.1%), macrophages (78.1%), vascular smooth muscle cells ($n=1,517$, 66.2%), and CD8<sup>+</sup> T cells (60.0%).

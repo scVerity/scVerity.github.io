@@ -168,4 +168,4 @@ scverity tui ask --output ./runs/bonemarrow-interactive "那它和簇 2 为什�
 | `scverity tui clusters \| cluster <id> \| hypotheses` | 在标准终端直接打印细胞簇注释汇总表、单簇结构化证据卡片或待复核假设清单。 |
 | `scverity tui ask --output <dir> "<问题>"` | 基于当前运行目录的实测统计、跨簇对比与历史对话上下文进行交互问答。 |
 | `scverity init-config -i` / `doctor --strict` / `assets pull` | 配置模型接口、检查 Python/R 环境与参考资产完整性、按需拉取公开测试数据集（如 `--cohort baron`）。 |
-| `scverity pseudobulk` / `score` | 按 `供体 × 细胞类型` 聚合原始整数 pseudobulk 计数矩阵，或对照外部 `--reference` 计算 Cell Ontology 层级评测指标。 |
+| `scverity pseudobulk` / `score` | 按 `供体 × 细胞类型` 聚合原始整数 pseudobulk 计数矩阵，或通过 `--cohort <id>` 基于唯一审查映射表（`configs/benchmark/label_mapping.csv`）对照 `--reference` 计算 ACC 与 Macro-F1。 |

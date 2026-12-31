@@ -96,21 +96,22 @@ Baron 成人胰岛注释结果：（A）初始无监督基准分簇 UMAP（C0–
 
 ## 3. 与原文献参考标签对比
 
-使用 `scverity score` 对照原文献作者发布的细胞标签，沿 Cell Ontology `is_a` 层级计算方向准确率（Directional ACC）与宏平均 F1（Macro-F1）：
+使用 `scverity score --cohort baron` 基于统一审查的参考标签映射表（`configs/benchmark/label_mapping.csv`，预测与参考细胞身份一致或为更细亚型记对）对照原文献发布的细胞标签计算准确率（ACC）与宏平均 F1（Macro-F1）：
 
 ```bash
-scverity score --analysis runs/baron/analysis \
+scverity score --cohort baron \
+  --analysis runs/baron/analysis \
   --reference .scverity-runtime/data/cohorts/baron/reference.tsv \
   --output runs/baron/scores.json
 ```
 
 ```{figure} ../_static/figures/case1_baron_eval.png
 :name: fig-zh-baron-eval
-:alt: Baron 成人胰岛整体方向准确率、Macro-F1 与 13 类细胞逐类 F1 评估图
+:alt: Baron 成人胰岛整体准确率 ACC、Macro-F1 与 13 类细胞逐类 F1 评估图
 :width: 100%
 :align: center
 
-Baron 成人胰岛参考标签评估（全部 8,569 个细胞）：（左）全队列 Directional ACC 与 Macro-F1；（右）13 类参考细胞群的逐类 F1 得分。
+Baron 成人胰岛参考标签评估（全部 8,569 个细胞）：（左）全队列 ACC 与 Macro-F1；（右）13 类参考细胞群的逐类 F1 得分。
 ```
 
-在保留全部 8,569 个细胞的条件下，全队列 Directional ACC 为 95.2%，13 个参考类别的 Macro-F1 为 92.7%。其中低频施万细胞（参考集 $n=13$，F1 为 96.0%）、胰岛 $\varepsilon$ 细胞（$n=18$，F1 为 84.8%）以及胰岛 PP 细胞（$n=255$，F1 为 97.1%）均与作者注释高度一致。在后续的 [Scanpy 下游与 Pseudobulk 教程](../tutorials/06_custom_h5ad_and_scanpy.ipynb)中，我们将直接读取本案例输出的 `runs/baron/annotated.h5ad` 演示按质控字段筛选细胞与构建供体级 pseudobulk 矩阵。
+在保留全部 8,569 个细胞的条件下，全队列 ACC 为 95.2%，13 个参考类别的 Macro-F1 为 92.6%。其中低频施万细胞（参考集 $n=13$，F1 为 96.0%）、胰岛 $\varepsilon$ 细胞（$n=18$，F1 为 84.8%）以及胰岛 PP 细胞（$n=255$，F1 为 97.1%）均与原文献注释高度一致。在后续的 [Scanpy 下游与 Pseudobulk 教程](../tutorials/06_custom_h5ad_and_scanpy.ipynb)中，我们将直接读取本案例输出的 `runs/baron/annotated.h5ad` 演示按质控字段筛选细胞与构建供体级 pseudobulk 矩阵。

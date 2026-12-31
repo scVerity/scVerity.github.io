@@ -168,4 +168,4 @@ scverity tui ask --output ./runs/bonemarrow-interactive "Why was it not merged w
 | `scverity tui clusters \| cluster <id> \| hypotheses` | Print the cluster annotation table, a structured single-cluster evidence card, or candidate hypotheses directly in a standard terminal. |
 | `scverity tui ask --output <dir> "<question>"` | Query measured differential expression, cross-cluster contrasts, and QC evidence with persistent multi-turn context. |
 | `scverity init-config -i` / `doctor --strict` / `assets pull` | Configure LLM API credentials, check Python/R runtime and reference assets, or download public datasets (e.g., `--cohort baron`). |
-| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk matrices, or evaluate predictions against `--reference` on the Cell Ontology hierarchy. |
+| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk matrices, or pass `--cohort <id>` to evaluate predictions against `--reference` via the audited mapping table (`configs/benchmark/label_mapping.csv`). |

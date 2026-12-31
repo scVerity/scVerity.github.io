@@ -56,18 +56,19 @@ Continuous microenvironmental gradients within the meniscus are likewise capture
 All 34,962 cells in the dataset are retained in `annotated.h5ad`. Among them, 27,953 cells carry unambiguous single-lineage reference labels in the original publication, whereas the remaining 7,009 cells carry composite cross-lineage (`PCL.1/2`, `Mac.Mo`) or cell-cycle-only (`Cycling`) author annotations that do not map to a single terminal Cell Ontology lineage:
 
 ```bash
-scverity score --analysis runs/meniscus/analysis \
+scverity score --cohort meniscus \
+  --analysis runs/meniscus/analysis \
   --reference .scverity-runtime/data/cohorts/meniscus/reference.tsv \
   --output runs/meniscus/scores.json
 ```
 
 ```{figure} ../_static/figures/case2_meniscus_eval.png
 :name: fig-en-meniscus-eval
-:alt: Articular meniscus overall Directional ACC, Macro-F1, and per-cell-type F1 evaluation
+:alt: Articular meniscus overall ACC, Macro-F1, and per-cell-type F1 evaluation
 :width: 100%
 :align: center
 
-Articular meniscus evaluation across 27,953 cells with single-lineage reference labels: (left) overall Directional ACC and Macro-F1; (right) per-class F1 scores.
+Articular meniscus evaluation across 27,953 cells with single-lineage reference labels: (left) overall ACC and Macro-F1; (right) per-class F1 scores.
 ```
 
-Across the 27,953 single-lineage reference cells, `scVerity` achieves 86.7% Directional ACC and 74.4% Macro-F1, reaching 93.1% F1 on chondrocytes ($n=23,790$) and 92.0% F1 on subclustered dendritic cells, alongside high concordance on mast cells (100.0%), vascular endothelial cells (99.4%), and T cells (98.8%).
+Across the 27,953 single-lineage reference cells, `scVerity` achieves 86.8% ACC and 73.7% Macro-F1, reaching 93.1% F1 on chondrocytes ($n=23,790$) and 88.9% F1 on subclustered dendritic cells, alongside high concordance on mast cells (100.0%), vascular endothelial cells (99.9%), and T cells (96.2%).

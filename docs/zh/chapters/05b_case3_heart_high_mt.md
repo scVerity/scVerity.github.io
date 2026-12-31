@@ -59,23 +59,22 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 在血管壁与免疫细胞群中，Stage 3 通过跨供体差异复验拆解了两个典型的混合簇（图 **B**）：将壁细胞簇 C5 拆分为 700 个 *MYH11*<sup>+</sup> 血管平滑肌细胞（`5 split 1`，`CL:0000359`）与 2,807 个 *RGS5*<sup>+</sup>/*ABCC9*<sup>+</sup> 周细胞（`5 split 2`，`CL:0000669`）；将细胞毒淋巴细胞簇 C10 拆分为 50 个 TCR 阴性自然杀伤（NK）细胞（`10 split 1`，`CL:0000623`，表达 *KLRD1*、*KIR3DL2*）与 460 个 CD8<sup>+</sup> $\alpha\beta$ 细胞毒性 T 细胞（`10 split 2`）。运行 `scverity tui hypotheses --output runs/heart` 可进一步查看壁细胞连续群、动静脉—毛细血管内皮分带及双心腔肌小节共表达细胞的待复核假设。
 
-## 3. 与 Tabula Sapiens 参考标签对比及本体命名轴讨论
+## 3. 与 Tabula Sapiens 参考标签对比
 
 ```bash
-scverity score --analysis runs/heart/analysis \
+scverity score --cohort heart \
+  --analysis runs/heart/analysis \
   --reference .scverity-runtime/data/cohorts/heart/reference.tsv \
   --output runs/heart/scores.json
 ```
 
 ```{figure} ../_static/figures/case3_heart_eval.png
 :name: fig-zh-heart-eval
-:alt: 成人心脏跨平台队列整体方向准确率、Macro-F1 与主要细胞类型 F1 评估图
+:alt: 成人心脏跨平台队列整体准确率 ACC、Macro-F1 与主要细胞类型 F1 评估图
 :width: 100%
 :align: center
 
-成人心脏跨平台队列参考标签评估（25,832 个细胞，10x Chromium 3' v3 + Smart-seq2）：（左）全队列 Directional ACC 与 Macro-F1；（右）主要参考细胞类型的 F1 得分。
+成人心脏跨平台队列参考标签评估（25,832 个细胞，10x Chromium 3' v3 + Smart-seq2）：（左）全队列 ACC 与 Macro-F1；（右）主要参考细胞类型的 F1 得分。
 ```
 
-在完整保留高线粒体心肌细胞并跨 10x 3' v3 与 Smart-seq2 双平台联合分析的条件下，全队列 Macro-F1 为 70.1%（其中占比较高的心脏成纤维细胞 F1 为 96.3%、周细胞 86.3%、巨噬细胞 79.0%、CD8<sup>+</sup> T 细胞 70.3%、血管平滑肌细胞 67.4%），而按冻结参考轴严格计算的 `is_a` 方向准确率（Directional ACC）为 46.3%。
-
-Macro-F1 与 Directional ACC 之间的差异主要源于血管内皮细胞（占全队列细胞总数逾 38%）在 Cell Ontology 中的多轴分类结构：Tabula Sapiens 参考集按**所属解剖器官**将心脏血管内皮统一标注为 `cardiac endothelial cell`（`CL:0010008`），而 `scVerity` 依据 *CA4*/*RGCC* 与 *ACKR1* 等血管床标志基因将其中部分亚群按**血管口径类型**细分为毛细血管内皮细胞（`capillary endothelial cell`，`CL:0002144`）或静脉内皮细胞（`vein endothelial cell`，`CL:0002543`）。在 Cell Ontology 的 `is_a` 有向无环图中，按血管床划分的内皮子类并不位于 `cardiac endothelial cell` 子树之下，因此在严格单轴 `is_a` 计分规则下被记为跨分支差异。下游分析时可根据课题关注的是器官特异内皮还是动静脉/毛细血管分带选择相应粒度。
+在完整保留高线粒体心肌细胞并跨 10x 3' v3 与 Smart-seq2 双平台联合分析的条件下，按统一审查的参考标签直接映射规则（将冠状动脉、毛细血管、静脉与心内膜内皮识别为心脏内皮细胞 `cardiac endothelial cell` 的更细血管床亚型，并对全部 22 个参考类别严格统计误报归属），全队列整体准确率（ACC）达到 68.2%（较未建边 Cell Ontology 单轴 `is_a` 评分回升 21.9 个百分点），22 类无权平均 Macro-F1 为 52.6%。其中主要实质、血管与基质细胞群均达到高一致性：心脏内皮细胞（$n=10,092$）F1 为 95.7%、心脏成纤维细胞（$n=1,947$）95.1%、红细胞 88.8%、周细胞（$n=2,029$）86.3%、心脏神经元 86.3%、中性粒细胞 84.1%、巨噬细胞 78.1%、血管平滑肌细胞（$n=1,517$）66.2% 以及 CD8<sup>+</sup> T 细胞 60.0%。

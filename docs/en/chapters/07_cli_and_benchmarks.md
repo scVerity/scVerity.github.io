@@ -1,4 +1,4 @@
-# Public Dataset Benchmarks
+# Multi-Baseline Benchmark Evaluation
 
 ## 1. Datasets and Baseline Methods (897,081 Cells)
 
@@ -9,38 +9,38 @@ We benchmarked unattended `scVerity` (configured with **DeepSeek-V4.1-Flash**) a
 3. **SingleR (Pan-Organ Reference)**: To control for reference coverage differences, SingleR run on reference profiles constructed from the same human pan-organ single-cell corpus used to pretrain `scManifold`.
 4. **CellTypist (Pan-Organ Reference)**: L2-regularized logistic-regression classifier with Leiden majority-voting smoothing trained on the same human pan-organ reference corpus.
 5. **SCimilarity (v1.1)**: Pretrained pan-human single-cell foundation model performing embedding kNN retrieval onto Cell Ontology terms.
-6. **CASSIA (v1.4.0)**: Multi-agent LLM cell-type annotation framework operating on cluster-level top differentially expressed marker genes with quality scoring.
-7. **mLLMCelltype (v2.0.8)**: Multi-round LLM discussion and consensus annotation tool operating on cluster-level differentially expressed marker genes.
+6. **CASSIA (v1.4.0)**: Multi-agent LLM cell-type annotation and quality-scoring toolkit driven by cluster top differential marker genes.
+7. **mLLMCelltype (v2.0.8)**: Multi-LLM iterative discussion and consensus annotation toolkit driven by cluster marker gene lists.
 
-## 2. Evaluation Metrics and 9-Dataset Results
+## 2. Evaluation Metrics and 9-Dataset Comparison
 
-All methods are evaluated on the same frozen Cell Ontology (CL) directed acyclic graph (table entries report `Directional ACC (%) / Macro-F1 (%)`):
-- **Directional Accuracy (Directional ACC)**: A prediction counts as correct if it equals the reference Cell Ontology term or is a valid finer `is_a` descendant subtype; overly broad ancestor terms, cross-branch predictions, or missing labels count as incorrect.
-- **Macro-F1**: Unweighted arithmetic mean of per-class F1 scores across all ground-truth Cell Ontology classes present in a dataset under the same `is_a` directional rule, weighting rare populations equally with abundant cell types.
+To eliminate vocabulary conversion penalties between tools outputting Cell Ontology identifiers and tools outputting free-text biological names, all raw predicted labels are evaluated directly against the original author reference annotations (preserving 176 fine-grained reference cell classes across the 9 datasets) through a human-audited predicted-to-reference label mapping table (table entries report `ACC (%) / Macro-F1 (%)`):
+- **Accuracy (ACC)**: A predicted label counts as correct if it matches the biological identity of the author reference label or resolves a valid finer subtype of that reference class; overly broad parent labels, wrong or foreign-organ lineages, and unannotated cells count as incorrect.
+- **Macro-F1**: Unweighted arithmetic mean of per-class F1 scores across all evaluable author reference classes present in each dataset under the same exact-or-finer rule, weighting rare populations equally with abundant cell types.
 
 ```{figure} ../_static/figures/tutorial_nine_cohorts_baselines.png
 :name: fig-en-ch07-nine-baselines
-:alt: Joint Directional ACC and Macro-F1 benchmark across 9 human datasets and 8 methods
+:alt: Joint ACC and Macro-F1 benchmark across 9 human datasets and 8 methods
 :width: 100%
 :align: center
 
-Joint Directional ACC and Macro-F1 comparison across 9 public human single-cell datasets (897,081 cells): (left) per-dataset Macro-F1 (solid bars) and Directional ACC (◆ / ○ markers) for each method; (right) 9-dataset unweighted mean Directional ACC and Macro-F1.
+Joint ACC and Macro-F1 comparison across 9 public human single-cell datasets (897,081 cells): (left) per-dataset Macro-F1 (solid bars) and ACC (◆ / ○ markers) for each method; (right) 9-dataset unweighted mean ACC and Macro-F1.
 ```
 
 | Dataset | Tissue | Cells (Evaluable) | **scVerity** | DSH (DeepSeek-V4.1-Flash + bioSkills) | SingleR (Standard Ref) | SingleR (Pan-Organ) | CellTypist (Pan-Organ) | SCimilarity v1.1 | CASSIA v1.4.0 | mLLMCelltype v2.0.8 |
 | :--- | :--- | ---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `gse156728` | Pan-cancer T cells | 368,852 | **65.02 / 58.16** | 42.48 / 32.77 | 32.29 / 29.61 | 21.89 / 21.22 | 19.22 / 13.88 | 10.84 / 15.89 | 19.47 / 11.16 | 16.89 / 12.45 |
-| `gse179994` | NSCLC T cells | 118,362 | **75.94 / 62.67** | 67.00 / 43.16 | 52.43 / 30.51 | 43.94 / 23.85 | 44.75 / 21.59 | 33.53 / 17.02 | 49.63 / 22.00 | 43.30 / 24.10 |
-| `spleen` | Adult spleen | 105,038 | **70.74 / 71.38** | 62.28 / 56.80 | 38.31 / 37.45 | 36.72 / 51.35 | 26.00 / 36.40 | 65.04 / 65.91 | 30.31 / 28.14 | 17.67 / 19.01 |
-| `small_intestine` | Adult small intestine | 89,849 | **70.56 / 75.96** | 59.61 / 64.52 | 54.78 / 53.68 | 45.26 / 49.73 | 60.81 / 61.90 | 56.28 / 50.69 | 61.83 / 46.80 | 61.27 / 38.49 |
-| `prostate_apostolov_2024` | Adult prostate | 68,233 | **74.20 / 77.98** | 62.83 / 62.93 | 45.84 / 33.44 | 35.18 / 42.73 | 47.01 / 53.69 | 37.09 / 45.56 | 34.16 / 35.54 | 37.19 / 35.04 |
-| `lung` | Adult lung | 65,847 | **82.44 / 69.11** | 68.00 / 37.37 | 75.98 / 48.67 | 69.55 / 52.44 | 71.49 / 37.87 | 69.88 / 48.84 | 70.08 / 33.86 | 66.09 / 32.01 |
-| `gse249684_thymus` | Developing thymus | 37,369 | **57.40 / 48.73** | 29.57 / 34.33 | 7.74 / 13.02 | 4.11 / 13.03 | 3.85 / 12.79 | 5.22 / 4.91 | 7.11 / 16.73 | 7.11 / 16.73 |
-| `baron` | Pancreatic islets | 8,569 | 95.05 / 92.55 | **96.67 / 96.57** | 90.77 / 72.85 | 85.46 / 62.88 | 91.35 / 56.12 | 75.43 / 56.95 | 86.98 / 60.92 | 47.42 / 43.57 |
-| `meniscus` | Articular meniscus | 34,962 (27,953) | **87.21 / 74.64** | 81.40 / 48.91 | 41.75 / 27.04 | 9.10 / 43.36 | 13.19 / 46.50 | 2.63 / 37.35 | 73.39 / 35.36 | 51.87 / 21.33 |
-| **9-Dataset Unweighted Mean** | **Arithmetic mean across cohorts** | **897,081** (890,072) | **75.40 / 70.13** | 63.32 / 53.04 | 48.88 / 38.47 | 39.02 / 40.07 | 41.96 / 37.86 | 39.55 / 38.13 | 48.11 / 32.28 | 38.75 / 26.97 |
-| **9-Dataset Cell-Weighted Mean** | **Weighted by evaluable cells** | **897,081** (890,072) | **70.37 / 64.90** | 54.46 / 44.03 | 42.05 / 34.43 | 32.94 / 32.71 | 33.47 / 28.62 | 31.35 / 30.78 | 35.73 / 23.22 | 31.15 / 21.34 |
+| `gse156728` | Pan-cancer T cells | 368,852 | **55.05 / 43.87** | 41.32 / 24.87 | 32.99 / 26.97 | 27.87 / 24.85 | 23.79 / 17.19 | 18.35 / 16.92 | 31.01 / 21.83 | 24.10 / 18.89 |
+| `gse179994` | NSCLC T cells | 118,362 | 68.92 / **53.80** | 69.58 / 39.52 | 58.19 / 39.94 | 56.08 / 32.20 | 54.92 / 34.72 | 45.69 / 26.95 | **69.60** / 41.57 | 49.73 / 31.18 |
+| `spleen` | Adult spleen | 105,038 | **70.69 / 66.56** | 67.94 / 54.35 | 45.32 / 39.94 | 39.11 / 48.54 | 30.99 / 36.88 | 65.30 / 62.57 | 34.40 / 20.07 | 25.06 / 18.09 |
+| `small_intestine` | Adult small intestine | 89,849 | **70.69 / 74.51** | 60.55 / 66.45 | 47.69 / 48.49 | 45.09 / 46.14 | 61.19 / 62.33 | 56.64 / 51.22 | 61.83 / 43.18 | 61.27 / 37.78 |
+| `prostate_apostolov_2024` | Adult prostate | 68,233 | **78.64 / 77.58** | 74.37 / 68.09 | 49.47 / 37.45 | 43.83 / 46.08 | 53.24 / 56.33 | 45.62 / 51.33 | 70.53 / 51.86 | 71.19 / 48.66 |
+| `lung` | Adult lung | 65,847 | **82.98 / 65.21** | 70.01 / 35.82 | 78.54 / 57.85 | 69.99 / 49.95 | 73.55 / 42.98 | 71.79 / 51.85 | 76.10 / 39.33 | 67.91 / 34.78 |
+| `gse249684_thymus` | Developing thymus | 37,369 | 60.22 / **48.20** | 55.08 / 44.87 | 61.53 / 40.78 | 36.53 / 35.03 | 31.34 / 33.37 | 31.29 / 23.33 | **62.57** / 45.58 | 61.03 / 45.34 |
+| `baron` | Pancreatic islets | 8,569 | 95.04 / 92.39 | **96.67 / 96.57** | 93.59 / 80.04 | 85.37 / 56.03 | 91.35 / 56.12 | 75.45 / 56.96 | 95.81 / 64.62 | 94.38 / 65.02 |
+| `meniscus` | Articular meniscus | 34,962 (27,953) | **86.08 / 71.97** | 81.60 / 42.46 | 38.09 / 18.25 | 5.34 / 39.78 | 9.50 / 45.52 | 2.47 / 36.12 | 68.90 / 27.02 | 51.87 / 18.96 |
+| **9-Dataset Unweighted Mean** | **Arithmetic mean across cohorts** | **897,081** (890,072) | **74.26 / 66.01** | 68.57 / 52.55 | 56.16 / 43.30 | 45.47 / 42.06 | 47.76 / 42.83 | 45.84 / 41.92 | 63.42 / 39.45 | 56.28 / 35.41 |
+| **9-Dataset Cell-Weighted Mean** | **Weighted by evaluable cells** | **897,081** (890,072) | **65.77 / 56.65** | 57.19 / 40.70 | 45.86 / 36.30 | 39.24 / 35.45 | 39.01 / 33.25 | 38.03 / 33.59 | 49.16 / 31.57 | 41.32 / 27.35 |
 
-Across the 9 datasets, `scVerity` attains an unweighted mean Directional ACC of 75.40% and Macro-F1 of 70.13% (70.37% and 64.90% when weighted by evaluable cell count), improving both cross-cohort accuracy and runtime efficiency over the same-model DSH baseline equipped with `GPTomics/bioSkills` and `K-Dense-AI/scientific-agent-skills` (unweighted 63.32% / 53.04%; cell-weighted 54.46% / 44.03%). Gains over single-pass static reference transfer (SingleR, CellTypist, SCimilarity) and cluster top-gene LLM prompting (CASSIA, mLLMCelltype) are largest on cohorts requiring fine sibling-subtype discrimination or confounder control—such as tumor-infiltrating T-cell atlases (`gse156728`, `gse179994`), developing thymus (`gse249684_thymus`), and dissociation-stressed articular meniscus containing out-of-reference chondrocytes (`meniscus`).
+Across the 9 datasets, `scVerity` attains an unweighted mean ACC of 74.26% and Macro-F1 of 66.01% (65.77% and 56.65% when weighted by evaluable cell count), outperforming the same-model DSH baseline equipped with `GPTomics/bioSkills` and `K-Dense-AI/scientific-agent-skills` (unweighted 68.57% / 52.55%; cell-weighted 57.19% / 40.70%) by +13.46 percentage points in Macro-F1 alongside a 3.04× runtime speedup. Direct mapping against original author reference labels substantially recovers the overall accuracy (ACC) of natural-language LLM baselines (CASSIA and mLLMCelltype) on pancreatic islets, prostate, and developing thymus; meanwhile, `scVerity` maintains substantially higher Macro-F1 across cohorts requiring rare-population recall, tissue-resident or exhausted T-cell subtype discrimination (`gse156728`, `gse179994`), and dissociation-stress control (`meniscus`) (when the 6,973 composite `PCL.1/2` mural and `Mac.Mo` myeloid cells in `meniscus` are additionally evaluated across 897,045 cells, `scVerity` reaches 87.99% / 74.45% on `meniscus` and 74.47% / 66.29% unweighted mean across all 9 datasets).
 
-*Note: Values in the table above come from the unified frozen benchmark batch; single-cohort walkthrough runs in the preceding chapters (e.g., `baron` 95.2% / 92.7% vs. 95.05% / 92.55%, `meniscus` 86.7% / 74.4% vs. 87.21% / 74.64%) reflect `<0.6` percentage points of normal LLM sampling variance across independent live runs. See [Batch CLI & Interactive TUI](04b_interactive_cli.md) for CLI flags and [Workflow & Data Schema](02_components.md) for exported `adata.obs` definitions.*
+*Note: The benchmark table above scores all 8 methods uniformly via audited direct mapping to the original author reference labels; single-cohort walkthrough chapters invoke the built-in `scverity score` CLI against the bundled `reference.tsv` (`Cell Ontology` `is_a` reference IDs, e.g., `baron` 95.2% / 92.7%, `meniscus` 86.7% / 74.4%). See [Batch CLI & Interactive TUI](04b_interactive_cli.md) for CLI flags and [Workflow & Data Schema](02_components.md) for exported `adata.obs` definitions.*

@@ -27,7 +27,7 @@ Live `scVerity TUI` terminal recording: Stage 0 count-layer and Ensembl-to-HGNC 
 
 ### Step 1: Review and Override Study Metadata (Checkpoint 1)
 
-At startup, `scVerity` inspects the `.h5ad` count layers, gene identifier namespace, UMI/gene quantiles, and `adata.obs` candidate columns, pausing at **Checkpoint 1** to display the detected study metadata and parenchymal co-expression rationale (the TUI chrome displays bilingual labels while accepting `set key=value` commands or English/Chinese natural-language questions and overrides):
+At startup, `scVerity` inspects the `.h5ad` count layers, gene identifier format, and `adata.obs` candidate columns, pausing at **Checkpoint 1** to display the detected study metadata and count-matrix summary (accepting `set key=value` commands or English/Chinese natural-language questions and overrides):
 
 ```text
  scVerity TUI  |  bonemarrow-interactive  |  焦点:对话区 · 滚轮/↑↓/PgUp翻页 · Tab切焦点 · Ctrl+B看板 · /help · /finish
@@ -168,4 +168,4 @@ scverity tui ask --output ./runs/bonemarrow-interactive "Why was it not merged w
 | `scverity tui clusters \| cluster <id> \| hypotheses` | Print the cluster annotation table, a structured single-cluster evidence card, or candidate hypotheses directly in a standard terminal. |
 | `scverity tui ask --output <dir> "<question>"` | Query measured differential expression, cross-cluster contrasts, and QC evidence with persistent multi-turn context. |
 | `scverity init-config -i` / `doctor --strict` / `assets pull` | Configure LLM API credentials, check Python/R runtime and reference assets, or download public datasets (e.g., `--cohort baron`). |
-| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk matrices, or pass `--cohort <id>` to evaluate predictions against `--reference` via the audited mapping table (`configs/benchmark/label_mapping.csv`). |
+| `scverity pseudobulk` / `score` | Aggregate `donor × cell-type` raw integer pseudobulk count matrices, or evaluate predicted annotations against a reference label table (`--reference`). |

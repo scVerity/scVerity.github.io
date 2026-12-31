@@ -47,7 +47,7 @@ scverity annotate .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl
 scverity tui clusters --output ./runs/quickstart
 ```
 
-`scverity tui clusters --output ./runs/quickstart` prints the per-cluster cell counts, confirmation status (`confirmed` vs. `unresolved`), canonical Cell Ontology labels and IDs, and the top 5 COSG-ranked specific marker genes computed on raw counts (note: the top title line in captured CLI tables reflects the default bilingual banner):
+`scverity tui clusters --output ./runs/quickstart` prints the per-cluster cell counts, confirmation status (`confirmed` vs. `unresolved`), canonical Cell Ontology labels and IDs, and the top 5 COSG-ranked specific marker genes computed on raw counts:
 
 ```text
 ========================================================================================

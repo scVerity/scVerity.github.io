@@ -16,7 +16,7 @@ scverity annotate .scverity-runtime/data/cohorts/baron/input.h5ad \
 scverity tui clusters --output runs/baron
 ```
 
-`scverity tui clusters --output runs/baron` prints the summary table across the 13 baseline clusters (with the default bilingual table title line):
+`scverity tui clusters --output runs/baron` prints the summary table across the 13 baseline clusters:
 
 ```text
 ========================================================================================
@@ -96,7 +96,7 @@ In parallel, running `scverity tui hypotheses --output runs/baron` lists 5 candi
 
 ## 3. Comparison Against Author Reference Labels
 
-Evaluate the exported predictions against the published author annotations via the unified audited label-mapping table (`configs/benchmark/label_mapping.csv`, accepting exact biological matches and valid finer subtypes):
+Run `scverity score` to evaluate the exported predictions against the published author cell-type labels (counting exact matches and valid finer subtypes as correct):
 
 ```bash
 scverity score --cohort baron \

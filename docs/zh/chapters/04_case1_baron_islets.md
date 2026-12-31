@@ -96,7 +96,7 @@ Baron 成人胰岛注释结果：（A）初始无监督基准分簇 UMAP（C0–
 
 ## 3. 与原文献参考标签对比
 
-使用 `scverity score --cohort baron` 基于统一审查的参考标签映射表（`configs/benchmark/label_mapping.csv`，预测与参考细胞身份一致或为更细亚型记对）对照原文献发布的细胞标签计算准确率（ACC）与宏平均 F1（Macro-F1）：
+运行 `scverity score` 对照原文献发布的参考细胞标签计算准确率（ACC）与宏平均 F1（Macro-F1，预测细胞类型与参考标签一致或为其更细亚型时记为正确）：
 
 ```bash
 scverity score --cohort baron \

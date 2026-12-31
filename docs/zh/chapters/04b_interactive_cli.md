@@ -27,7 +27,7 @@ scverity tui .scverity-runtime/data/sample-h5ad/quickstart_cohort_B_ensembl.h5ad
 
 ### 第一步：核对与修改实验元数据（Checkpoint 1）
 
-启动后，系统自动扫描 `.h5ad` 中的整数计数层、基因标识符格式与 `adata.obs` 候选列，并在 **Checkpoint 1** 展示实验元数据摘要、UMI 与检出基因分位数及实质细胞共表达推断依据：
+启动后，系统自动扫描 `.h5ad` 中的整数计数层、基因标识符格式与 `adata.obs` 候选列，并在 **Checkpoint 1** 展示自动识别的实验元数据与计数矩阵摘要：
 
 ```text
  scVerity TUI  |  bonemarrow-interactive  |  焦点:对话区 · 滚轮/↑↓/PgUp翻页 · Tab切焦点 · Ctrl+B看板 · /help · /finish
@@ -168,4 +168,4 @@ scverity tui ask --output ./runs/bonemarrow-interactive "那它和簇 2 为什�
 | `scverity tui clusters \| cluster <id> \| hypotheses` | 在标准终端直接打印细胞簇注释汇总表、单簇结构化证据卡片或待复核假设清单。 |
 | `scverity tui ask --output <dir> "<问题>"` | 基于当前运行目录的实测统计、跨簇对比与历史对话上下文进行交互问答。 |
 | `scverity init-config -i` / `doctor --strict` / `assets pull` | 配置模型接口、检查 Python/R 环境与参考资产完整性、按需拉取公开测试数据集（如 `--cohort baron`）。 |
-| `scverity pseudobulk` / `score` | 按 `供体 × 细胞类型` 聚合原始整数 pseudobulk 计数矩阵，或通过 `--cohort <id>` 基于唯一审查映射表（`configs/benchmark/label_mapping.csv`）对照 `--reference` 计算 ACC 与 Macro-F1。 |
+| `scverity pseudobulk` / `score` | 按 `供体 × 细胞类型` 聚合原始整数 pseudobulk 计数矩阵，或对照参考标签表（`--reference`）计算注释准确率（ACC）与 Macro-F1。 |

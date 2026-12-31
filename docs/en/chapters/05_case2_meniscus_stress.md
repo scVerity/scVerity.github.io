@@ -53,7 +53,7 @@ Continuous microenvironmental gradients within the meniscus are likewise capture
 
 ## 3. Comparison Against Author Reference Labels
 
-All 34,962 cells in the dataset are retained in `annotated.h5ad`. Among them, 27,953 cells carry unambiguous single-lineage reference labels in the original publication, whereas the remaining 7,009 cells carry composite cross-lineage (`PCL.1/2`, `Mac.Mo`) or cell-cycle-only (`Cycling`) author annotations that do not map to a single terminal Cell Ontology lineage:
+All 34,962 cells are retained in `annotated.h5ad`. Evaluating against the 27,953 cells that carry single-lineage reference labels in the original publication (the remaining 7,009 cells carry composite `PCL.1/2`, `Mac.Mo`, or cell-cycle `Cycling` author labels):
 
 ```bash
 scverity score --cohort meniscus \

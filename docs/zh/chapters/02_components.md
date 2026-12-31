@@ -62,7 +62,7 @@
 | :--- | :--- | :--- |
 | `final_reviewed_cl` | `string` | 最终复核后的单细胞 Cell Ontology 标识符（如 `CL:0000169`）。 |
 | `final_reviewed_label` | `string` | `final_reviewed_cl` 对应的标准 Cell Ontology 细胞类型名称（如 `type B pancreatic cell`）。 |
-| `annotation_status` | `string` | 注释确认状态：`confirmed`（确认单一谱系）、`unresolved`（连续过渡态、周期掩蔽或待定边界）或 `excluded`（非人源嵌合等未纳入工作轴的条码）。 |
+| `annotation_status` | `string` | 注释确认状态：`confirmed`（确认单一谱系）、`unresolved`（连续过渡态、周期掩蔽或待定边界）或 `excluded`（如 PDX 样本中自动排除的非人源细胞）。 |
 | `scverity_leiden_coarser` | `string` | 粗分辨率 Leiden 分簇编号。 |
 | `scverity_leiden_selected` | `string` | 稳定性平台基准分辨率初始 Leiden 分簇编号。 |
 | `scverity_leiden_finer` | `string` | 细分辨率 Leiden 分簇编号。 |

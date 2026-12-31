@@ -62,7 +62,7 @@ Completed runs write the following files under `--output` and can be inspected f
 | :--- | :--- | :--- |
 | `final_reviewed_cl` | `string` | Final per-cell Cell Ontology identifier after Stage 3 review (e.g., `CL:0000169`). |
 | `final_reviewed_label` | `string` | Canonical Cell Ontology term name corresponding to `final_reviewed_cl` (e.g., `type B pancreatic cell`). |
-| `annotation_status` | `string` | Confirmation status: `confirmed` (verified single lineage), `unresolved` (transitional continuum, cell-cycle masked, or boundary tie), or `excluded` (non-human chimeric barcodes excluded from the human working set). |
+| `annotation_status` | `string` | Confirmation status: `confirmed` (verified single lineage), `unresolved` (transitional continuum, cell-cycle masked, or boundary tie), or `excluded` (non-human cells automatically excluded from chimeric PDX samples). |
 | `scverity_leiden_coarser` | `string` | Coarse-resolution Leiden cluster assignment. |
 | `scverity_leiden_selected` | `string` | Baseline stability-plateau initial Leiden cluster assignment. |
 | `scverity_leiden_finer` | `string` | Fine-resolution Leiden cluster assignment. |

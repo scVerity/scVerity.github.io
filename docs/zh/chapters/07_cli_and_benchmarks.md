@@ -2,9 +2,9 @@
 
 ## 1. 评测数据集与对比方法（897,081 个细胞）
 
-我们在涵盖泛癌与非小细胞肺癌肿瘤浸润 T 细胞图谱、成人脾脏、小肠、前列腺、肺、发育期胸腺、成人胰岛与膝关节半月板的 9 个人类公开单细胞转录组数据集（共 897,081 个输入细胞，其中 890,072 个细胞具有明确的单一谱系参考标签，其余 7,009 个半月板细胞在原论文中为跨谱系复合或细胞周期标签；评测数据托管于 [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，将搭载 **DeepSeek-V4.1-Flash** 的非交互批处理 `scVerity` 与 7 种代表性单细胞注释方法进行了统一对比：
+我们在涵盖泛癌与非小细胞肺癌肿瘤浸润 T 细胞图谱、成人脾脏、小肠、前列腺、肺、发育期胸腺、成人胰岛与膝关节半月板的 9 个人类公开单细胞转录组数据集（共 897,081 个细胞，其中 890,072 个细胞在原文献中具有单一细胞谱系参考标签；数据托管于 [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets)）上，将搭载 **DeepSeek-V4.1-Flash** 的批处理 `scVerity` 与 7 种代表性单细胞注释方法进行了对比：
 
-1. **DSH（DeepSeek Harness + DeepSeek-V4.1-Flash + 开源单细胞 Skills）**：基于官方 [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness)（`@deepseek-ai/dsh` `v0.3.0-rc.4`）编程智能体框架，搭载与 `scVerity` 相同的 **DeepSeek-V4.1-Flash** 模型，并挂载未经修改的 6 项主流开源单细胞生物信息学 Skills（来自 [`GPTomics/bioSkills`](https://github.com/GPTomics/bioSkills) 的 `bio-single-cell-preprocessing`、`bio-single-cell-clustering`、`bio-single-cell-markers-annotation`、`bio-single-cell-cell-annotation`，以及来自 [`K-Dense-AI/scientific-agent-skills`](https://github.com/K-Dense-AI/scientific-agent-skills) 的 `scanpy` 与 `ontology-term-resolution`），在禁用外网检索的零泄漏隔离工作区中自主编写并执行分析代码。完成全部 9 个数据集总耗时 10.03 h，`scVerity` 总耗时为 3.30 h（约 3.04 倍速度提升）。
+1. **DSH（DeepSeek Harness + DeepSeek-V4.1-Flash + 开源单细胞 Skills）**：基于 [`deepseek-ai/deepseek-harness`](https://github.com/deepseek-ai/deepseek-harness)（`@deepseek-ai/dsh` `v0.3.0-rc.4`），搭载相同的 **DeepSeek-V4.1-Flash** 模型并挂载 6 项开源单细胞分析 Skills（[`GPTomics/bioSkills`](https://github.com/GPTomics/bioSkills) 中的预处理、聚类、标志基因与细胞注释模块，以及 [`K-Dense-AI/scientific-agent-skills`](https://github.com/K-Dense-AI/scientific-agent-skills) 中的 `scanpy` 与 `ontology-term-resolution`），在本地离线环境中自主编写并执行分析脚本。完成全部 9 个数据集总耗时 10.03 h，`scVerity` 总耗时为 3.30 h（约 3.04 倍速度提升）。
 2. **SingleR（标准内置参考集）**：基于非参数 Spearman 秩相关的参考转录组映射工具，采用官方 `celldex` 人类标准参考表达集。
 3. **SingleR（跨器官统一参考图谱）**：为控制参考集覆盖范围的影响，使用与预训练 `scManifold` 相同的人类跨器官单细胞参考语料构建参考表达谱运行的 SingleR。
 4. **CellTypist（跨器官统一参考图谱）**：在同一人类跨器官单细胞参考语料上训练的 L2 正则化逻辑回归分类器（开启 Leiden 簇多数投票平滑）。
@@ -14,9 +14,9 @@
 
 ## 2. 评测指标与 9 数据集对比结果
 
-为避免不同方法输出格式差异（标准 Cell Ontology 术语 vs. 自由文本自然语言细胞名称）造成的术语解析偏差，所有方法的原始预测标签均通过经人工逐条审查的**预测标签—参考标签映射表**直接对照原文献作者参考标签（9 个数据集共保留 176 个细粒度参考细胞类别）按统一口径计分（下表数值格式为 `ACC (%) / Macro-F1 (%)`）：
-- **准确率（ACC）**：预测标签与原文献参考细胞身份一致，或属于该参考类别的合法更细生物学亚型时记为正确；停留在粗于参考标签的上位泛化类别、落入错误谱系（含显式异位器官类型）或未给出细胞谱系注释均记为错误。
-- **宏平均 F1（Macro-F1）**：在上述一致或更细亚型匹配规则下，对数据集中实际出现的全部原文献参考类别分别计算逐类 F1 后取无权算术平均，使低频稀有细胞群与高丰度主群具有相同权重。
+各方法的预测结果统一对照原文献作者发布的参考细胞类别（9 个数据集共 176 个参考细胞类别）计分，下表数值格式为 `ACC (%) / Macro-F1 (%)`：
+- **准确率（ACC）**：预测细胞类型与原文献参考标签一致，或属于该参考类别的更细生物学亚型时记为正确；粗于参考标签的上位泛化类别、错误谱系或未给出有效谱系注释均记为错误。
+- **宏平均 F1（Macro-F1）**：在上述匹配规则下，对数据集中各参考细胞类别分别计算逐类 F1 后取无权算术平均，使低频稀有细胞群与高丰度主群具有相同权重。
 
 ```{figure} ../_static/figures/tutorial_nine_cohorts_baselines.png
 :name: fig-zh-ch07-nine-baselines
@@ -41,4 +41,4 @@
 | **9 数据集等权平均** | **各数据集算术均值** | **897,081** (890,072) | **74.26 / 66.01** | 68.57 / 52.55 | 56.16 / 43.30 | 45.47 / 42.06 | 47.76 / 42.83 | 45.84 / 41.92 | 63.42 / 39.45 | 56.28 / 35.41 |
 | **9 数据集细胞加权平均** | **按可评细胞数加权** | **897,081** (890,072) | **65.77 / 56.65** | 57.19 / 40.70 | 45.86 / 36.30 | 39.24 / 35.45 | 39.01 / 33.25 | 38.03 / 33.59 | 49.16 / 31.57 | 41.32 / 27.35 |
 
-在全部 9 个数据集上，`scVerity` 的等权平均 ACC 为 74.26%、等权平均 Macro-F1 为 66.01%（按可评细胞数加权平均为 65.77% / 56.65%），较同为 DeepSeek-V4.1-Flash 驱动且挂载 `GPTomics/bioSkills` 与 `K-Dense-AI/scientific-agent-skills` 的 DSH 基线（等权 68.57% / 52.55%，细胞加权 57.19% / 40.70%）同时提升了跨队列注释精度（Macro-F1 高出 13.46 个百分点）与执行效率。当直接对照原文献细粒度参考标签消除自然语言术语损耗后，CASSIA 与 mLLMCelltype 在胰岛、前列腺和发育期胸腺上的整体准确率（ACC）虽显著恢复，但在包含低频稀有亚群、组织驻留/耗竭 T 细胞功能亚群（`gse156728`、`gse179994`）或强酶解应激背景（`meniscus`）的数据集上，`scVerity` 结合原始计数跨供体差异检验与第三阶段质控细化的流程仍保持显著更高的 Macro-F1 与跨组织稳定性（若将半月板中 6,973 个 `PCL.1/2` 周细胞样壁细胞与 `Mac.Mo` 巨噬/单核复合群一并纳入扩展分母共 897,045 个可评细胞，`scVerity` 在半月板上达 87.99% / 74.45%，9 数据集等权平均达 74.47% / 66.29%）。
+在全部 9 个数据集上，`scVerity` 取得 74.26% 的等权平均 ACC 与 66.01% 的等权平均 Macro-F1（按可评细胞数加权平均为 65.77% / 56.65%），相比搭载相同基座模型的 DSH 基线（等权 68.57% / 52.55%）在 Macro-F1 上高出 13.46 个百分点，同时将总运行时间由 10.03 h 缩短至 3.30 h。尤其在包含多个细粒度功能亚群的肿瘤浸润 T 细胞图谱（`gse156728`、`gse179994`）、富含低频稀有亚群的黏膜与实质组织（`small_intestine`、`lung`）以及存在强解离应激干扰的膝关节半月板（`meniscus`）数据集上，`scVerity` 在稀有亚群召回（Macro-F1）与跨组织稳定性上优势更为明显。

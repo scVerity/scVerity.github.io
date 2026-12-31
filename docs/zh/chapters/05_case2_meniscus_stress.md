@@ -53,7 +53,7 @@ Cluster      Cells  Status      Final Identity (CL ID)                Top COSG M
 
 ## 3. 与原文献参考标签对比
 
-全部 34,962 个细胞均保留在 `annotated.h5ad` 中参与建图与导出。原文献参考标签中有 27,953 个细胞具有明确的单一 Cell Ontology 谱系对应关系（其余 7,009 个细胞在原文中标注为跨谱系复合标签 `PCL.1/2`、`Mac.Mo` 或纯细胞周期标签 `Cycling`，不强行赋予单一终端谱系真值）：
+全部 34,962 个细胞均保留在 `annotated.h5ad` 中。对原文献中具有单一细胞谱系参考标签的 27,953 个细胞（其余 7,009 个细胞在原文中为 `PCL.1/2`、`Mac.Mo` 复合群或 `Cycling` 细胞周期标签）运行参考标签对比：
 
 ```bash
 scverity score --cohort meniscus \

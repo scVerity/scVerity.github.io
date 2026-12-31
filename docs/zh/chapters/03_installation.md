@@ -14,7 +14,7 @@ gh auth login
 
 ## 1. 安装运行环境与参考资源
 
-克隆仓库并执行安装脚本。国内网络访问受限时脚本会自动回退至镜像源；若共享集群的 `$HOME` 目录配额有限，可附加 `--target /数据盘路径/scverity-runtime` 将环境与模型权重存放至数据盘：
+克隆 [`HorizonGazer/scVerity`](https://github.com/HorizonGazer/scVerity) 仓库并执行安装脚本。国内网络访问受限时脚本会自动回退至镜像源；若共享集群的 `$HOME` 目录配额有限，可附加 `--target /数据盘路径/scverity-runtime` 将环境与模型权重存放至数据盘：
 
 ```bash
 gh repo clone HorizonGazer/scVerity

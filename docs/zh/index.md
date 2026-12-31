@@ -58,6 +58,23 @@ scverity tui clusters --output runs/query
 
 ::::
 
+## 代码仓库与引用
+
+- **GitHub 源码仓库**：[`HorizonGazer/scVerity`](https://github.com/HorizonGazer/scVerity) —— 托管 `scverity` 命令行工具、`scVerity TUI` 交互终端、跨平台环境安装脚本（`scripts/install.sh`）、本地 `scManifold` 参考推理与单细胞质控模块，以及经人工审查的基准标签映射表（`configs/benchmark/label_mapping.csv`）。
+- **预训练权重与公开数据集（Hugging Face）**：[`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets) —— 托管预训练 `scManifold` 参考权重、编译版 Cell Ontology 本体资源，以及教程案例与多基线评测使用的公开人类 `.h5ad` 数据集。
+
+若在单细胞转录组数据分析或方法学对比中使用了 `scVerity`，请引用本项目的 GitHub 代码仓库：
+
+```bibtex
+@software{scverity2026,
+  title  = {scVerity: Three-Stage Cell-Type Annotation and Cell-Level Quality Control for Human Single-Cell Transcriptomics},
+  author = {{scVerity Contributors}},
+  year   = {2026},
+  url    = {https://github.com/HorizonGazer/scVerity},
+  note   = {GitHub repository: https://github.com/HorizonGazer/scVerity; Documentation: https://scverity.github.io/}
+}
+```
+
 ```{toctree}
 :maxdepth: 2
 :hidden:

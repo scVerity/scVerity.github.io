@@ -4,6 +4,7 @@ Online documentation and pre-executed single-cell bioinformatics tutorials for *
 
 - **中文版在线教程**: <https://scverity.github.io/>
 - **English Edition**: <https://scverity.github.io/en/>
+- **Source Code Repository (GitHub)**: <https://github.com/HorizonGazer/scVerity>
 - **Pretrained Reference Weights & Public Datasets (Hugging Face)**: <https://huggingface.co/datasets/HorizonGazer/scVerity-assets>
 
 ## Local Build Preview / 本地构建预览

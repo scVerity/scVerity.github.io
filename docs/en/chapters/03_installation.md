@@ -16,7 +16,7 @@ gh auth login
 
 ## 1. Install Runtime Environments and Reference Assets
 
-Clone the repository and execute the installer. On shared HPC systems with small `$HOME` quotas, append `--target /path/to/scratch/scverity-runtime` to place environments and weights on a scratch or data volume:
+Clone the [`HorizonGazer/scVerity`](https://github.com/HorizonGazer/scVerity) repository and execute the installer. On shared HPC systems with small `$HOME` quotas, append `--target /path/to/scratch/scverity-runtime` to place environments and weights on a scratch or data volume:
 
 ```bash
 gh repo clone HorizonGazer/scVerity

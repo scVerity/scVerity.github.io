@@ -58,6 +58,23 @@ Filter cells by QC flags and aggregate donor-level pseudobulk count matrices in 
 
 ::::
 
+## Code Repository & Citation
+
+- **GitHub Source Repository**: [`HorizonGazer/scVerity`](https://github.com/HorizonGazer/scVerity) — hosts the `scverity` CLI and `scVerity TUI` source code, cross-platform environment installer (`scripts/install.sh`), local `scManifold` inference and cell-level QC modules, and the audited benchmark label-mapping table (`configs/benchmark/label_mapping.csv`).
+- **Pretrained Reference Weights & Public Datasets (Hugging Face)**: [`HorizonGazer/scVerity-assets`](https://huggingface.co/datasets/HorizonGazer/scVerity-assets) — hosts the pretrained `scManifold` checkpoint, compiled Cell Ontology resources, and public human `.h5ad` datasets used across the walkthroughs and benchmarks.
+
+If you use `scVerity` in single-cell transcriptomic analyses or benchmarking studies, please cite the GitHub repository:
+
+```bibtex
+@software{scverity2026,
+  title  = {scVerity: Three-Stage Cell-Type Annotation and Cell-Level Quality Control for Human Single-Cell Transcriptomics},
+  author = {{scVerity Contributors}},
+  year   = {2026},
+  url    = {https://github.com/HorizonGazer/scVerity},
+  note   = {GitHub repository: https://github.com/HorizonGazer/scVerity; Documentation: https://scverity.github.io/en/}
+}
+```
+
 ```{toctree}
 :maxdepth: 2
 :hidden:

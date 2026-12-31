@@ -47,9 +47,8 @@ html_js_files = ["lang-switch.js"]
 html_context = {"default_mode": "light"}
 
 html_theme_options = {
-    "repository_url": "https://github.com/scVerity/scVerity.github.io",
+    "repository_url": "https://github.com/HorizonGazer/scVerity",
     "repository_branch": "main",
-    "path_to_docs": "docs/en",
     "use_repository_button": True,
     "use_issues_button": False,
     "use_edit_page_button": False,
